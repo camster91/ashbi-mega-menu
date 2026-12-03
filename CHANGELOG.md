@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
-- New Editorial and Glass style presets. They match the shared looks in every Ashbi plugin: Editorial adds an accent rule over the dropdown, and Glass frosts it, with a solid fallback for browsers or users that turn off transparency.
+- New Editorial and Glass style presets, for seven in all. They match the shared looks in every Ashbi plugin: Editorial adds an accent rule over the dropdown and spaces out column titles, and Glass frosts it with rounded corners, with a solid fallback for browsers without `backdrop-filter`, `prefers-reduced-transparency` and forced colors. Menus keep their look until a new preset is chosen. The look class applies to the standard renderer, not to menus in Easy Mega Menu classic mode.
+- Development: a shared Ashbi UI kit in `kit/` (design tokens, admin and front-end CSS, studio script) for all Ashbi plugins. It is not part of the plugin package.
 
 ## 1.2.11
 
