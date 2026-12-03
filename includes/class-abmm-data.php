@@ -2303,11 +2303,13 @@ class ABMM_Data {
 		foreach ( $ids as $id ) {
 			$key = function_exists( 'mb_strtolower' ) ? mb_strtolower( trim( $by_id[ $id ]['title'] ) ) : strtolower( trim( $by_id[ $id ]['title'] ) );
 			if ( isset( $seen[ $key ] ) && 1 === $seen[ $key ] ) {
-				$report['warnings'][] = '' === $parent_label
+				if ( '' === $parent_label ) {
 					/* translators: %s: menu item label. */
-					? sprintf( __( 'More than one top-level item is called "%s".', 'ashbi-mega-menu' ), $this->nav_row_label( $by_id[ $id ] ) )
+					$report['warnings'][] = sprintf( __( 'More than one top-level item is called "%s".', 'ashbi-mega-menu' ), $this->nav_row_label( $by_id[ $id ] ) );
+				} else {
 					/* translators: 1: menu item label, 2: parent item label. */
-					: sprintf( __( 'More than one item under "%2$s" is called "%1$s".', 'ashbi-mega-menu' ), $this->nav_row_label( $by_id[ $id ] ), trim( $parent_label ) );
+					$report['warnings'][] = sprintf( __( 'More than one item under "%2$s" is called "%1$s".', 'ashbi-mega-menu' ), $this->nav_row_label( $by_id[ $id ] ), trim( $parent_label ) );
+				}
 			}
 			$seen[ $key ] = ( $seen[ $key ] ?? 0 ) + 1;
 		}
