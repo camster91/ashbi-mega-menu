@@ -100,7 +100,10 @@ Your menus and settings stay, and they come back if you install it again. To rem
 
 1. Menu dashboard with menu cards and tools.
 2. Menu editor with a live preview and the menu item list.
-3. Responsive mobile navigation open in Chrome.
+3. Design step with all seven style presets, including Editorial and Glass, beside the live preview.
+4. The Glass style on Twenty Twenty-Five, with the Product dropdown open over the page.
+5. The Editorial style on Twenty Twenty-Five, with the Topics dropdown open.
+6. Responsive mobile navigation open in Chrome, inside the Product section.
 
 == Changelog ==
 
