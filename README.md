@@ -4,7 +4,7 @@
 
 An open-source WordPress plugin for building responsive navigation with a visual editor. Licensed under GPL-2.0-or-later.
 
-**Status:** version 1.2.0 is the current release candidate for the existing WordPress.org submission under slug `ashbi-mega-menu`. Directory approval has not been granted.
+**Status:** live on WordPress.org as [Ashbi Mega Menu](https://wordpress.org/plugins/ashbi-mega-menu/) (slug `ashbi-mega-menu`). The current version is the `Stable tag` in `readme.txt`.
 
 More free plugins from Ashbi: [docs/more-free-plugins.md](docs/more-free-plugins.md).
 
@@ -60,7 +60,7 @@ CI builds the block, runs regression tests and invokes the official WordPress Pl
 
 ## Privacy and removal
 
-No telemetry, external updater or service account is included. Search runs in the visitor's browser. Administrators can enter external links or image URLs, which may cause visitor requests to those destinations. Deactivation retains plugin data; deleting the plugin removes its settings, menus, archives, profiles and branding. Export menus before deletion.
+No telemetry, external updater or service account is included. Search runs in the visitor's browser. Administrators can enter external links or image URLs, which may cause visitor requests to those destinations. Deactivating or deleting the plugin keeps its data: menus, archives, profiles, branding and settings come back if you install it again. To remove them when you delete the plugin, first turn on **Delete all data when the plugin is deleted** in **Tools** (on multisite, each site decides for itself). Export menus first if you may want them later.
 
 ## Contributing and support
 
