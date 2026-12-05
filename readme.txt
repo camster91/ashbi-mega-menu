@@ -2,9 +2,9 @@
 Contributors: camster91
 Tags: mega menu, navigation, responsive menu, menu builder
 Requires at least: 6.6
-Tested up to: 7.2
+Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.2.11
+Stable tag: 1.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,12 @@ Your menus and settings stay, and they come back if you install it again. To rem
 3. Responsive mobile navigation open in Chrome.
 
 == Changelog ==
+
+= 1.3.0 =
+* Two new style presets, Editorial and Glass, for seven in all. They match the looks used across Ashbi plugins.
+* Editorial puts a thin accent line along the top of each dropdown and spaces out column titles.
+* Glass gives dropdowns rounded corners and a frosted, see-through background. Browsers without blur support, and visitors who turn off transparency or use high-contrast mode, get a solid background.
+* Your current menus look the same until you pick one of the new presets.
 
 = 1.2.11 =
 * Tested with WordPress 7.2.
@@ -233,6 +239,9 @@ Your menus and settings stay, and they come back if you install it again. To rem
 * Generic sample content and public package isolation.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Adds the Editorial and Glass style presets. Existing menus are unchanged.
 
 = 1.2.11 =
 Confirms compatibility with WordPress 7.2. No changes to your menus.
