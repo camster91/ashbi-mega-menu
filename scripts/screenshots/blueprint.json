@@ -1,0 +1,9 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"landingPage": "/wp-admin/admin.php?page=ashbi-mega-menu",
+	"preferredVersions": { "php": "8.3", "wp": "latest" },
+	"steps": [
+		{ "step": "activatePlugin", "pluginPath": "ashbi-mega-menu/ashbi-mega-menu.php" },
+		{ "step": "runPHP", "code": "<?php require_once '/wordpress/wp-load.php'; require '/abmm-shots/seed.php';" }
+	]
+}
