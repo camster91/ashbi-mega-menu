@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
 - **Use as my main menu**: one click on a menu's card shows it wherever the theme draws its main menu, on block themes (every header design) and classic themes. The theme's menu is hidden, nothing in the theme is changed, and Undo brings it back. "Preview on my site" shows it to the admin first. The menu fills the header row beside the theme's logo and leaves out its own logo there. If the menu is archived or the theme changes, the theme's menu shows again and the menu list says why. The setup guide offers the button as its first choice.
 - Screen readers now hear which menu each card's "Use as my main menu", "Undo" and "Preview on my site" control is for.

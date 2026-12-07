@@ -4,7 +4,7 @@ Tags: mega menu, navigation, responsive menu, menu builder
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,6 +110,13 @@ Your menus and settings stay, and they come back if you install it again. To rem
 6. Responsive mobile navigation open in Chrome, inside the Product section.
 
 == Changelog ==
+
+= 1.4.0 =
+* New "Use as my main menu" button on each menu's card. One click shows your menu where your theme shows its main menu, on block themes and classic themes. Your theme's menu is hidden, nothing in your theme is changed, and Undo brings it back.
+* "Preview on my site" lets you see the menu in your header before visitors do.
+* If you archive the menu or switch themes, your theme's menu comes back and the menu list tells you why.
+* The setup guide now offers this button as its first choice.
+* Screen readers now say which menu each card's buttons are for, and the "Placed" badge updates right away.
 
 = 1.3.0 =
 * Two new style presets, Editorial and Glass, for seven in all. They match the looks used across Ashbi plugins.
@@ -246,6 +253,9 @@ Your menus and settings stay, and they come back if you install it again. To rem
 * Generic sample content and public package isolation.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Adds a "Use as my main menu" button that swaps your theme's menu for yours in one click, with Undo. Nothing changes on your site until you press it.
 
 = 1.3.0 =
 Adds the Editorial and Glass style presets. Existing menus are unchanged.
