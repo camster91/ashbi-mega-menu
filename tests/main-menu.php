@@ -38,7 +38,8 @@ $GLOBALS['abmm_test'] = array(
 function abmm_t( $key ) { return $GLOBALS['abmm_test'][ $key ] ?? null; }
 function wp_is_block_theme() { return abmm_t( 'block_theme' ); }
 function get_registered_nav_menus() { return abmm_t( 'locations' ); }
-function get_stylesheet() { return 'testtheme'; }
+function get_stylesheet() { return abmm_t( 'stylesheet' ) ?? 'testtheme'; }
+function did_action( $hook ) { return abmm_t( 'did' )[ $hook ] ?? 1; }
 function get_block_template( $id, $type = 'wp_template' ) {
 	$GLOBALS['abmm_lookups'] = ( $GLOBALS['abmm_lookups'] ?? 0 ) + 1;
 	$slug  = substr( (string) $id, strpos( (string) $id, '//' ) + 2 );
@@ -85,7 +86,7 @@ function is_user_logged_in() { return abmm_t( 'logged_in' ); }
 function current_user_can( $cap ) { return abmm_t( 'can' ); }
 function get_current_user_id() { return abmm_t( 'user' ); }
 function wp_create_nonce( $action ) { return 'nonce-' . $action; }
-function wp_verify_nonce( $nonce, $action ) { return abmm_t( 'nonce_ok' ) && 'nonce-' . $action === $nonce ? 1 : false; }
+function wp_verify_nonce( $nonce, $action ) { $GLOBALS['abmm_nonce_checks'] = ( $GLOBALS['abmm_nonce_checks'] ?? 0 ) + 1; return abmm_t( 'nonce_ok' ) && 'nonce-' . $action === $nonce ? 1 : false; }
 function wp_unslash( $value ) { return $value; }
 function home_url( $path = '' ) { return 'https://example.com' . $path; }
 function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
@@ -190,6 +191,33 @@ check( ! $status['active'] && 'theme' === $status['reason'], 'A theme switch tur
 abmm_set_test( 'block_theme', true );
 check( abmm_mm()->status()['active'], 'Switching back resumes it' );
 
+// Item 5: a switch to another theme of the same kind (block to block) turns it off too.
+abmm_set_test( 'stylesheet', 'othertheme' );
+$status = abmm_mm()->status();
+check( ! $status['active'] && 'theme' === $status['reason'], 'A switch to another block theme turns the swap off quietly' );
+abmm_set_test( 'stylesheet', null );
+check( 'testtheme' === abmm_mm()->stored()['theme'] && abmm_mm()->status()['active'], 'save() stores the theme; switching back resumes it' );
+// Choices saved before the theme was stored keep working.
+$legacy = $database_options[ ABMM_Main_Menu::OPTION ];
+unset( $legacy['theme'] );
+update_option( ABMM_Main_Menu::OPTION, $legacy );
+abmm_set_test( 'stylesheet', 'othertheme' );
+check( '' === abmm_mm()->stored()['theme'] && abmm_mm()->status()['active'], 'A choice saved without a theme counts as matching' );
+abmm_set_test( 'stylesheet', null );
+abmm_mm()->save( 'm1', 7 );
+
+// Item 8: before the main query is ready (Elementor Pro reads it) the answer is not remembered.
+abmm_set_test( 'did', array( 'wp' => 0 ) );
+$mm = abmm_mm();
+check( 'm1' === $mm->swap_menu_id(), 'Early call: the swap is on' );
+abmm_set_test( 'filters', array( 'abmm_main_menu_target' => static fn() => array( 'type' => '' ) ) );
+check( '' === $mm->swap_menu_id(), 'An early answer is not frozen for the rest of the request' );
+abmm_set_test( 'did', array( 'wp' => 1 ) );
+check( '' === $mm->swap_menu_id(), 'Once the main query ran, the answer is worked out again' );
+abmm_set_test( 'filters', array() );
+check( '' === $mm->swap_menu_id(), 'and then kept for the rest of the request' );
+abmm_set_test( 'did', null );
+
 abmm_mm()->clear();
 check( null === abmm_mm()->stored() && ! abmm_mm()->status()['set'], 'clear() removes the choice' );
 
@@ -228,6 +256,26 @@ $mm->enter_block( $part( 'header' ) );
 check( $nav !== $mm->filter_block( $nav, $navb ), 'A second header part on the page gets its own swap' );
 $mm->filter_block( '', $part( 'header' ) );
 
+// Item 6: pre_render_block puts the menu in before core renders the Navigation block at all.
+$mm = abmm_mm();
+check( null === $mm->pre_render_block( null, $navb ), 'pre_render_block: a Navigation block outside any header part renders as usual' );
+$mm->enter_block( $part( 'header' ) );
+// A non-header part nested in the header keeps its own Navigation block, and closing it restores the header's state.
+$mm->enter_block( $part( 'inner' ) );
+check( null === $mm->pre_render_block( null, $navb ), 'pre_render_block: a Navigation block in a non-header part nested in the header renders as usual' );
+$mm->filter_block( '', $part( 'inner' ) );
+check( 'theirs' === $mm->pre_render_block( 'theirs', $navb ), 'pre_render_block: output another plugin already supplied is respected' );
+check( null === $mm->pre_render_block( null, array( 'blockName' => 'core/site-title', 'attrs' => array() ) ), 'pre_render_block: other blocks render as usual' );
+$out = $mm->pre_render_block( null, $navb );
+check( is_string( $out ) && false !== strpos( $out, '<div class="abmm-main-menu-slot">' ) && false !== strpos( $out, 'data-menu="m1"' ), 'pre_render_block: the first Navigation block in a header part is the Ashbi menu, so core never renders it' );
+check( null === $mm->pre_render_block( null, $navb ) && $nav === $mm->filter_block( $nav, $navb ), 'pre_render_block: only the first one, and render_block does not replace it again' );
+$mm->filter_block( '<header></header>', $part( 'header' ) );
+check( null === $mm->pre_render_block( null, $navb ), 'pre_render_block: after the header part closes, Navigation blocks render as usual' );
+$mm->enter_block( $part( 'header' ) );
+check( false !== strpos( (string) $mm->pre_render_block( null, $navb ), 'abmm-main-menu-slot' ), 'pre_render_block: a second header part gets its own swap' );
+$mm->filter_block( '', $part( 'header' ) );
+check( false !== strpos( file_get_contents( __DIR__ . '/../includes/class-abmm-main-menu.php' ), "add_filter( 'pre_render_block', array( \$this, 'pre_render_block' ), 10, 2 )" ), 'pre_render_block is hooked' );
+
 abmm_set_test( 'contextual', true );
 $mm = abmm_mm();
 $mm->enter_block( $part( 'header' ) );
@@ -239,6 +287,7 @@ abmm_set_test( 'contextual', false );
 abmm_set_test( 'render', static fn() => '' );
 $mm = abmm_mm();
 $mm->enter_block( $part( 'header' ) );
+check( null === $mm->pre_render_block( null, $navb ), 'An empty render lets core render the Navigation block' );
 check( $nav === $mm->filter_block( $nav, $navb ), 'An empty render keeps the theme\'s Navigation block' );
 abmm_set_test( 'render', null );
 
@@ -286,6 +335,7 @@ $before = abmm_count_lookups();
 $mm     = abmm_mm();
 $mm->send_preview_headers();
 $mm->enter_block( $part( 'header' ) );
+$mm->pre_render_block( null, $navb );
 $mm->filter_block( $nav, $navb );
 $mm->filter_block( '', $part( 'header' ) );
 $mm->filter_has_nav_menu( false, 'primary' );
@@ -308,6 +358,12 @@ check( false !== strpos( $mm->filter_block( $nav, $navb ), 'data-menu="m2"' ), '
 $before = $GLOBALS['abmm_test']['nocache'];
 $mm->send_preview_headers();
 check( $before + 1 === $GLOBALS['abmm_test']['nocache'], 'A preview is never cached' );
+$checks = $GLOBALS['abmm_nonce_checks'] ?? 0;
+$mm     = abmm_mm();
+for ( $i = 0; $i < 5; $i++ ) {
+	$mm->swap_menu_id();
+}
+check( 'm2' === $mm->preview_menu_id() && $checks + 1 === $GLOBALS['abmm_nonce_checks'], 'The preview link is checked once per request (' . ( $GLOBALS['abmm_nonce_checks'] - $checks ) . ' checks)' );
 abmm_mm()->save( 'm1', 7 );
 check( 'm2' === abmm_mm()->swap_menu_id(), 'A preview wins over the saved main menu for that request' );
 abmm_mm()->clear();

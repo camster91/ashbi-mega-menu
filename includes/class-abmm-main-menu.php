@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class ABMM_Main_Menu {
 
 	/**
-	 * Option holding the choice: menu_id, type, location, set_at, set_by. Not autoloaded.
+	 * Option holding the choice: menu_id, type, location, theme (stylesheet), set_at, set_by. Not autoloaded.
 	 */
 	const OPTION = 'abmm_main_menu';
 
@@ -41,6 +41,13 @@ class ABMM_Main_Menu {
 	 * @var array|null
 	 */
 	private $status_cache = null;
+
+	/**
+	 * This request's preview_menu_id(), worked out once.
+	 *
+	 * @var string|null
+	 */
+	private $preview_cache = null;
 
 	/**
 	 * Rendered slot HTML per menu ID, for this request.
@@ -81,6 +88,7 @@ class ABMM_Main_Menu {
 			add_filter( 'pre_wp_nav_menu', array( $this, 'filter_nav_menu' ), 20, 2 );
 			add_filter( 'has_nav_menu', array( $this, 'filter_has_nav_menu' ), 10, 2 );
 			add_filter( 'render_block_data', array( $this, 'enter_block' ) );
+			add_filter( 'pre_render_block', array( $this, 'pre_render_block' ), 10, 2 );
 			add_filter( 'render_block', array( $this, 'filter_block' ), 10, 2 );
 			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_theme_css' ) );
 			add_action( 'template_redirect', array( $this, 'send_preview_headers' ) );
@@ -106,6 +114,16 @@ class ABMM_Main_Menu {
 	 * The menu being previewed on this request, or '' (anyone but a logged-in administrator with a valid link gets '').
 	 */
 	public function preview_menu_id() {
+		if ( null === $this->preview_cache ) {
+			$this->preview_cache = $this->find_preview_menu_id();
+		}
+		return $this->preview_cache;
+	}
+
+	/**
+	 * preview_menu_id(), uncached.
+	 */
+	private function find_preview_menu_id() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Verified below with wp_verify_nonce().
 		if ( ! isset( $_GET['abmm_preview_main'], $_GET['_abmmnonce'] ) || ! is_string( $_GET['abmm_preview_main'] ) || ! is_string( $_GET['_abmmnonce'] ) ) {
 			return '';
@@ -215,30 +233,62 @@ class ABMM_Main_Menu {
 	}
 
 	/**
-	 * Block themes: replace the first Navigation block of each header part; close template parts.
+	 * Block themes: put the Ashbi menu in place of the first Navigation block of each
+	 * header part before core renders it, so core's Navigation render (its scripts,
+	 * styles and fallback menu lookups) never runs for it.
+	 *
+	 * Short-circuiting skips that block's render_block_data and render_block filters
+	 * only; template parts are never short-circuited, so enter_block() and
+	 * filter_block() still open and close every part.
+	 *
+	 * @param string|null $pre    Output from earlier filters, or null.
+	 * @param array       $parsed Parsed block.
+	 * @return string|null
+	 */
+	public function pre_render_block( $pre, $parsed ) {
+		if ( null !== $pre ) {
+			return $pre;
+		}
+		$html = $this->header_navigation( $parsed );
+		return '' === $html ? null : $html;
+	}
+
+	/**
+	 * Block themes: close template parts; replace the first Navigation block of a header
+	 * part that pre_render_block() left alone (another plugin answered it first, say).
 	 *
 	 * @param string $content Rendered block.
 	 * @param array  $block   Parsed block.
 	 * @return string
 	 */
 	public function filter_block( $content, $block ) {
-		$name = is_array( $block ) ? (string) ( $block['blockName'] ?? '' ) : '';
-		if ( 'core/template-part' === $name ) {
+		if ( is_array( $block ) && 'core/template-part' === ( $block['blockName'] ?? '' ) ) {
 			array_pop( $this->parts );
 			return $content;
 		}
+		$html = $this->header_navigation( $block );
+		return '' === $html ? $content : $html;
+	}
+
+	/**
+	 * The Ashbi menu for this block when it is the first Navigation block of the open
+	 * header part and the swap is on, or ''. Marks the part as done.
+	 *
+	 * @param array $block Parsed block.
+	 */
+	private function header_navigation( $block ) {
+		$name = is_array( $block ) ? (string) ( $block['blockName'] ?? '' ) : '';
 		if ( 'core/navigation' !== $name || ! $this->parts || true !== end( $this->parts ) ) {
-			return $content;
+			return '';
 		}
 		$menu_id = $this->swap_menu_id();
 		if ( '' === $menu_id || 'block' !== $this->cached_status()['target']['type'] ) {
-			return $content;
+			return '';
 		}
 		$html = $this->place( $menu_id );
-		if ( '' === $html ) {
-			return $content;
+		if ( '' !== $html ) {
+			$this->parts[ array_key_last( $this->parts ) ] = false;
 		}
-		$this->parts[ array_key_last( $this->parts ) ] = false;
 		return $html;
 	}
 
@@ -283,13 +333,19 @@ class ABMM_Main_Menu {
 	}
 
 	/**
-	 * status(), once per request.
+	 * status(), once per request. Elementor Pro decides whether it draws the header
+	 * from the main query, so an answer worked out before the query ran (the `wp`
+	 * action) is used but not kept.
 	 */
 	private function cached_status() {
-		if ( null === $this->status_cache ) {
-			$this->status_cache = $this->status();
+		if ( null !== $this->status_cache ) {
+			return $this->status_cache;
 		}
-		return $this->status_cache;
+		$status = $this->status();
+		if ( ! function_exists( 'did_action' ) || did_action( 'wp' ) ) {
+			$this->status_cache = $status;
+		}
+		return $status;
 	}
 
 	/**
@@ -367,7 +423,7 @@ class ABMM_Main_Menu {
 	/**
 	 * The stored choice, or null.
 	 *
-	 * @return array{menu_id:string, type:string, location:string, set_at:int, set_by:int}|null
+	 * @return array{menu_id:string, type:string, location:string, theme:string, set_at:int, set_by:int}|null theme is '' for choices saved before it was stored.
 	 */
 	public function stored() {
 		$value = get_option( self::OPTION, null );
@@ -378,6 +434,7 @@ class ABMM_Main_Menu {
 			'menu_id'  => (string) $value['menu_id'],
 			'type'     => (string) ( $value['type'] ?? '' ),
 			'location' => (string) ( $value['location'] ?? '' ),
+			'theme'    => (string) ( $value['theme'] ?? '' ),
 			'set_at'   => (int) ( $value['set_at'] ?? 0 ),
 			'set_by'   => (int) ( $value['set_by'] ?? 0 ),
 		);
@@ -403,7 +460,7 @@ class ABMM_Main_Menu {
 		$reason = '';
 		if ( ! $this->menu_exists( $stored['menu_id'] ) ) {
 			$reason = 'missing';
-		} elseif ( '' === $target['type'] || $target['type'] !== $stored['type'] || $target['location'] !== $stored['location'] ) {
+		} elseif ( '' === $target['type'] || $target['type'] !== $stored['type'] || $target['location'] !== $stored['location'] || $this->theme_changed( $stored['theme'] ) ) {
 			$reason = 'theme';
 		}
 		return array(
@@ -413,6 +470,16 @@ class ABMM_Main_Menu {
 			'reason'  => $reason,
 			'target'  => $target,
 		);
+	}
+
+	/**
+	 * Whether the active theme differs from the one the choice was saved with. A
+	 * choice saved before the theme was stored ('') counts as matching.
+	 *
+	 * @param string $theme Stored stylesheet.
+	 */
+	private function theme_changed( $theme ) {
+		return '' !== $theme && function_exists( 'get_stylesheet' ) && (string) get_stylesheet() !== $theme;
 	}
 
 	/**
@@ -429,6 +496,7 @@ class ABMM_Main_Menu {
 				'menu_id'  => (string) $menu_id,
 				'type'     => $target['type'],
 				'location' => $target['location'],
+				'theme'    => function_exists( 'get_stylesheet' ) ? (string) get_stylesheet() : '',
 				'set_at'   => time(),
 				'set_by'   => (int) $user_id,
 			),
@@ -441,8 +509,9 @@ class ABMM_Main_Menu {
 	 * Drop this request's cached answers after a change.
 	 */
 	private function forget() {
-		$this->status_cache = null;
-		$this->html_cache   = array();
+		$this->status_cache  = null;
+		$this->preview_cache = null;
+		$this->html_cache    = array();
 	}
 
 	/**
@@ -555,7 +624,12 @@ class ABMM_Main_Menu {
 	/**
 	 * Whether parsed blocks contain a core/navigation block at any depth, following
 	 * patterns (Twenty Twenty-Five's header part only holds one), synced patterns and
-	 * nested template parts the way they render.
+	 * nested template parts.
+	 *
+	 * The swap is narrower than this check for nested template parts: it replaces a
+	 * Navigation block only when the closest template part around it is a header part
+	 * (see enter_block()), so a Navigation block inside a non-header part nested in the
+	 * header is found here but keeps rendering.
 	 *
 	 * @param array $blocks Parsed blocks.
 	 * @param array $seen   References already followed, so a pattern that includes itself ends.

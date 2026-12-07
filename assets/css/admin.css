@@ -3531,3 +3531,18 @@ body.abmm-builder-sheet-open {
 	background: #e9eeff;
 	color: #1a3fcc;
 }
+
+/* The Placed / No placement found badges, switched by the main menu buttons. */
+.abmm-menu-card__statuses .abmm-status[hidden] {
+	display: none;
+}
+
+/* Focus target of the main menu notice's "Use another menu" link. */
+.abmm-menu-cards:focus {
+	outline: none;
+}
+
+.abmm-menu-cards:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 4px;
+}

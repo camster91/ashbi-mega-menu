@@ -3,6 +3,13 @@
 ## Unreleased
 
 - **Use as my main menu**: one click on a menu's card shows it wherever the theme draws its main menu, on block themes (every header design) and classic themes. The theme's menu is hidden, nothing in the theme is changed, and Undo brings it back. "Preview on my site" shows it to the admin first. The menu fills the header row beside the theme's logo and leaves out its own logo there. If the menu is archived or the theme changes, the theme's menu shows again and the menu list says why. The setup guide offers the button as its first choice.
+- Screen readers now hear which menu each card's "Use as my main menu", "Undo" and "Preview on my site" control is for.
+- The setup guide's "Use as my main menu" button now shows its success message after the page reloads, and moves focus to it.
+- "Use another menu" in the "isn't showing" notice now moves keyboard focus to the menu cards, not only the scroll position.
+- A card's "Placed" badge now updates as soon as it becomes, or stops being, the main menu.
+- Switching to another theme of the same kind (block to block, classic to classic) now also turns the swap off, with the "your theme changed" notice. Choices saved before this keep working.
+- On block themes, core's Navigation block no longer renders behind the swapped-in menu, so its scripts and fallback menu lookups don't run. The page looks the same.
+- With Elementor Pro, an early check before WordPress has worked out the page no longer decides whether the swap is on for the whole page.
 
 ## 1.3.0
 
