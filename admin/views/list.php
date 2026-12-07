@@ -43,7 +43,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 				?>
 			</p>
 			<p>
-				<a class="button" href="#abmm-menu-cards"><?php esc_html_e( 'Use another menu', 'ashbi-mega-menu' ); ?></a>
+				<?php if ( ! empty( $menus ) ) : ?>
+					<a class="button" href="#abmm-menu-cards"><?php esc_html_e( 'Use another menu', 'ashbi-mega-menu' ); ?></a>
+				<?php endif; ?>
 				<button type="button" class="button" data-abmm-main-menu-clear><?php esc_html_e( 'Clear', 'ashbi-mega-menu' ); ?></button>
 			</p>
 		</div>
@@ -189,7 +191,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<button type="button" class="button-link" data-abmm-menu-clear><?php esc_html_e( 'Clear search', 'ashbi-mega-menu' ); ?></button>
 			</div>
 		<?php endif; ?>
-		<div class="abmm-menu-cards" id="abmm-menu-cards" data-abmm-menu-cards>
+		<?php // tabindex: the main menu notice's "Use another menu" link moves focus here. ?>
+		<div class="abmm-menu-cards" id="abmm-menu-cards" tabindex="-1" data-abmm-menu-cards>
 			<?php
 			/*
 			 * A small, decorative schematic of each menu's header bar: a brand
@@ -318,7 +321,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				$abmm_search_title   = function_exists( 'mb_strtolower' ) ? mb_strtolower( $abmm_title ) : strtolower( $abmm_title );
 				--$abmm_order;
 				?>
-				<div class="abmm-menu-card <?php echo $abmm_is_ready ? 'is-ready' : 'is-draft'; ?><?php echo $abmm_count ? '' : ' is-empty'; ?>" data-menu-id="<?php echo esc_attr( $id ); ?>" data-abmm-title="<?php echo esc_attr( $abmm_search_title ); ?>" data-abmm-order="<?php echo esc_attr( (string) $abmm_order ); ?>">
+				<div class="abmm-menu-card <?php echo $abmm_is_ready ? 'is-ready' : 'is-draft'; ?><?php echo $abmm_count ? '' : ' is-empty'; ?>" data-menu-id="<?php echo esc_attr( $id ); ?>" data-abmm-placed-elsewhere="<?php echo empty( $placements[ $id ]['known'] ) ? '0' : '1'; ?>" data-abmm-title="<?php echo esc_attr( $abmm_search_title ); ?>" data-abmm-order="<?php echo esc_attr( (string) $abmm_order ); ?>">
 					<div class="abmm-menu-card__thumb">
 						<?php echo $abmm_thumbnail( $menu ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from validated colours and numbers; attributes escaped above. ?>
 						<?php if ( ! $abmm_count ) : ?>
@@ -329,11 +332,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<div class="abmm-menu-card__head">
 							<h2 class="abmm-menu-card__title"><?php echo esc_html( $abmm_title ); ?></h2>
 							<span class="abmm-menu-card__statuses">
-								<?php if ( $abmm_placed ) : ?>
-									<span class="abmm-status abmm-status--ready" title="<?php esc_attr_e( 'Found on your site. Every save updates it there right away.', 'ashbi-mega-menu' ); ?>"><?php esc_html_e( 'Placed', 'ashbi-mega-menu' ); ?></span>
-								<?php else : ?>
-									<span class="abmm-status abmm-status--neutral" title="<?php esc_attr_e( 'Not found in your pages, widgets or page builder content. Placements in theme templates or PHP cannot be detected.', 'ashbi-mega-menu' ); ?>"><?php esc_html_e( 'No placement found', 'ashbi-mega-menu' ); ?></span>
-								<?php endif; ?>
+								<?php // Both badges are printed so "Use as my main menu" and Undo can switch them without a reload. ?>
+								<span class="abmm-status abmm-status--ready" data-abmm-placed<?php echo $abmm_placed ? '' : ' hidden'; ?> title="<?php esc_attr_e( 'Found on your site. Every save updates it there right away.', 'ashbi-mega-menu' ); ?>"><?php esc_html_e( 'Placed', 'ashbi-mega-menu' ); ?></span>
+								<span class="abmm-status abmm-status--neutral" data-abmm-unplaced<?php echo $abmm_placed ? ' hidden' : ''; ?> title="<?php esc_attr_e( 'Not found in your pages, widgets or page builder content. Placements in theme templates or PHP cannot be detected.', 'ashbi-mega-menu' ); ?>"><?php esc_html_e( 'No placement found', 'ashbi-mega-menu' ); ?></span>
 								<?php if ( ! $abmm_is_ready ) : ?>
 									<span class="abmm-status abmm-status--draft"><?php esc_html_e( 'Needs attention', 'ashbi-mega-menu' ); ?></span>
 								<?php endif; ?>
@@ -387,12 +388,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<?php if ( $abmm_main_offer ) : ?>
 							<div class="abmm-main-menu" data-abmm-main-menu="<?php echo esc_attr( $id ); ?>">
 								<div class="abmm-main-menu__off"<?php echo $abmm_is_main ? ' hidden' : ''; ?>>
-									<button type="button" class="button button-primary" data-abmm-main-menu-set="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Use as my main menu', 'ashbi-mega-menu' ); ?></button>
-									<a class="abmm-main-menu-preview" href="<?php echo esc_url( ABMM_Main_Menu::instance()->preview_url( (string) $id ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Preview on my site', 'ashbi-mega-menu' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'ashbi-mega-menu' ); ?></span></a>
+									<button type="button" class="button button-primary" data-abmm-main-menu-set="<?php echo esc_attr( $id ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: menu title. */ __( 'Use as my main menu: “%s”', 'ashbi-mega-menu' ), $abmm_title ) ); ?>"><?php esc_html_e( 'Use as my main menu', 'ashbi-mega-menu' ); ?></button>
+									<a class="abmm-main-menu-preview" href="<?php echo esc_url( ABMM_Main_Menu::instance()->preview_url( (string) $id ) ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: menu title. */ __( 'Preview on my site: “%s” (opens in a new tab)', 'ashbi-mega-menu' ), $abmm_title ) ); ?>"><?php esc_html_e( 'Preview on my site', 'ashbi-mega-menu' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'ashbi-mega-menu' ); ?></span></a>
 								</div>
 								<div class="abmm-main-menu__on"<?php echo $abmm_is_main ? '' : ' hidden'; ?>>
 									<span class="abmm-status abmm-status--main"><?php esc_html_e( 'Main menu', 'ashbi-mega-menu' ); ?></span>
-									<button type="button" class="button button-small" data-abmm-main-menu-undo><?php esc_html_e( 'Undo', 'ashbi-mega-menu' ); ?></button>
+									<button type="button" class="button button-small" data-abmm-main-menu-undo aria-label="<?php echo esc_attr( sprintf( /* translators: %s: menu title. */ __( 'Undo: stop using “%s” as my main menu', 'ashbi-mega-menu' ), $abmm_title ) ); ?>"><?php esc_html_e( 'Undo', 'ashbi-mega-menu' ); ?></button>
 									<p class="abmm-main-menu__help">
 										<?php
 										/* translators: %s: where the theme's menu was, such as "the Navigation block in your Header". */

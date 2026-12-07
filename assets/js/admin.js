@@ -2010,12 +2010,30 @@
 
 	// "Use as my main menu": one main menu at a time, shown as a badge with Undo.
 	function initMainMenu() {
+		// The setup guide's button reloads the page; its message is shown again after the reload.
+		var reloadKey = 'abmm-main-menu-status';
+		var reloaded = '';
+		try {
+			reloaded = window.sessionStorage.getItem(reloadKey) || '';
+			window.sessionStorage.removeItem(reloadKey);
+		} catch (e) {
+			reloaded = '';
+		}
+		if (reloaded) setListStatus(reloaded, false, true);
+
 		function apply(data) {
 			var current = data && data.active ? String(data.menu_id || '') : '';
 			$('[data-abmm-main-menu]').each(function () {
 				var isMain = String($(this).attr('data-abmm-main-menu')) === current;
 				$(this).find('.abmm-main-menu__on').prop('hidden', !isMain);
 				$(this).find('.abmm-main-menu__off').prop('hidden', isMain);
+			});
+			// The main menu counts as placed; a card placed in a page stays placed.
+			$('.abmm-menu-card[data-abmm-placed-elsewhere]').each(function () {
+				var $card = $(this);
+				var placed = $card.attr('data-abmm-placed-elsewhere') === '1' || String($card.attr('data-menu-id')) === current;
+				$card.find('[data-abmm-placed]').prop('hidden', !placed);
+				$card.find('[data-abmm-unplaced]').prop('hidden', placed);
 			});
 		}
 		function send(action, menuId, $control, success, done) {
@@ -2025,8 +2043,9 @@
 			$.post(abmmAdmin.ajaxUrl, data).done(function (res) {
 				$control.prop('disabled', false);
 				if (res && res.success) {
-					setListStatus(responseMessage(res, success), false, false);
-					done(res.data || {});
+					var message = responseMessage(res, success);
+					setListStatus(message, false, false);
+					done(res.data || {}, message);
 					return;
 				}
 				setListStatus(responseMessage(res, __('That did not work. Reload the page and try again.', 'ashbi-mega-menu')), true, true);
@@ -2038,9 +2057,14 @@
 		$(document).on('click', '[data-abmm-main-menu-set]', function () {
 			var $button = $(this);
 			var menuId = String($button.attr('data-abmm-main-menu-set'));
-			send('abmm_set_main_menu', menuId, $button, __('Visitors now see this menu in your theme\'s main menu spot.', 'ashbi-mega-menu'), function (data) {
+			send('abmm_set_main_menu', menuId, $button, __('Visitors now see this menu in your theme\'s main menu spot.', 'ashbi-mega-menu'), function (data, message) {
 				// The setup guide moves on to its next step.
 				if ($button.is('[data-abmm-main-menu-reload]')) {
+					try {
+						window.sessionStorage.setItem(reloadKey, message);
+					} catch (e) {
+						// Private browsing without storage: the page still reloads, without the message.
+					}
 					window.location.reload();
 					return;
 				}
@@ -2056,6 +2080,13 @@
 				apply(data);
 				$box.find('[data-abmm-main-menu-set]').trigger('focus');
 			});
+		});
+		// The problem notice's "Use another menu" link: move focus to the menu cards, not only the scroll position.
+		$(document).on('click', '.abmm-main-menu-notice a[href="#abmm-menu-cards"]', function (event) {
+			var $cards = $('#abmm-menu-cards');
+			if (!$cards.length) return;
+			event.preventDefault();
+			$cards.trigger('focus');
 		});
 		$(document).on('click', '[data-abmm-main-menu-clear]', function () {
 			send('abmm_unset_main_menu', '', $(this), __('Your theme\'s menu is back.', 'ashbi-mega-menu'), function (data) {

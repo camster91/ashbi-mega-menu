@@ -47,6 +47,9 @@ test('admin previews, then switches the main menu on', async ({ page, browser })
 	await page.goto(LIST);
 	const box = card(page);
 	await expect(box.getByRole('button', { name: 'Use as my main menu' })).toBeVisible();
+	// Screen readers hear which menu each card's button is for.
+	await expect(box.getByRole('button', { name: 'Use as my main menu: “E2E main menu”', exact: true })).toBeVisible();
+	await expect(box.locator('[data-abmm-unplaced]')).toBeVisible();
 
 	// Preview: the admin sees the Ashbi menu; the same link shows a visitor the normal site.
 	const preview = await box.getByRole('link', { name: /Preview on my site/ }).getAttribute('href');
@@ -62,6 +65,9 @@ test('admin previews, then switches the main menu on', async ({ page, browser })
 	await card(page).getByRole('button', { name: 'Use as my main menu' }).click();
 	await expect(card(page).locator('.abmm-status--main')).toBeVisible();
 	await expect(card(page).getByRole('button', { name: 'Undo' })).toBeFocused();
+	// The card's badge says Placed without a reload.
+	await expect(card(page).locator('[data-abmm-placed]')).toBeVisible();
+	await expect(card(page).locator('[data-abmm-unplaced]')).toBeHidden();
 });
 
 test.describe('a visitor on a computer', () => {
@@ -108,6 +114,7 @@ test('Undo brings the theme menu back', async ({ page, browser }) => {
 	await page.goto(LIST);
 	await card(page).getByRole('button', { name: 'Undo' }).click();
 	await expect(card(page).getByRole('button', { name: 'Use as my main menu' })).toBeVisible();
+	await expect(card(page).locator('[data-abmm-unplaced]')).toBeVisible();
 	const outsider = await browser.newContext(visitor);
 	const outsiderPage = await outsider.newPage();
 	await outsiderPage.goto('/');
