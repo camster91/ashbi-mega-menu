@@ -1,0 +1,26 @@
+/*
+ * "Use as my main menu": loaded only while an Ashbi menu fills the theme's main
+ * menu spot. The spot is usually sized for a short list of links, so it grows to
+ * fill the rest of the header row beside the theme's logo, and the desktop bar fits.
+ */
+.abmm-main-menu-slot {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: 100%;
+}
+
+/* Block themes: the group holding the old Navigation block grows too. */
+:where(.wp-block-template-part, header) :where(.is-layout-flex):has(> .abmm-main-menu-slot) {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Twenty Twenty-One: its navigation grows, and its own phone menu button goes. */
+.primary-navigation:has(.abmm-main-menu-slot) {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.primary-navigation:has(.abmm-main-menu-slot) > .menu-button-container {
+	display: none;
+}

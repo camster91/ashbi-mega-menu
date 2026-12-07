@@ -41,7 +41,9 @@ try {
 	abmm_ms_assert( '' === do_shortcode( '[ashbi_mega_menu id="' . $main_id . '"]' ), 'A placement cannot render another site\'s menu.' );
 	$export = $porter->export_json( array( $second_id ) );
 	update_user_option( 1, ABMM_Admin::SETUP_GUIDE_META, array( 'dismissed' => true, 'verified' => true ) );
+	ABMM_Main_Menu::instance()->save( $second_id, 1 );
 	restore_current_blog();
+	abmm_ms_assert( false === get_option( ABMM_Main_Menu::OPTION, false ), 'The main menu choice is per site.' );
 
 	abmm_ms_assert( ! isset( $data->get_all()[ $second_id ] ), 'The main site does not see the subsite\'s menus.' );
 	abmm_ms_assert( 'Main site menu' === $data->get( $main_id )['title'], 'Saving on the subsite left the main site unchanged.' );
@@ -53,6 +55,7 @@ try {
 
 	switch_to_blog( $second );
 	abmm_ms_assert( 1 === count( $data->get_all() ), 'Importing on the main site did not touch the subsite.' );
+	abmm_ms_assert( $second_id === get_option( ABMM_Main_Menu::OPTION )['menu_id'], 'The subsite keeps its own main menu.' );
 	restore_current_blog();
 	abmm_ms_assert( true === $data->replace_all( $main_before ), 'Restore the main site\'s menus.' );
 } finally {

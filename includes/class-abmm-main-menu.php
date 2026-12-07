@@ -36,6 +36,34 @@ class ABMM_Main_Menu {
 	private $header_parts = array();
 
 	/**
+	 * This request's status(), worked out once.
+	 *
+	 * @var array|null
+	 */
+	private $status_cache = null;
+
+	/**
+	 * Rendered slot HTML per menu ID, for this request.
+	 *
+	 * @var array<string,string>
+	 */
+	private $html_cache = array();
+
+	/**
+	 * Open template parts while a page renders: true for a header part whose Navigation block is not yet replaced, false otherwise.
+	 *
+	 * @var bool[]
+	 */
+	private $parts = array();
+
+	/**
+	 * Whether the classic main location was already printed on this page.
+	 *
+	 * @var bool
+	 */
+	private $classic_done = false;
+
+	/**
 	 * @return ABMM_Main_Menu
 	 */
 	public static function instance() {
@@ -49,6 +77,157 @@ class ABMM_Main_Menu {
 	 * Public so tests can start from a clean request; the plugin uses instance().
 	 */
 	public function __construct() {
+		if ( function_exists( 'add_filter' ) ) {
+			add_filter( 'pre_wp_nav_menu', array( $this, 'filter_nav_menu' ), 20, 2 );
+			add_filter( 'has_nav_menu', array( $this, 'filter_has_nav_menu' ), 10, 2 );
+			add_filter( 'render_block_data', array( $this, 'enter_block' ) );
+			add_filter( 'render_block', array( $this, 'filter_block' ), 10, 2 );
+			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_theme_css' ) );
+		}
+	}
+
+	/**
+	 * The menu to show in the theme's main menu spot on this request, or ''.
+	 */
+	public function swap_menu_id() {
+		if ( is_admin() || ( function_exists( 'wp_is_json_request' ) && wp_is_json_request() ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( function_exists( 'is_feed' ) && is_feed() ) ) {
+			return '';
+		}
+		$status = $this->cached_status();
+		return $status['active'] ? $status['menu_id'] : '';
+	}
+
+	/**
+	 * The Ashbi menu as it goes into the theme's spot, or '' when it renders nothing.
+	 *
+	 * @param string $menu_id Menu ID.
+	 */
+	public function menu_html( $menu_id ) {
+		$menu_id = (string) $menu_id;
+		if ( '' === $menu_id ) {
+			return '';
+		}
+		if ( ! isset( $this->html_cache[ $menu_id ] ) ) {
+			$context = function_exists( 'abmm_contextual_navigation_enabled' ) && abmm_contextual_navigation_enabled() ? 'page' : '';
+			$html    = (string) ABMM_Frontend::instance()->render(
+				$menu_id,
+				array(
+					'context' => $context,
+					'slot'    => true,
+				)
+			);
+			$this->html_cache[ $menu_id ] = '' === trim( $html ) ? '' : '<div class="abmm-main-menu-slot">' . $html . '</div>';
+		}
+		return $this->html_cache[ $menu_id ];
+	}
+
+	/**
+	 * Classic themes: print the Ashbi menu for the main location (once per page).
+	 *
+	 * @param string|null $output Output from earlier filters, or null.
+	 * @param object      $args   wp_nav_menu() arguments.
+	 * @return string|null
+	 */
+	public function filter_nav_menu( $output, $args ) {
+		if ( null !== $output || ! is_object( $args ) || ! $this->is_classic_main( (string) ( $args->theme_location ?? '' ) ) ) {
+			return $output;
+		}
+		// Some themes print the location twice (desktop and phone copies): one Ashbi menu does both.
+		if ( $this->classic_done ) {
+			return '';
+		}
+		$html = $this->menu_html( $this->swap_menu_id() );
+		if ( '' === $html ) {
+			return $output;
+		}
+		$this->classic_done = true;
+		return $html;
+	}
+
+	/**
+	 * Classic themes: report the main location as having a menu, so themes that check still print it.
+	 *
+	 * @param bool   $has      Whether the location has a menu.
+	 * @param string $location Location.
+	 */
+	public function filter_has_nav_menu( $has, $location ) {
+		if ( $this->is_classic_main( (string) $location ) && '' !== $this->menu_html( $this->swap_menu_id() ) ) {
+			return true;
+		}
+		return $has;
+	}
+
+	/**
+	 * Block themes: note when a template part starts rendering.
+	 *
+	 * @param array $parsed Parsed block.
+	 * @return array
+	 */
+	public function enter_block( $parsed ) {
+		if ( is_array( $parsed ) && 'core/template-part' === ( $parsed['blockName'] ?? '' ) ) {
+			$this->parts[] = $this->is_header_part( (string) ( $parsed['attrs']['slug'] ?? '' ) );
+		}
+		return $parsed;
+	}
+
+	/**
+	 * Block themes: replace the first Navigation block of each header part; close template parts.
+	 *
+	 * @param string $content Rendered block.
+	 * @param array  $block   Parsed block.
+	 * @return string
+	 */
+	public function filter_block( $content, $block ) {
+		$name = is_array( $block ) ? (string) ( $block['blockName'] ?? '' ) : '';
+		if ( 'core/template-part' === $name ) {
+			array_pop( $this->parts );
+			return $content;
+		}
+		if ( 'core/navigation' !== $name || ! $this->parts || true !== end( $this->parts ) ) {
+			return $content;
+		}
+		$status = $this->cached_status();
+		if ( 'block' !== $status['target']['type'] ) {
+			return $content;
+		}
+		$html = $this->menu_html( $this->swap_menu_id() );
+		if ( '' === $html ) {
+			return $content;
+		}
+		$this->parts[ array_key_last( $this->parts ) ] = false;
+		return $html;
+	}
+
+	/**
+	 * Theme fixes (widen the spot, hide an old phone button), only while the swap is on.
+	 */
+	public function enqueue_theme_css() {
+		if ( '' !== $this->swap_menu_id() ) {
+			wp_enqueue_style( 'abmm-main-menu-themes', ABMM_PLUGIN_URL . 'assets/css/main-menu-themes.css', array(), ABMM_VERSION );
+		}
+	}
+
+	/**
+	 * Whether this classic location is the main menu and the swap is on.
+	 *
+	 * @param string $location Location.
+	 */
+	private function is_classic_main( $location ) {
+		if ( '' === $location || '' === $this->swap_menu_id() ) {
+			return false;
+		}
+		$target = $this->cached_status()['target'];
+		return 'classic' === $target['type'] && $location === $target['location'];
+	}
+
+	/**
+	 * status(), once per request.
+	 */
+	private function cached_status() {
+		if ( null === $this->status_cache ) {
+			$this->status_cache = $this->status();
+		}
+		return $this->status_cache;
 	}
 
 	/**
@@ -193,6 +372,15 @@ class ABMM_Main_Menu {
 			),
 			false
 		);
+		$this->forget();
+	}
+
+	/**
+	 * Drop this request's cached answers after a change.
+	 */
+	private function forget() {
+		$this->status_cache = null;
+		$this->html_cache   = array();
 	}
 
 	/**
@@ -200,6 +388,7 @@ class ABMM_Main_Menu {
 	 */
 	public function clear() {
 		delete_option( self::OPTION );
+		$this->forget();
 	}
 
 	/**

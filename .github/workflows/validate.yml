@@ -38,6 +38,7 @@ jobs:
           wp-env run cli wp eval-file wp-content/plugins/ashbi-mega-menu/tests/wordpress-import-roundtrip.php
           wp-env run cli wp eval-file wp-content/plugins/ashbi-mega-menu/tests/wordpress-nav-menu-import.php
           wp-env run cli wp eval-file wp-content/plugins/ashbi-mega-menu/tests/wordpress-review-security.php
+          wp-env run cli wp eval-file wp-content/plugins/ashbi-mega-menu/tests/wordpress-main-menu.php
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -68,6 +69,7 @@ jobs:
           wp-env run cli wp eval-file wp-content/plugins/ashbi-mega-menu/tests/wordpress-import-roundtrip.php
           wp-env run cli wp eval-file wp-content/plugins/ashbi-mega-menu/tests/wordpress-nav-menu-import.php
           wp-env run cli wp eval-file wp-content/plugins/ashbi-mega-menu/tests/wordpress-review-security.php
+          wp-env run cli wp eval-file wp-content/plugins/ashbi-mega-menu/tests/wordpress-main-menu.php
   multisite-uninstall:
     runs-on: ubuntu-latest
     strategy:

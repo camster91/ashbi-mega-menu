@@ -166,3 +166,85 @@ abmm_mm()->clear();
 check( null === abmm_mm()->stored() && ! abmm_mm()->status()['set'], 'clear() removes the choice' );
 
 echo "Main menu: target and state passed.\n";
+
+// ---- Task 2: the swap on the site.
+$nav  = '<nav class="wp-block-navigation">theme</nav>';
+$part = static fn( $slug ) => array( 'blockName' => 'core/template-part', 'attrs' => array( 'slug' => $slug ) );
+$navb = array( 'blockName' => 'core/navigation', 'attrs' => array() );
+
+// Block theme, nothing set: nothing changes.
+$mm = abmm_mm();
+$mm->enter_block( $part( 'header' ) );
+check( $nav === $mm->filter_block( $nav, $navb ), 'Nothing set: the Navigation block is untouched' );
+$mm->filter_block( '', $part( 'header' ) );
+
+abmm_mm()->save( 'm1', 7 );
+abmm_set_test( 'render', static function ( $id, $args ) {
+	$GLOBALS['abmm_test']['last_args'] = $args;
+	return '<nav class="abmm-nav" data-menu="' . $id . '"></nav>';
+} );
+$mm  = abmm_mm();
+$out = $mm->filter_block( $nav, $navb );
+check( $nav === $out, 'A Navigation block outside any header part is untouched' );
+$mm->enter_block( $part( 'header-large-title' ) );
+$out = $mm->filter_block( $nav, $navb );
+check( false !== strpos( $out, '<div class="abmm-main-menu-slot">' ) && false !== strpos( $out, 'data-menu="m1"' ) && false === strpos( $out, 'wp-block-navigation' ), 'Inside a header part the first Navigation block becomes the Ashbi menu' );
+check( true === $GLOBALS['abmm_test']['last_args']['slot'] && '' === $GLOBALS['abmm_test']['last_args']['context'], 'Rendered as a slot, without page context while that is off' );
+check( $nav === $mm->filter_block( $nav, $navb ), 'Only the first Navigation block in a header is replaced' );
+$mm->filter_block( '<header></header>', $part( 'header-large-title' ) );
+check( $nav === $mm->filter_block( $nav, $navb ), 'After the header part closes, Navigation blocks are untouched' );
+$mm->enter_block( $part( 'footer' ) );
+check( $nav === $mm->filter_block( $nav, $navb ), 'A footer part keeps its Navigation block' );
+$mm->filter_block( '', $part( 'footer' ) );
+$mm->enter_block( $part( 'header' ) );
+check( $nav !== $mm->filter_block( $nav, $navb ), 'A second header part on the page gets its own swap' );
+$mm->filter_block( '', $part( 'header' ) );
+
+abmm_set_test( 'contextual', true );
+$mm = abmm_mm();
+$mm->enter_block( $part( 'header' ) );
+$mm->filter_block( $nav, $navb );
+check( 'page' === $GLOBALS['abmm_test']['last_args']['context'], 'Page context is passed when contextual navigation is on, like a placed block' );
+abmm_set_test( 'contextual', false );
+
+// Review Focus 3: the menu renders nothing → the theme's menu stays.
+abmm_set_test( 'render', static fn() => '' );
+$mm = abmm_mm();
+$mm->enter_block( $part( 'header' ) );
+check( $nav === $mm->filter_block( $nav, $navb ), 'An empty render keeps the theme\'s Navigation block' );
+abmm_set_test( 'render', null );
+
+// Never in the admin.
+abmm_set_test( 'admin', true );
+$mm = abmm_mm();
+$mm->enter_block( $part( 'header' ) );
+check( $nav === $mm->filter_block( $nav, $navb ) && '' === $mm->swap_menu_id(), 'No swap in the admin' );
+abmm_set_test( 'admin', false );
+
+// Classic theme.
+abmm_set_test( 'block_theme', false );
+abmm_set_test( 'locations', array( 'primary' => 'Primary', 'footer' => 'Footer' ) );
+abmm_mm()->save( 'm1', 7 );
+$mm = abmm_mm();
+check( true === $mm->filter_has_nav_menu( false, 'primary' ) && false === $mm->filter_has_nav_menu( false, 'footer' ), 'has_nav_menu is true for the main location only' );
+$out = $mm->filter_nav_menu( null, (object) array( 'theme_location' => 'primary' ) );
+check( is_string( $out ) && false !== strpos( $out, 'abmm-main-menu-slot' ) && false !== strpos( $out, 'data-menu="m1"' ), 'wp_nav_menu for the main location returns the Ashbi menu' );
+check( null === $mm->filter_nav_menu( null, (object) array( 'theme_location' => 'footer' ) ), 'Other locations are untouched' );
+// Review Focus 1: a theme printing the location twice (desktop + mobile copy) shows one Ashbi menu, and no second theme menu.
+check( '' === $mm->filter_nav_menu( null, (object) array( 'theme_location' => 'primary' ) ), 'A second call for the location prints nothing' );
+check( 'other' === $mm->filter_nav_menu( 'other', (object) array( 'theme_location' => 'primary' ) ), 'Output another plugin already supplied is respected' );
+
+abmm_set_test( 'render', static fn() => '' );
+$mm = abmm_mm();
+check( null === $mm->filter_nav_menu( null, (object) array( 'theme_location' => 'primary' ) ) && false === $mm->filter_has_nav_menu( false, 'primary' ), 'An empty render falls back to the theme\'s menu' );
+abmm_set_test( 'render', null );
+
+unset( $database_options[ ABMM_OPTION_KEY ]['m1'] );
+$cached_options = array();
+$mm             = abmm_mm();
+check( null === $mm->filter_nav_menu( null, (object) array( 'theme_location' => 'primary' ) ) && false === $mm->filter_has_nav_menu( false, 'primary' ), 'An archived main menu falls back to the theme\'s menu' );
+$database_options[ ABMM_OPTION_KEY ]['m1'] = $archived;
+$cached_options                            = array();
+abmm_mm()->clear();
+
+echo "Main menu: swap passed.\n";
