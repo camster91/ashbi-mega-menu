@@ -248,3 +248,39 @@ $cached_options                            = array();
 abmm_mm()->clear();
 
 echo "Main menu: swap passed.\n";
+
+// ---- Task 3: preview link (admins only; the swap for that request only).
+abmm_set_test( 'block_theme', true );
+abmm_mm()->clear();
+$url = abmm_mm()->preview_url( 'm2' );
+check( 0 === strpos( $url, 'https://example.com/?' ) && false !== strpos( $url, 'abmm_preview_main=m2' ) && false !== strpos( $url, '_abmmnonce=nonce-abmm_preview_main_m2' ), 'The preview link opens the home page with the menu and a nonce' );
+$_GET = array( 'abmm_preview_main' => 'm2', '_abmmnonce' => 'nonce-abmm_preview_main_m2' );
+$mm   = abmm_mm();
+check( 'm2' === $mm->preview_menu_id() && 'm2' === $mm->swap_menu_id(), 'A valid preview swaps in that menu, though none is set' );
+$mm->enter_block( $part( 'header' ) );
+check( false !== strpos( $mm->filter_block( $nav, $navb ), 'data-menu="m2"' ), 'The preview shows in the header' );
+$before = $GLOBALS['abmm_test']['nocache'];
+$mm->send_preview_headers();
+check( $before + 1 === $GLOBALS['abmm_test']['nocache'], 'A preview is never cached' );
+abmm_mm()->save( 'm1', 7 );
+check( 'm2' === abmm_mm()->swap_menu_id(), 'A preview wins over the saved main menu for that request' );
+abmm_mm()->clear();
+
+foreach ( array( 'logged_in' => false, 'can' => false, 'nonce_ok' => false ) as $key => $value ) {
+	abmm_set_test( $key, $value );
+	$mm = abmm_mm();
+	check( '' === $mm->preview_menu_id() && '' === $mm->swap_menu_id(), "No preview when $key fails (Review Focus 4: a shared or stale link shows the normal site)" );
+	$before = $GLOBALS['abmm_test']['nocache'];
+	$mm->send_preview_headers();
+	check( $before === $GLOBALS['abmm_test']['nocache'], "No preview headers when $key fails" );
+	abmm_set_test( $key, true );
+}
+$_GET = array( 'abmm_preview_main' => 'm1', '_abmmnonce' => 'nonce-abmm_preview_main_m2' );
+check( '' === abmm_mm()->preview_menu_id(), 'A nonce for another menu does not work' );
+$_GET = array( 'abmm_preview_main' => 'gone', '_abmmnonce' => 'nonce-abmm_preview_main_gone' );
+check( '' === abmm_mm()->preview_menu_id(), 'A menu that no longer exists is not previewed' );
+$_GET = array( 'abmm_preview_main' => array( 'x' ), '_abmmnonce' => 'x' );
+check( '' === abmm_mm()->preview_menu_id(), 'Odd input is ignored' );
+$_GET = array();
+
+echo "Main menu: preview passed.\n";

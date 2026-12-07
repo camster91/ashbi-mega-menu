@@ -83,6 +83,48 @@ class ABMM_Main_Menu {
 			add_filter( 'render_block_data', array( $this, 'enter_block' ) );
 			add_filter( 'render_block', array( $this, 'filter_block' ), 10, 2 );
 			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_theme_css' ) );
+			add_action( 'template_redirect', array( $this, 'send_preview_headers' ) );
+		}
+	}
+
+	/**
+	 * Link that shows the home page with this menu as the main menu, to the admin who opens it only.
+	 *
+	 * @param string $menu_id Menu ID.
+	 */
+	public function preview_url( $menu_id ) {
+		return add_query_arg(
+			array(
+				'abmm_preview_main' => (string) $menu_id,
+				'_abmmnonce'        => wp_create_nonce( 'abmm_preview_main_' . $menu_id ),
+			),
+			home_url( '/' )
+		);
+	}
+
+	/**
+	 * The menu being previewed on this request, or '' (anyone but a logged-in administrator with a valid link gets '').
+	 */
+	public function preview_menu_id() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Verified below with wp_verify_nonce().
+		if ( ! isset( $_GET['abmm_preview_main'], $_GET['_abmmnonce'] ) || ! is_string( $_GET['abmm_preview_main'] ) || ! is_string( $_GET['_abmmnonce'] ) ) {
+			return '';
+		}
+		$menu_id = sanitize_text_field( wp_unslash( $_GET['abmm_preview_main'] ) );
+		$nonce   = sanitize_text_field( wp_unslash( $_GET['_abmmnonce'] ) );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		if ( '' === $menu_id || ! is_user_logged_in() || ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( $nonce, 'abmm_preview_main_' . $menu_id ) || ! $this->menu_exists( $menu_id ) ) {
+			return '';
+		}
+		return $menu_id;
+	}
+
+	/**
+	 * A preview must never be stored by a page cache.
+	 */
+	public function send_preview_headers() {
+		if ( '' !== $this->swap_menu_id() && '' !== $this->preview_menu_id() ) {
+			nocache_headers();
 		}
 	}
 
@@ -92,6 +134,10 @@ class ABMM_Main_Menu {
 	public function swap_menu_id() {
 		if ( is_admin() || ( function_exists( 'wp_is_json_request' ) && wp_is_json_request() ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( function_exists( 'is_feed' ) && is_feed() ) ) {
 			return '';
+		}
+		$preview = $this->preview_menu_id();
+		if ( '' !== $preview ) {
+			return $preview;
 		}
 		$status = $this->cached_status();
 		return $status['active'] ? $status['menu_id'] : '';
