@@ -2008,7 +2008,66 @@
 		});
 	}
 
+	// "Use as my main menu": one main menu at a time, shown as a badge with Undo.
+	function initMainMenu() {
+		function apply(data) {
+			var current = data && data.active ? String(data.menu_id || '') : '';
+			$('[data-abmm-main-menu]').each(function () {
+				var isMain = String($(this).attr('data-abmm-main-menu')) === current;
+				$(this).find('.abmm-main-menu__on').prop('hidden', !isMain);
+				$(this).find('.abmm-main-menu__off').prop('hidden', isMain);
+			});
+		}
+		function send(action, menuId, $control, success, done) {
+			var data = { action: action, nonce: abmmAdmin.nonce };
+			if (menuId) data.menu_id = menuId;
+			$control.prop('disabled', true);
+			$.post(abmmAdmin.ajaxUrl, data).done(function (res) {
+				$control.prop('disabled', false);
+				if (res && res.success) {
+					setListStatus(responseMessage(res, success), false, false);
+					done(res.data || {});
+					return;
+				}
+				setListStatus(responseMessage(res, __('That did not work. Reload the page and try again.', 'ashbi-mega-menu')), true, true);
+			}).fail(function (xhr) {
+				$control.prop('disabled', false);
+				setListStatus(requestErrorMessage(xhr, __('That did not work. Reload the page and try again.', 'ashbi-mega-menu')), true, true);
+			});
+		}
+		$(document).on('click', '[data-abmm-main-menu-set]', function () {
+			var $button = $(this);
+			var menuId = String($button.attr('data-abmm-main-menu-set'));
+			send('abmm_set_main_menu', menuId, $button, __('Visitors now see this menu in your theme\'s main menu spot.', 'ashbi-mega-menu'), function (data) {
+				// The setup guide moves on to its next step.
+				if ($button.is('[data-abmm-main-menu-reload]')) {
+					window.location.reload();
+					return;
+				}
+				apply(data);
+				$('.abmm-main-menu-notice').remove();
+				$('[data-abmm-main-menu="' + cssEscape(menuId) + '"] [data-abmm-main-menu-undo]').trigger('focus');
+			});
+		});
+		$(document).on('click', '[data-abmm-main-menu-undo]', function () {
+			var $button = $(this);
+			var $box = $button.closest('[data-abmm-main-menu]');
+			send('abmm_unset_main_menu', '', $button, __('Your theme\'s menu is back.', 'ashbi-mega-menu'), function (data) {
+				apply(data);
+				$box.find('[data-abmm-main-menu-set]').trigger('focus');
+			});
+		});
+		$(document).on('click', '[data-abmm-main-menu-clear]', function () {
+			send('abmm_unset_main_menu', '', $(this), __('Your theme\'s menu is back.', 'ashbi-mega-menu'), function (data) {
+				apply(data);
+				$('.abmm-main-menu-notice').remove();
+				$('#abmm-list-status').trigger('focus');
+			});
+		});
+	}
+
 	function initListPage() {
+		initMainMenu();
 		initBackupRecovery();
 		initMenuHistory();
 		initNavMenuImport();

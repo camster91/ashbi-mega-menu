@@ -47,6 +47,8 @@ class ABMM_Admin {
 		add_action( 'wp_ajax_abmm_preview_markup', array( $this, 'ajax_preview_markup' ) );
 		add_action( 'wp_ajax_abmm_onboarding', array( $this, 'ajax_onboarding' ) );
 		add_action( 'wp_ajax_abmm_setup_guide', array( $this, 'ajax_setup_guide' ) );
+		add_action( 'wp_ajax_abmm_set_main_menu', array( $this, 'ajax_set_main_menu' ) );
+		add_action( 'wp_ajax_abmm_unset_main_menu', array( $this, 'ajax_unset_main_menu' ) );
 		add_action( 'wp_ajax_abmm_menu_references', array( $this, 'ajax_menu_references' ) );
 		add_action( 'wp_ajax_abmm_restore_menu', array( $this, 'ajax_restore_menu' ) );
 		add_action( 'wp_ajax_abmm_permanently_delete_menu', array( $this, 'ajax_permanently_delete_menu' ) );
@@ -337,6 +339,7 @@ class ABMM_Admin {
 		$show_onboarding = empty( $menus ) && ( ! $user_id || ! get_user_meta( $user_id, ABMM_ONBOARDING_META, true ) );
 		$placement_recommendation = $this->placement_recommendation();
 		$setup_guide              = $this->setup_guide_state( $menus, $readiness );
+		$main_menu_state          = ABMM_Main_Menu::instance()->state();
 		$onboarding_pages         = $show_onboarding ? get_pages( array( 'sort_column' => 'menu_order,post_title', 'post_status' => 'publish', 'number' => 200 ) ) : array();
 		$contextual_navigation_enabled = abmm_contextual_navigation_enabled();
 		$placements = array();
@@ -706,7 +709,12 @@ class ABMM_Admin {
 			}
 		}
 		$placed = '';
-		foreach ( array_keys( $menus ) as $menu_id ) {
+		// "Use as my main menu" places it; checking it on the site stays its own step.
+		$main = class_exists( 'ABMM_Main_Menu' ) ? ABMM_Main_Menu::instance()->status() : array( 'active' => false );
+		if ( ! empty( $main['active'] ) && isset( $menus[ $main['menu_id'] ] ) ) {
+			$placed = (string) $main['menu_id'];
+		}
+		foreach ( '' !== $placed ? array() : array_keys( $menus ) as $menu_id ) {
 			if ( $this->reference_summary( (string) $menu_id )['known'] > 0 ) {
 				$placed = (string) $menu_id;
 				break;
@@ -726,6 +734,29 @@ class ABMM_Admin {
 			'dismissed' => ! empty( $stored['dismissed'] ),
 			'menu_id'   => '' !== $placed ? $placed : ( '' !== $ready ? $ready : $first ),
 		);
+	}
+
+	/**
+	 * AJAX: make a menu the theme's main menu ("Use as my main menu").
+	 */
+	public function ajax_set_main_menu() {
+		check_ajax_referer( 'abmm_admin', 'nonce' );
+		$this->verify_ajax();
+		$menu_id = isset( $_POST['menu_id'] ) && is_string( $_POST['menu_id'] ) ? sanitize_text_field( wp_unslash( $_POST['menu_id'] ) ) : '';
+		$result  = ABMM_Main_Menu::instance()->set_from_request( $menu_id, get_current_user_id() );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+		}
+		wp_send_json_success( $result + array( 'message' => __( 'Visitors now see this menu in your theme\'s main menu spot.', 'ashbi-mega-menu' ) ) );
+	}
+
+	/**
+	 * AJAX: undo "Use as my main menu", so the theme's own menu shows again.
+	 */
+	public function ajax_unset_main_menu() {
+		check_ajax_referer( 'abmm_admin', 'nonce' );
+		$this->verify_ajax();
+		wp_send_json_success( ABMM_Main_Menu::instance()->unset_from_request() + array( 'message' => __( 'Your theme\'s menu is back.', 'ashbi-mega-menu' ) ) );
 	}
 
 	/**

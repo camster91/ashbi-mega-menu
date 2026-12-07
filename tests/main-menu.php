@@ -284,3 +284,48 @@ check( '' === abmm_mm()->preview_menu_id(), 'Odd input is ignored' );
 $_GET = array();
 
 echo "Main menu: preview passed.\n";
+
+// ---- Task 4: setting it from the admin.
+abmm_set_test( 'block_theme', true );
+abmm_mm()->clear();
+$GLOBALS['abmm_test']['changed'] = 0;
+$result = abmm_mm()->set_from_request( 'gone', 7 );
+check( is_wp_error( $result ) && 'abmm_main_menu_missing' === $result->get_error_code(), 'An unknown or archived menu cannot be set' );
+$result = abmm_mm()->set_from_request( 'm3', 7 );
+check( is_wp_error( $result ) && 'abmm_main_menu_not_ready' === $result->get_error_code() && 0 === strpos( $result->get_error_message(), 'Fix the checklist first: ' ) && false !== strpos( $result->get_error_message(), 'About' ), 'A menu with checklist issues names the first one' );
+abmm_set_test( 'parts', array() );
+$result = abmm_mm()->set_from_request( 'm1', 7 );
+check( is_wp_error( $result ) && 'abmm_main_menu_no_target' === $result->get_error_code(), 'No main menu spot, no switch' );
+abmm_set_test( 'parts', array( 'header' => array( 'area' => 'header', 'content' => 'NAV' ) ) );
+check( null === abmm_mm()->stored() && 0 === $GLOBALS['abmm_test']['changed'], 'Refused requests change nothing' );
+
+$state = abmm_mm()->set_from_request( 'm1', 7 );
+check( is_array( $state ) && 'm1' === $state['menu_id'] && true === $state['active'] && 'the Navigation block in your Header' === $state['target_label'], 'A ready menu becomes the main menu' );
+check( 7 === abmm_mm()->stored()['set_by'] && 1 === $GLOBALS['abmm_test']['changed'], 'It records who set it and clears page caches' );
+$state = abmm_mm()->set_from_request( 'm2', 7 );
+check( 'm2' === $state['menu_id'] && 'm2' === abmm_mm()->stored()['menu_id'], 'Setting another menu replaces the first' );
+$state = abmm_mm()->unset_from_request();
+check( '' === $state['menu_id'] && null === abmm_mm()->stored() && 3 === $GLOBALS['abmm_test']['changed'], 'Undo clears it and page caches' );
+
+abmm_mm()->save( 'm1', 7 );
+unset( $database_options[ ABMM_OPTION_KEY ]['m1'] );
+$cached_options = array();
+$state          = abmm_mm()->state();
+check( 'm1' === $state['menu_id'] && false === $state['active'] && 'missing' === $state['reason'] && 'the menu was archived or deleted' === $state['reason_text'], 'The state explains an archived main menu' );
+$database_options[ ABMM_OPTION_KEY ]['m1'] = $archived;
+$cached_options                            = array();
+abmm_set_test( 'block_theme', false );
+abmm_set_test( 'locations', array() );
+check( 'your theme changed' === abmm_mm()->state()['reason_text'], 'The state explains a theme change' );
+abmm_set_test( 'block_theme', true );
+
+// The setup guide counts the main menu as placed; the "check it" step stays open.
+function get_user_option( $key, $user = 0 ) { return false; }
+function get_user_meta() { return ''; }
+require_once __DIR__ . '/../includes/class-abmm-admin.php';
+$admin = ( new ReflectionClass( 'ABMM_Admin' ) )->newInstanceWithoutConstructor();
+$guide = $admin->setup_guide_state( array( 'm1' => $database_options[ ABMM_OPTION_KEY ]['m1'] ), array( 'm1' => array( 'ready' => true, 'issues' => array() ) ) );
+check( true === $guide['steps']['place'] && false === $guide['steps']['verify'] && 'm1' === $guide['menu_id'], 'The main menu counts as placed; checking it stays a step' );
+abmm_mm()->clear();
+
+echo "Main menu: admin actions passed.\n";

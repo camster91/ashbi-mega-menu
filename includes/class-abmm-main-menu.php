@@ -438,6 +438,73 @@ class ABMM_Main_Menu {
 	}
 
 	/**
+	 * Admin action: make this menu the main menu.
+	 *
+	 * @param string $menu_id Menu ID.
+	 * @param int    $user_id Who is setting it.
+	 * @return array|WP_Error state(), or why it can't be set.
+	 */
+	public function set_from_request( $menu_id, $user_id ) {
+		$menu_id = (string) $menu_id;
+		if ( ! $this->menu_exists( $menu_id ) ) {
+			return new WP_Error( 'abmm_main_menu_missing', __( 'That menu no longer exists. Reload the page and try again.', 'ashbi-mega-menu' ) );
+		}
+		if ( '' === $this->target()['type'] ) {
+			return new WP_Error( 'abmm_main_menu_no_target', __( 'Your theme has no main menu spot this plugin can find. Use the block, widget or shortcode instead.', 'ashbi-mega-menu' ) );
+		}
+		$menus     = ABMM_Data::instance()->get_all();
+		$readiness = ABMM_Data::instance()->readiness( $menus[ $menu_id ] );
+		if ( empty( $readiness['ready'] ) ) {
+			$first = (string) ( $readiness['issues'][0]['message'] ?? __( 'this menu needs attention', 'ashbi-mega-menu' ) );
+			/* translators: %s: the first problem on the menu's checklist. */
+			return new WP_Error( 'abmm_main_menu_not_ready', sprintf( __( 'Fix the checklist first: %s', 'ashbi-mega-menu' ), $first ) );
+		}
+		$this->save( $menu_id, (int) $user_id );
+		$this->mark_changed();
+		return $this->state();
+	}
+
+	/**
+	 * Admin action: undo, so the theme's own menu shows again.
+	 *
+	 * @return array state().
+	 */
+	public function unset_from_request() {
+		$this->clear();
+		$this->mark_changed();
+		return $this->state();
+	}
+
+	/**
+	 * What the admin screens show.
+	 *
+	 * @return array{menu_id:string, active:bool, reason:string, reason_text:string, target_label:string}
+	 */
+	public function state() {
+		$status  = $this->status();
+		$reasons = array(
+			'missing' => __( 'the menu was archived or deleted', 'ashbi-mega-menu' ),
+			'theme'   => __( 'your theme changed', 'ashbi-mega-menu' ),
+		);
+		return array(
+			'menu_id'      => $status['menu_id'],
+			'active'       => $status['active'],
+			'reason'       => $status['reason'],
+			'reason_text'  => $reasons[ $status['reason'] ] ?? '',
+			'target_label' => $status['target']['label'],
+		);
+	}
+
+	/**
+	 * Page caches must show the change.
+	 */
+	private function mark_changed() {
+		if ( class_exists( 'ABMM_Cache' ) ) {
+			ABMM_Cache::instance()->mark_changed();
+		}
+	}
+
+	/**
 	 * Whether an active (not archived) menu with this ID exists.
 	 *
 	 * @param string $menu_id Menu ID.
