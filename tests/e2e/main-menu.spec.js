@@ -113,7 +113,8 @@ test('Undo brings the theme menu back', async ({ page, browser }) => {
 	await outsiderPage.goto('/');
 	await expect(outsiderPage.locator(SITE_HEADER + ' .abmm-main-menu-slot')).toHaveCount(0);
 	if (!classic) {
-		await expect(outsiderPage.locator(SITE_HEADER + ' .wp-block-navigation')).toHaveCount(1);
+		// Core puts the class on the <nav> and on its inner list: count the block itself.
+		await expect(outsiderPage.locator(SITE_HEADER + ' nav.wp-block-navigation')).toHaveCount(1);
 	}
 	await outsider.close();
 });
