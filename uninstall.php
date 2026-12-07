@@ -34,6 +34,7 @@ $abmm_option_keys = array(
 	'abmm_import_backups',
 	'abmm_menu_versions',
 	'abmm_contextual_navigation_enabled',
+	'abmm_main_menu',
 	'widget_abmm_widget',
 	'abmm_collection_lock',
 	'abmm_emm_takeover',

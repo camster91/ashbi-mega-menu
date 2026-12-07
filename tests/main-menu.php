@@ -56,7 +56,7 @@ function get_block_templates( $query = array(), $type = 'wp_template' ) {
 	}
 	return $out;
 }
-function parse_blocks( $content ) { return is_array( $content ) ? $content : array(); }
+function parse_blocks( $content ) { return $GLOBALS['abmm_trees'][ $content ] ?? array(); }
 function apply_filters( $hook, $value, ...$args ) {
 	$filters = abmm_t( 'filters' );
 	return is_array( $filters ) && isset( $filters[ $hook ] ) ? $filters[ $hook ]( $value, ...$args ) : $value;
@@ -108,6 +108,7 @@ $nav_tree = array(
 		),
 	),
 );
+$GLOBALS['abmm_trees'] = array( 'NAV' => $nav_tree, 'NONAV' => array( array( 'blockName' => 'core/site-title', 'attrs' => array(), 'innerBlocks' => array() ) ) );
 
 // ---- Task 1: where the main menu is.
 abmm_set_test( 'locations', array( 'footer' => 'Footer', 'menu-1' => 'Primary', 'main' => 'Main' ) );
@@ -120,14 +121,14 @@ abmm_set_test( 'locations', array() );
 check( '' === abmm_mm()->target()['type'], 'Classic: no locations, no target' );
 
 abmm_set_test( 'block_theme', true );
-abmm_set_test( 'parts', array( 'header' => array( 'area' => 'header', 'content' => $nav_tree ), 'footer' => array( 'area' => 'footer', 'content' => $nav_tree ) ) );
+abmm_set_test( 'parts', array( 'header' => array( 'area' => 'header', 'content' => 'NAV' ), 'footer' => array( 'area' => 'footer', 'content' => 'NAV' ) ) );
 check( array( 'type' => 'block', 'location' => 'header', 'label' => 'the Navigation block in your Header' ) === abmm_mm()->target(), 'Block: nested navigation in the header part' );
-abmm_set_test( 'parts', array( 'site-top' => array( 'area' => 'header', 'content' => $nav_tree ) ) );
+abmm_set_test( 'parts', array( 'site-top' => array( 'area' => 'header', 'content' => 'NAV' ) ) );
 check( 'block' === abmm_mm()->target()['type'], 'Block: any part whose area is header counts' );
-abmm_set_test( 'parts', array( 'header' => array( 'area' => 'header', 'content' => array( array( 'blockName' => 'core/site-title', 'attrs' => array(), 'innerBlocks' => array() ) ) ) ) );
+abmm_set_test( 'parts', array( 'header' => array( 'area' => 'header', 'content' => 'NONAV' ) ) );
 check( '' === abmm_mm()->target()['type'], 'Block: no navigation in the header, no target' );
 
-abmm_set_test( 'parts', array( 'header' => array( 'area' => 'header', 'content' => $nav_tree ), 'header-large-title' => array( 'area' => 'header', 'content' => $nav_tree ), 'footer' => array( 'area' => 'footer', 'content' => $nav_tree ) ) );
+abmm_set_test( 'parts', array( 'header' => array( 'area' => 'header', 'content' => 'NAV' ), 'header-large-title' => array( 'area' => 'header', 'content' => 'NAV' ), 'footer' => array( 'area' => 'footer', 'content' => 'NAV' ) ) );
 $mm = abmm_mm();
 check( $mm->is_header_part( 'header' ) && $mm->is_header_part( 'header-large-title' ), 'Every header-area part is a header part' );
 check( ! $mm->is_header_part( 'footer' ) && ! $mm->is_header_part( 'missing' ), 'Footer and unknown parts are not header parts' );
