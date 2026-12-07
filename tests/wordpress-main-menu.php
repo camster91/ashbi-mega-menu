@@ -12,6 +12,12 @@ $before = get_option( ABMM_Main_Menu::OPTION, null );
 $id     = $data->create( 'Main menu test' );
 abmm_mm_assert( is_string( $id ), 'Create a menu.' );
 $classic_target = static fn() => array( 'type' => 'classic', 'location' => 'abmm_test_primary', 'label' => 'Primary' );
+$core_nav_runs  = 0;
+$count_core_nav = static function ( $content ) use ( &$core_nav_runs ) {
+	++$core_nav_runs;
+	return $content;
+};
+add_filter( 'render_block_core/navigation', $count_core_nav );
 try {
 	$menu          = $data->get( $id );
 	$menu['items'] = array( array( 'id' => 'home', 'label' => 'Main menu home', 'type' => 'link', 'url' => home_url( '/' ) ) );
@@ -22,8 +28,11 @@ try {
 	abmm_mm_assert( 'block' === $main->target()['type'], 'The header Navigation block is found.' );
 	$header = static fn( $slug ) => do_blocks( '<!-- wp:template-part {"slug":"' . $slug . '","theme":"' . get_stylesheet() . '"} /-->' );
 	abmm_mm_assert( false !== strpos( $header( 'header' ), 'wp-block-navigation' ), 'Before: the theme\'s Navigation block shows.' );
+	abmm_mm_assert( $core_nav_runs > 0, 'Before: core renders the Navigation block.' );
 	$main->save( $id, 1 );
-	$html = $header( 'header' );
+	$core_nav_runs = 0;
+	$html          = $header( 'header' );
+	abmm_mm_assert( 0 === $core_nav_runs, 'After: core never renders the header Navigation block (pre_render_block).' );
 	abmm_mm_assert( false !== strpos( $html, 'abmm-main-menu-slot' ) && false !== strpos( $html, 'Main menu home' ), 'After: the Ashbi menu is in the header.' );
 	abmm_mm_assert( false === strpos( $html, 'wp-block-navigation' ), 'After: the theme\'s Navigation block is gone.' );
 	if ( get_block_template( get_stylesheet() . '//header-large-title', 'wp_template_part' ) ) {
@@ -44,6 +53,7 @@ try {
 	$main->clear();
 	abmm_mm_assert( ! has_nav_menu( 'abmm_test_primary' ), 'Undo: the location is empty again.' );
 } finally {
+	remove_filter( 'render_block_core/navigation', $count_core_nav );
 	remove_filter( 'abmm_main_menu_target', $classic_target );
 	unregister_nav_menu( 'abmm_test_primary' );
 	$data->delete( $id );
