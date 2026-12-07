@@ -40,6 +40,7 @@ function wp_is_block_theme() { return abmm_t( 'block_theme' ); }
 function get_registered_nav_menus() { return abmm_t( 'locations' ); }
 function get_stylesheet() { return 'testtheme'; }
 function get_block_template( $id, $type = 'wp_template' ) {
+	$GLOBALS['abmm_lookups'] = ( $GLOBALS['abmm_lookups'] ?? 0 ) + 1;
 	$slug  = substr( (string) $id, strpos( (string) $id, '//' ) + 2 );
 	$parts = abmm_t( 'parts' );
 	if ( 'wp_template_part' !== $type || ! isset( $parts[ $slug ] ) ) {
@@ -48,6 +49,7 @@ function get_block_template( $id, $type = 'wp_template' ) {
 	return (object) array( 'slug' => $slug, 'area' => $parts[ $slug ]['area'], 'content' => $parts[ $slug ]['content'] );
 }
 function get_block_templates( $query = array(), $type = 'wp_template' ) {
+	$GLOBALS['abmm_lookups'] = ( $GLOBALS['abmm_lookups'] ?? 0 ) + 1;
 	$out = array();
 	foreach ( abmm_t( 'parts' ) as $slug => $part ) {
 		if ( empty( $query['area'] ) || $query['area'] === $part['area'] ) {
@@ -62,6 +64,7 @@ function apply_filters( $hook, $value, ...$args ) {
 	return is_array( $filters ) && isset( $filters[ $hook ] ) ? $filters[ $hook ]( $value, ...$args ) : $value;
 }
 function add_filter() {}
+function wp_enqueue_style() {}
 function delete_option( $key ) {
 	global $database_options, $cached_options;
 	unset( $database_options[ $key ], $cached_options[ $key ] );
@@ -86,7 +89,9 @@ class ABMM_Frontend {
 	public static function instance() { return new self(); }
 	public function render( $menu_id, $args = array() ) {
 		$render = abmm_t( 'render' );
-		return $render ? $render( $menu_id, $args ) : '<nav class="abmm-nav" data-menu="' . $menu_id . '"></nav>';
+		static $sequence = 0;
+		++$sequence;
+		return $render ? $render( $menu_id, $args ) : '<nav class="abmm-nav" data-menu="' . $menu_id . '" id="abmm-' . $sequence . '"></nav>';
 	}
 }
 class ABMM_Cache {
@@ -97,6 +102,7 @@ class ABMM_Cache {
 require_once __DIR__ . '/../includes/class-abmm-main-menu.php';
 
 function abmm_mm() { return new ABMM_Main_Menu(); }
+function abmm_count_lookups() { return $GLOBALS['abmm_lookups'] ?? 0; }
 function abmm_set_test( $key, $value ) { $GLOBALS['abmm_test'][ $key ] = $value; }
 $nav_tree = array(
 	array(
@@ -231,7 +237,10 @@ $out = $mm->filter_nav_menu( null, (object) array( 'theme_location' => 'primary'
 check( is_string( $out ) && false !== strpos( $out, 'abmm-main-menu-slot' ) && false !== strpos( $out, 'data-menu="m1"' ), 'wp_nav_menu for the main location returns the Ashbi menu' );
 check( null === $mm->filter_nav_menu( null, (object) array( 'theme_location' => 'footer' ) ), 'Other locations are untouched' );
 // Review Focus 1: a theme printing the location twice (desktop + mobile copy) shows one Ashbi menu, and no second theme menu.
-check( '' === $mm->filter_nav_menu( null, (object) array( 'theme_location' => 'primary' ) ), 'A second call for the location prints nothing' );
+// Themes such as Astra print the location twice (a desktop copy and a phone drawer copy, one hidden at a time):
+// every copy must get the menu, or phone visitors open an empty drawer. Each copy is its own render, so IDs never clash.
+$second = $mm->filter_nav_menu( null, (object) array( 'theme_location' => 'primary' ) );
+check( is_string( $second ) && false !== strpos( $second, 'abmm-main-menu-slot' ) && $second !== $out, 'A second copy of the location gets its own Ashbi menu' );
 check( 'other' === $mm->filter_nav_menu( 'other', (object) array( 'theme_location' => 'primary' ) ), 'Output another plugin already supplied is respected' );
 
 abmm_set_test( 'render', static fn() => '' );
@@ -246,6 +255,21 @@ check( null === $mm->filter_nav_menu( null, (object) array( 'theme_location' => 
 $database_options[ ABMM_OPTION_KEY ]['m1'] = $archived;
 $cached_options                            = array();
 abmm_mm()->clear();
+
+// Sites that never use the feature pay nothing: no header lookups on page loads.
+abmm_set_test( 'block_theme', true );
+abmm_mm()->clear();
+$_GET   = array();
+$before = abmm_count_lookups();
+$mm     = abmm_mm();
+$mm->send_preview_headers();
+$mm->enter_block( $part( 'header' ) );
+$mm->filter_block( $nav, $navb );
+$mm->filter_block( '', $part( 'header' ) );
+$mm->filter_has_nav_menu( false, 'primary' );
+$mm->filter_nav_menu( null, (object) array( 'theme_location' => 'primary' ) );
+$mm->enqueue_theme_css();
+check( $before === abmm_count_lookups(), 'Nothing set: page loads never look up the theme\'s header (' . ( abmm_count_lookups() - $before ) . ' lookups)' );
 
 echo "Main menu: swap passed.\n";
 

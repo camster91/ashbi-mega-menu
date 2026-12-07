@@ -57,11 +57,11 @@ class ABMM_Main_Menu {
 	private $parts = array();
 
 	/**
-	 * Whether the classic main location was already printed on this page.
+	 * How many times the menu went into the theme's spot on this page.
 	 *
-	 * @var bool
+	 * @var int
 	 */
-	private $classic_done = false;
+	private $placed = 0;
 
 	/**
 	 * @return ABMM_Main_Menu
@@ -123,7 +123,7 @@ class ABMM_Main_Menu {
 	 * A preview must never be stored by a page cache.
 	 */
 	public function send_preview_headers() {
-		if ( '' !== $this->swap_menu_id() && '' !== $this->preview_menu_id() ) {
+		if ( '' !== $this->preview_menu_id() && '' !== $this->swap_menu_id() ) {
 			nocache_headers();
 		}
 	}
@@ -138,6 +138,10 @@ class ABMM_Main_Menu {
 		$preview = $this->preview_menu_id();
 		if ( '' !== $preview ) {
 			return $preview;
+		}
+		// Sites that never use the feature skip the theme lookups below.
+		if ( null === $this->stored() ) {
+			return '';
 		}
 		$status = $this->cached_status();
 		return $status['active'] ? $status['menu_id'] : '';
@@ -178,16 +182,10 @@ class ABMM_Main_Menu {
 		if ( null !== $output || ! is_object( $args ) || ! $this->is_classic_main( (string) ( $args->theme_location ?? '' ) ) ) {
 			return $output;
 		}
-		// Some themes print the location twice (desktop and phone copies): one Ashbi menu does both.
-		if ( $this->classic_done ) {
-			return '';
-		}
-		$html = $this->menu_html( $this->swap_menu_id() );
-		if ( '' === $html ) {
-			return $output;
-		}
-		$this->classic_done = true;
-		return $html;
+		// Themes such as Astra print the location twice (a desktop copy and a phone drawer copy,
+		// one hidden at a time): each copy gets the menu, or phone visitors open an empty drawer.
+		$html = $this->place( $this->swap_menu_id() );
+		return '' === $html ? $output : $html;
 	}
 
 	/**
@@ -211,7 +209,7 @@ class ABMM_Main_Menu {
 	 */
 	public function enter_block( $parsed ) {
 		if ( is_array( $parsed ) && 'core/template-part' === ( $parsed['blockName'] ?? '' ) ) {
-			$this->parts[] = $this->is_header_part( (string) ( $parsed['attrs']['slug'] ?? '' ) );
+			$this->parts[] = '' !== $this->swap_menu_id() && $this->is_header_part( (string) ( $parsed['attrs']['slug'] ?? '' ) );
 		}
 		return $parsed;
 	}
@@ -232,15 +230,33 @@ class ABMM_Main_Menu {
 		if ( 'core/navigation' !== $name || ! $this->parts || true !== end( $this->parts ) ) {
 			return $content;
 		}
-		$status = $this->cached_status();
-		if ( 'block' !== $status['target']['type'] ) {
+		$menu_id = $this->swap_menu_id();
+		if ( '' === $menu_id || 'block' !== $this->cached_status()['target']['type'] ) {
 			return $content;
 		}
-		$html = $this->menu_html( $this->swap_menu_id() );
+		$html = $this->place( $menu_id );
 		if ( '' === $html ) {
 			return $content;
 		}
 		$this->parts[ array_key_last( $this->parts ) ] = false;
+		return $html;
+	}
+
+	/**
+	 * The menu for one spot on the page: the first uses the render already made, later
+	 * ones are rendered again so element IDs stay unique.
+	 *
+	 * @param string $menu_id Menu ID.
+	 */
+	private function place( $menu_id ) {
+		$html = $this->menu_html( $menu_id );
+		if ( '' !== $html && $this->placed > 0 ) {
+			unset( $this->html_cache[ (string) $menu_id ] );
+			$html = $this->menu_html( $menu_id );
+		}
+		if ( '' !== $html ) {
+			++$this->placed;
+		}
 		return $html;
 	}
 
