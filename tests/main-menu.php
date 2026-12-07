@@ -58,6 +58,14 @@ function get_block_templates( $query = array(), $type = 'wp_template' ) {
 	}
 	return $out;
 }
+class WP_Block_Patterns_Registry {
+	public static function get_instance() { return new self(); }
+	public function get_registered( $slug ) {
+		$patterns = abmm_t( 'patterns' ) ?? array();
+		return isset( $patterns[ $slug ] ) ? array( 'content' => $patterns[ $slug ] ) : null;
+	}
+}
+function get_post( $id ) { return 42 === (int) $id ? (object) array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_content' => 'NAV' ) : null; }
 function parse_blocks( $content ) { return $GLOBALS['abmm_trees'][ $content ] ?? array(); }
 function apply_filters( $hook, $value, ...$args ) {
 	$filters = abmm_t( 'filters' );
@@ -133,6 +141,20 @@ abmm_set_test( 'parts', array( 'site-top' => array( 'area' => 'header', 'content
 check( 'block' === abmm_mm()->target()['type'], 'Block: any part whose area is header counts' );
 abmm_set_test( 'parts', array( 'header' => array( 'area' => 'header', 'content' => 'NONAV' ) ) );
 check( '' === abmm_mm()->target()['type'], 'Block: no navigation in the header, no target' );
+
+// Twenty Twenty-Five's header part only holds a pattern; the Navigation block is inside it.
+// Synced patterns (core/block) and nested template parts are followed too.
+$GLOBALS['abmm_trees']['VIA_PATTERN']  = array( array( 'blockName' => 'core/group', 'attrs' => array(), 'innerBlocks' => array( array( 'blockName' => 'core/pattern', 'attrs' => array( 'slug' => 'testtheme/header' ), 'innerBlocks' => array() ) ) ) );
+$GLOBALS['abmm_trees']['VIA_SYNCED']   = array( array( 'blockName' => 'core/block', 'attrs' => array( 'ref' => 42 ), 'innerBlocks' => array() ) );
+$GLOBALS['abmm_trees']['VIA_PART']     = array( array( 'blockName' => 'core/template-part', 'attrs' => array( 'slug' => 'inner-nav' ), 'innerBlocks' => array() ) );
+$GLOBALS['abmm_trees']['LOOP']         = array( array( 'blockName' => 'core/pattern', 'attrs' => array( 'slug' => 'testtheme/loop' ), 'innerBlocks' => array() ) );
+$GLOBALS['abmm_test']['patterns']      = array( 'testtheme/header' => 'NAV', 'testtheme/plain' => 'NONAV', 'testtheme/loop' => 'LOOP' );
+foreach ( array( 'VIA_PATTERN' => 'a pattern', 'VIA_SYNCED' => 'a synced pattern', 'VIA_PART' => 'a nested template part' ) as $content => $what ) {
+	abmm_set_test( 'parts', array( 'header' => array( 'area' => 'header', 'content' => $content ), 'inner-nav' => array( 'area' => 'uncategorized', 'content' => 'NAV' ) ) );
+	check( 'block' === abmm_mm()->target()['type'], "Block: the Navigation block is found inside $what" );
+}
+abmm_set_test( 'parts', array( 'header' => array( 'area' => 'header', 'content' => 'LOOP' ) ) );
+check( '' === abmm_mm()->target()['type'], 'Block: a pattern that includes itself ends, with no target' );
 
 abmm_set_test( 'parts', array( 'header' => array( 'area' => 'header', 'content' => 'NAV' ), 'header-large-title' => array( 'area' => 'header', 'content' => 'NAV' ), 'footer' => array( 'area' => 'footer', 'content' => 'NAV' ) ) );
 $mm = abmm_mm();

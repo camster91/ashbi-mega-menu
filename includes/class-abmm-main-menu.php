@@ -553,20 +553,66 @@ class ABMM_Main_Menu {
 	}
 
 	/**
-	 * Whether parsed blocks contain a core/navigation block at any depth.
+	 * Whether parsed blocks contain a core/navigation block at any depth, following
+	 * patterns (Twenty Twenty-Five's header part only holds one), synced patterns and
+	 * nested template parts the way they render.
 	 *
 	 * @param array $blocks Parsed blocks.
+	 * @param array $seen   References already followed, so a pattern that includes itself ends.
 	 */
-	private function contains_navigation( $blocks ) {
+	private function contains_navigation( $blocks, $seen = array() ) {
 		foreach ( (array) $blocks as $block ) {
 			if ( ! is_array( $block ) ) {
 				continue;
 			}
-			if ( 'core/navigation' === ( $block['blockName'] ?? '' ) || $this->contains_navigation( $block['innerBlocks'] ?? array() ) ) {
+			$name = (string) ( $block['blockName'] ?? '' );
+			if ( 'core/navigation' === $name ) {
+				return true;
+			}
+			$inner = $this->referenced_blocks( $name, (array) ( $block['attrs'] ?? array() ), $seen );
+			if ( null !== $inner && $this->contains_navigation( $inner['blocks'], $inner['seen'] ) ) {
+				return true;
+			}
+			if ( $this->contains_navigation( $block['innerBlocks'] ?? array(), $seen ) ) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * The blocks a pattern, synced pattern or template part block stands for.
+	 *
+	 * @param string $name  Block name.
+	 * @param array  $attrs Block attributes.
+	 * @param array  $seen  References already followed.
+	 * @return array{blocks:array, seen:array}|null
+	 */
+	private function referenced_blocks( $name, $attrs, $seen ) {
+		$content = null;
+		$key     = '';
+		if ( 'core/pattern' === $name && ! empty( $attrs['slug'] ) && class_exists( 'WP_Block_Patterns_Registry' ) ) {
+			$key     = 'pattern:' . $attrs['slug'];
+			$pattern = WP_Block_Patterns_Registry::get_instance()->get_registered( (string) $attrs['slug'] );
+			$content = is_array( $pattern ) ? (string) ( $pattern['content'] ?? '' ) : null;
+		} elseif ( 'core/block' === $name && ! empty( $attrs['ref'] ) && function_exists( 'get_post' ) ) {
+			$key  = 'block:' . (int) $attrs['ref'];
+			$post = get_post( (int) $attrs['ref'] );
+			$content = $post && 'wp_block' === ( $post->post_type ?? '' ) ? (string) $post->post_content : null;
+		} elseif ( 'core/template-part' === $name && ! empty( $attrs['slug'] ) && function_exists( 'get_block_template' ) ) {
+			$theme = ! empty( $attrs['theme'] ) ? (string) $attrs['theme'] : get_stylesheet();
+			$key   = 'part:' . $theme . '//' . $attrs['slug'];
+			$part  = get_block_template( $theme . '//' . $attrs['slug'], 'wp_template_part' );
+			$content = $part ? (string) ( $part->content ?? '' ) : null;
+		}
+		if ( null === $content || isset( $seen[ $key ] ) || count( $seen ) >= 10 ) {
+			return null;
+		}
+		$seen[ $key ] = true;
+		return array(
+			'blocks' => parse_blocks( $content ),
+			'seen'   => $seen,
+		);
 	}
 
 	/**
