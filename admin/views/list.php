@@ -33,6 +33,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by the nonce-checked save redirect. ?>
 	<?php $abmm_modules_saved = ! empty( $_GET['modules-updated'] ); ?>
 	<div class="abmm-list-status<?php echo $abmm_modules_saved ? ' is-visible' : ''; ?>" id="abmm-list-status" role="status" aria-live="polite" tabindex="-1"><?php echo $abmm_modules_saved ? esc_html__( 'Advanced options saved.', 'ashbi-mega-menu' ) : ''; ?></div>
+	<?php $abmm_main = isset( $main_menu_state ) && is_array( $main_menu_state ) ? $main_menu_state : array( 'menu_id' => '', 'active' => false, 'reason' => '', 'reason_text' => '', 'target_label' => '' ); ?>
+	<?php if ( '' !== $abmm_main['menu_id'] && ! $abmm_main['active'] ) : ?>
+		<div class="notice notice-warning inline abmm-main-menu-notice">
+			<p>
+				<?php
+				/* translators: %s: why the main menu isn't showing, such as "the menu was archived or deleted". */
+				echo esc_html( sprintf( __( 'Your main menu isn\'t showing: %s. Your theme\'s menu is showing instead.', 'ashbi-mega-menu' ), $abmm_main['reason_text'] ) );
+				?>
+			</p>
+			<p>
+				<a class="button" href="#abmm-menu-cards"><?php esc_html_e( 'Use another menu', 'ashbi-mega-menu' ); ?></a>
+				<button type="button" class="button" data-abmm-main-menu-clear><?php esc_html_e( 'Clear', 'ashbi-mega-menu' ); ?></button>
+			</p>
+		</div>
+	<?php endif; ?>
 
 	<?php if ( ! empty( $menus ) && ! empty( $setup_guide ) && empty( $setup_guide['dismissed'] ) ) : ?>
 		<?php
@@ -61,7 +76,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						?>
 						<?php echo esc_html( $placement_recommendation['steps'] ); ?>
 					</p>
-					<a class="button button-primary" href="<?php echo esc_url( $abmm_guide_edit . '#placement' ); ?>"><?php esc_html_e( 'Get the block, widget or shortcode', 'ashbi-mega-menu' ); ?></a>
+					<?php $abmm_guide_main = '' !== $abmm_main['target_label'] && ! empty( $readiness[ $setup_guide['menu_id'] ]['ready'] ); ?>
+					<?php if ( $abmm_guide_main ) : ?>
+						<button type="button" class="button button-primary" data-abmm-main-menu-set="<?php echo esc_attr( $setup_guide['menu_id'] ); ?>" data-abmm-main-menu-reload><?php esc_html_e( 'Use as my main menu', 'ashbi-mega-menu' ); ?></button>
+					<?php endif; ?>
+					<a class="button<?php echo $abmm_guide_main ? '' : ' button-primary'; ?>" href="<?php echo esc_url( $abmm_guide_edit . '#placement' ); ?>"><?php esc_html_e( 'Get the block, widget or shortcode', 'ashbi-mega-menu' ); ?></a>
 					<?php // Theme files can't always be detected, so this step can't be a dead end. ?>
 					<a href="<?php echo esc_url( $abmm_guide_check_url ); ?>"><?php esc_html_e( 'Already placed it? Check it on your site', 'ashbi-mega-menu' ); ?></a>
 				</div>
@@ -78,7 +97,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<details class="abmm-setup-guide__tips">
 					<summary><?php esc_html_e( 'Tips for switching safely', 'ashbi-mega-menu' ); ?></summary>
 					<p class="abmm-setup-guide__note"><?php esc_html_e( 'Placed it in a theme file or a page builder? Those can\'t be detected: check it on your site in the next step.', 'ashbi-mega-menu' ); ?></p>
-					<p class="abmm-setup-guide__note"><?php esc_html_e( 'Keep your theme\'s menu while you test, so visitors never lose navigation. Once the new menu works, remove the old one from the header to avoid two menus. To roll back, remove the Ashbi block, widget or shortcode: your theme\'s menu and settings are never changed by this plugin.', 'ashbi-mega-menu' ); ?></p>
+					<p class="abmm-setup-guide__note"><?php esc_html_e( 'Keep your theme\'s menu while you test, so visitors never lose navigation. Once the new menu works, remove the old one from the header to avoid two menus. To roll back, remove the Ashbi block, widget or shortcode: your theme\'s menu and settings are never changed by this plugin. If you used “Use as my main menu”, press Undo.', 'ashbi-mega-menu' ); ?></p>
 				</details>
 			<?php endif; ?>
 		</section>
@@ -170,7 +189,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<button type="button" class="button-link" data-abmm-menu-clear><?php esc_html_e( 'Clear search', 'ashbi-mega-menu' ); ?></button>
 			</div>
 		<?php endif; ?>
-		<div class="abmm-menu-cards" data-abmm-menu-cards>
+		<div class="abmm-menu-cards" id="abmm-menu-cards" data-abmm-menu-cards>
 			<?php
 			/*
 			 * A small, decorative schematic of each menu's header bar: a brand
@@ -292,7 +311,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 				$abmm_issues_id      = 'abmm-card-issues-' . sanitize_html_class( $id );
 				$abmm_edit_url       = admin_url( 'admin.php?page=ashbi-mega-menu&edit=' . rawurlencode( $id ) );
 				$abmm_count          = count( $menu['items'] ?? array() );
-				$abmm_placed         = ! empty( $placements[ $id ]['known'] );
+				$abmm_is_main        = $abmm_main['active'] && (string) $id === $abmm_main['menu_id'];
+				$abmm_placed         = ! empty( $placements[ $id ]['known'] ) || $abmm_is_main;
+				// Offered only where it will work: the theme has a main menu spot and the menu is ready.
+				$abmm_main_offer     = '' !== $abmm_main['target_label'] && ( $abmm_is_ready || $abmm_is_main );
 				$abmm_search_title   = function_exists( 'mb_strtolower' ) ? mb_strtolower( $abmm_title ) : strtolower( $abmm_title );
 				--$abmm_order;
 				?>
@@ -362,6 +384,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 								</span>
 							<?php endif; ?>
 						</p>
+						<?php if ( $abmm_main_offer ) : ?>
+							<div class="abmm-main-menu" data-abmm-main-menu="<?php echo esc_attr( $id ); ?>">
+								<div class="abmm-main-menu__off"<?php echo $abmm_is_main ? ' hidden' : ''; ?>>
+									<button type="button" class="button button-primary" data-abmm-main-menu-set="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Use as my main menu', 'ashbi-mega-menu' ); ?></button>
+									<a class="abmm-main-menu-preview" href="<?php echo esc_url( ABMM_Main_Menu::instance()->preview_url( (string) $id ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Preview on my site', 'ashbi-mega-menu' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'ashbi-mega-menu' ); ?></span></a>
+								</div>
+								<div class="abmm-main-menu__on"<?php echo $abmm_is_main ? '' : ' hidden'; ?>>
+									<span class="abmm-status abmm-status--main"><?php esc_html_e( 'Main menu', 'ashbi-mega-menu' ); ?></span>
+									<button type="button" class="button button-small" data-abmm-main-menu-undo><?php esc_html_e( 'Undo', 'ashbi-mega-menu' ); ?></button>
+									<p class="abmm-main-menu__help">
+										<?php
+										/* translators: %s: where the theme's menu was, such as "the Navigation block in your Header". */
+										echo esc_html( sprintf( __( 'Visitors see this menu in place of %s. Your theme\'s menu comes back if you undo.', 'ashbi-mega-menu' ), $abmm_main['target_label'] ) );
+										?>
+									</p>
+								</div>
+							</div>
+						<?php endif; ?>
 						<details class="abmm-menu-card__reveal">
 							<summary><?php esc_html_e( 'Shortcode', 'ashbi-mega-menu' ); ?></summary>
 							<div class="abmm-menu-card__shortcode">

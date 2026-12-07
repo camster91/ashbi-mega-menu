@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Use as my main menu**: one click on a menu's card shows it wherever the theme draws its main menu, on block themes (every header design) and classic themes. The theme's menu is hidden, nothing in the theme is changed, and Undo brings it back. "Preview on my site" shows it to the admin first. The menu fills the header row beside the theme's logo and leaves out its own logo there. If the menu is archived or the theme changes, the theme's menu shows again and the menu list says why. The setup guide offers the button as its first choice.
+
 ## 1.3.0
 
 - New Editorial and Glass style presets, for seven in all. They match the shared looks in every Ashbi plugin: Editorial adds an accent rule over the dropdown and spaces out column titles, and Glass frosts it with rounded corners, with a solid fallback for browsers without `backdrop-filter`, `prefers-reduced-transparency` and forced colors. Menus keep their look until a new preset is chosen. The look class applies to the standard renderer, not to menus in Easy Mega Menu classic mode.

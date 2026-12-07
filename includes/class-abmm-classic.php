@@ -575,7 +575,7 @@ class ABMM_Classic {
 			<?php echo $this->render_utility_links( $utility_links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<nav class="emm-nav" aria-label="<?php echo esc_attr( $menu['title'] ); ?>">
 				<div class="emm-nav__bar">
-					<?php echo $this->render_brand( $brand, 'bar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php echo empty( $args['slot'] ) ? $this->render_brand( $brand, 'bar' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- In the theme's main menu spot the theme's logo is beside it. ?>
 					<?php echo $this->render_product_context( $has_product_identity ? array() : $context, 'bar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<button type="button" class="emm-nav__toggle" aria-expanded="false" aria-controls="<?php echo esc_attr( $instance_id ); ?>-drawer" aria-label="<?php echo esc_attr( ( '' !== $toggle_label ? $toggle_label . ': ' : '' ) . __( 'Open menu', 'ashbi-mega-menu' ) ); ?>">
 						<span class="emm-nav__toggle-box" aria-hidden="true">

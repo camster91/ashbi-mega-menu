@@ -20,6 +20,7 @@ Ashbi Mega Menu helps you build a clear menu for your site, with no code. Start 
 * Pick one of seven styles. Editorial and Glass match the looks in every Ashbi plugin.
 * See your menu on a computer, tablet and phone as you work.
 * Follow a short guide that recommends the best way to add the menu to your theme.
+* Replace your theme's menu in one click with "Use as my main menu". Preview it first, and press Undo to switch back.
 
 **Safe to change**
 
@@ -64,7 +65,10 @@ Verified coverage and pending interactive tests: https://github.com/camster91/as
 == Frequently Asked Questions ==
 
 = Will this replace my theme's menu? =
-No. You choose where your menu goes. Remove your theme's old menu only after the new one works.
+Only if you ask it to. You choose where your menu goes. Remove your theme's old menu only after the new one works.
+
+= How do I replace my theme's menu? =
+On the Mega Menu screen, press "Use as my main menu" on the menu's card. Visitors then see it where your theme showed its main menu, and the theme's menu is hidden. Press "Preview on my site" first to see it before visitors do. Press Undo to bring your theme's menu back. Nothing in your theme is changed. The button shows when your theme has a main menu spot the plugin can find. Headers built in a page builder still use the block, widget or shortcode.
 
 = Do I have to save and then publish? =
 No. There is only one step, which is saving. Once a menu is on your site, each save shows up there right away. A menu that isn't placed yet can't be seen by visitors.

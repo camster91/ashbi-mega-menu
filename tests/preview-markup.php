@@ -181,4 +181,18 @@ $fixed = preview_request( array_merge( $valid, array( 'menu_data' => json_encode
 verify_preview( false !== strpos( $fixed->response['data']['assets']['inlineCss'], 'emm-phone-scroll-fix' ), 'The phone scroll fix shows in the classic preview.' );
 verify_preview( ! isset( $ok->response['data']['assets'] ), 'Ashbi menus keep the standard preview assets.' );
 
+// As the theme's main menu ("slot"), the bar leaves out the menu's own logo (the theme's
+// logo is beside it); the phone drawer keeps it.
+foreach ( array( 'ashbi' => array(), 'classic' => array( 'render_mode' => 'emm-classic' ) ) as $slot_kind => $slot_settings ) {
+	$slot_menu          = $menu;
+	$slot_menu['brand'] = array( 'show' => true, 'title' => 'Slot Brand Name', 'url' => 'https://example.test/' );
+	if ( $slot_settings ) {
+		$slot_menu['settings'] = $slot_settings;
+	}
+	$GLOBALS['abmm_test_options'][ ABMM_OPTION_KEY ] = array( 'menu-1' => ABMM_Data::instance()->sanitize_menu( $slot_menu ) );
+	$normal = substr_count( ABMM_Frontend::instance()->render( 'menu-1' ), 'Slot Brand Name' );
+	$slot   = substr_count( ABMM_Frontend::instance()->render( 'menu-1', array( 'slot' => true ) ), 'Slot Brand Name' );
+	verify_preview( $normal >= 2 && $slot === $normal - 1, "$slot_kind: the slot render drops the bar logo only ($normal → $slot)." );
+}
+
 echo "Device preview markup: gate, sanitizing, no storage, preview-only link IDs and classic previews passed.\n";

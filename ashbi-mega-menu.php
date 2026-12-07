@@ -49,6 +49,7 @@ require_once ABMM_PLUGIN_DIR . 'includes/class-abmm-product-profiles.php';
 require_once ABMM_PLUGIN_DIR . 'includes/class-abmm-product-branding.php';
 require_once ABMM_PLUGIN_DIR . 'includes/class-abmm-page-context.php';
 require_once ABMM_PLUGIN_DIR . 'includes/class-abmm-frontend.php';
+require_once ABMM_PLUGIN_DIR . 'includes/class-abmm-main-menu.php';
 require_once ABMM_PLUGIN_DIR . 'includes/class-abmm-style.php';
 require_once ABMM_PLUGIN_DIR . 'includes/class-abmm-elementor.php';
 require_once ABMM_PLUGIN_DIR . 'includes/class-abmm-classic.php';
@@ -133,6 +134,7 @@ function abmm_init() {
 	}
 
 	ABMM_Frontend::instance();
+	ABMM_Main_Menu::instance();
 	ABMM_Classic::instance();
 	ABMM_EMM_Migration::instance();
 	ABMM_Cache::instance();

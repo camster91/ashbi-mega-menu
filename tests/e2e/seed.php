@@ -44,6 +44,34 @@ foreach ( array( 'chromium', 'firefox', 'webkit' ) as $browser ) {
 	update_post_meta( $page, '_abmm_e2e_menu', $id );
 	WP_CLI::log( "{$browser}: menu {$id}, page /?pagename={$slug}" );
 }
+// "Use as my main menu": a ready menu (real links, a dropdown and a logo title) the spec switches on and off.
+$main_menu = $data->sanitize_menu(
+	array(
+		'title' => 'E2E main menu',
+		'brand' => array( 'show' => true, 'title' => 'E2E Main Brand', 'url' => home_url( '/' ) ),
+		'items' => array(
+			array( 'id' => 'mm-home', 'type' => 'link', 'label' => 'Home', 'url' => home_url( '/' ) ),
+			array(
+				'id'         => 'mm-products',
+				'type'       => 'mega',
+				'label'      => 'Products',
+				'mega_style' => 'features',
+				'links'      => array(
+					array( 'id' => 'mm-one', 'label' => 'First product', 'url' => home_url( '/?pagename=e2e-chromium' ) ),
+					array( 'id' => 'mm-two', 'label' => 'Second product', 'url' => home_url( '/?pagename=e2e-firefox' ) ),
+				),
+			),
+			array( 'id' => 'mm-about', 'type' => 'link', 'label' => 'About', 'url' => home_url( '/?pagename=e2e-webkit' ) ),
+		),
+	)
+);
+$main_menu_id = $data->create( 'E2E main menu' );
+if ( ! is_string( $main_menu_id ) || true !== $data->save( $main_menu_id, $main_menu ) || empty( $data->readiness( $data->get( $main_menu_id ) )['ready'] ) ) {
+	WP_CLI::error( 'Could not create a ready "E2E main menu".' );
+}
+delete_option( ABMM_Main_Menu::OPTION );
+WP_CLI::log( "main menu: {$main_menu_id} (ready, not yet the main menu)" );
+
 // Switching from Easy Mega Menu: its stored menus (it is not installed here),
 // imported into classic mode, with Ashbi answering the old shortcode.
 $emm_export = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/fixtures/emm/emm-export.json' ), true );

@@ -64,6 +64,10 @@ Saving is the only step. There is no separate "publish" button. Once your menu i
 
 ## Step 6: Put the menu on your site
 
+The quickest way: on the **Mega Menu** screen, press **Use as my main menu** on your menu's card. Visitors then see your menu where your theme showed its own menu, and the old one is hidden. Press **Preview on my site** first to see it before visitors do. Press **Undo** to bring your theme's menu back. The button shows when your theme has a main menu spot the plugin can find, and the menu's checklist is clear.
+
+If you don't see the button, or you want the menu somewhere else:
+
 1. Click **Place**.
 2. Look for the method marked **Recommended for your theme**.
 3. Follow the steps shown there. A button takes you to the right screen when there is one.
@@ -84,6 +88,8 @@ Click **Check**, then click **View site**. On a real page, try these:
 - Open the menu on a phone. Go into a section, go back, then close it.
 
 ## Step 8: Remove your old menu
+
+Used **Use as my main menu**? Your theme's menu is already hidden, so you can skip this step.
 
 When the new menu works, remove your theme's old menu. Now you have one menu, not two.
 
