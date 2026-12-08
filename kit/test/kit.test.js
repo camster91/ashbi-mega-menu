@@ -70,3 +70,47 @@ test('shortcode builder leaves out defaults and strips brackets and quotes', () 
 		'[ashbi_portfolio layout="bento" columns="4" heading="Our best work" filters="show"]'
 	);
 });
+
+// ---- 1.0.1 -------------------------------------------------------------
+const src = (file) => fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+
+test('focus ring uses the text colour, never the light orange that fails on white', () => {
+	const css = src('front.css');
+	assert.doesNotMatch(css, /#ffb568/i);
+	assert.match(css, /--__P__-focus:\s*currentColor/);
+	// Pills and buttons sit on the accent, so their ring goes inside them, in their own text colour.
+	assert.match(css, /:where\(\.__P__-pill, \.__P__-button\):focus-visible\s*\{[^}]*outline-offset:\s*-\d+px/);
+});
+
+test('Auto on a dark system keeps the Bold, Editorial and Glass cards', () => {
+	const css = src('front.css');
+	const dark = css.slice(css.indexOf('@media (prefers-color-scheme: dark)'));
+	for (const look of ['glass', 'bold', 'editorial']) {
+		assert.match(dark, new RegExp(':where\\(\\.__P__-ui\\[data-__P__-theme="auto"\\]\\[data-__P__-look="' + look + '"\\]\\)'), 'Auto dark has no ' + look + ' rule');
+	}
+});
+
+test('Editorial keeps its accent rule over each card', () => {
+	const css = src('front.css');
+	const card = css.indexOf(':where(.__P__-card) {');
+	const rule = css.indexOf(':where(.__P__-ui[data-__P__-look="editorial"]) :where(.__P__-card) {');
+	assert.ok(card >= 0 && rule > card, 'The Editorial border-top rule must come after the card border shorthand');
+});
+
+test('Studio phone and tablet previews use the preview width, not the screen width', () => {
+	assert.match(src('admin.css'), /\.__P__-studio__host\s*\{[^}]*container-type:\s*inline-size/);
+	const css = src('front.css');
+	assert.match(css, /@container \(max-width: 640px\)\s*\{[^@]*--__P__-cols-now:\s*1/);
+	assert.match(css, /@container \(max-width: 1024px\)\s*\{[^@]*--__P__-cols-now:\s*min\(var\(--__P__-cols\), 2\)/);
+});
+
+test('Studio announces a short status, not the whole preview', () => {
+	const js = src('studio.js');
+	assert.doesNotMatch(js, /aria-live/);
+	assert.match(js, /self\.status\.textContent = self\.i18n\.updated \|\| 'Preview updated\.'/);
+});
+
+test('Glass keeps its near-white Canvas card, so grey text on it stays readable', () => {
+	// A currentColor tint dropped Testimonials' muted text under 4.5:1 (caught by its axe test).
+	assert.match(src('front.css'), /:where\(\.__P__-ui\[data-__P__-look="glass"\]\) \{\s*--__P__-card-bg: color-mix\(in srgb, Canvas 78%, transparent\)/);
+});

@@ -1,5 +1,5 @@
 /*!
- * Ashbi UI kit: front end (1.0.0)
+ * Ashbi UI kit: front end (1.0.1)
  * Shared look for every free Ashbi plugin. Built for one plugin with the
  * "abmmk" prefix, so two Ashbi plugins on one site never clash.
  *
@@ -21,7 +21,8 @@
 	--abmmk-surface: color-mix(in srgb, currentColor 4%, transparent);
 	--abmmk-border: color-mix(in srgb, currentColor 14%, transparent);
 	--abmmk-muted: color-mix(in srgb, currentColor 68%, transparent);
-	--abmmk-focus: #ffb568;
+	/* The text colour always contrasts with what is behind it. */
+	--abmmk-focus: currentColor;
 	--abmmk-card-bg: transparent;
 	--abmmk-card-ink: inherit;
 	--abmmk-card-border: 1px solid var(--abmmk-border);
@@ -49,10 +50,6 @@
 	--abmmk-card-pad: 18px 0 0;
 	--abmmk-quote-size: 1.25em;
 	--abmmk-pill-border: 0;
-}
-
-:where(.abmmk-ui[data-abmmk-look="editorial"]) :where(.abmmk-card) {
-	border-top: 2px solid var(--abmmk-accent);
 }
 
 :where(.abmmk-ui[data-abmmk-look="bold"]) {
@@ -93,10 +90,25 @@
 	--abmmk-card-bg: var(--abmmk-accent);
 }
 
+/* Auto on a dark system: the same cards as Dark, look by look. */
 @media (prefers-color-scheme: dark) {
 	:where(.abmmk-ui[data-abmmk-theme="auto"]) {
 		color-scheme: dark;
 		--abmmk-card-bg: rgb(255 255 255 / 0.04);
+	}
+
+	:where(.abmmk-ui[data-abmmk-theme="auto"][data-abmmk-look="glass"]) {
+		--abmmk-card-bg: rgb(255 255 255 / 0.07);
+		--abmmk-card-border: 1px solid rgb(255 255 255 / 0.14);
+		--abmmk-card-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+	}
+
+	:where(.abmmk-ui[data-abmmk-theme="auto"][data-abmmk-look="editorial"]) {
+		--abmmk-card-bg: transparent;
+	}
+
+	:where(.abmmk-ui[data-abmmk-theme="auto"][data-abmmk-look="bold"]) {
+		--abmmk-card-bg: var(--abmmk-accent);
 	}
 }
 
@@ -180,6 +192,33 @@
 	}
 }
 
+/* The same steps inside a sized box, such as the Studio's tablet and phone
+   previews. They only apply where a parent sets container-type. */
+@container (max-width: 1024px) {
+	:where(.abmmk-ui) {
+		--abmmk-cols-now: min(var(--abmmk-cols), 2);
+	}
+
+	:where(.abmmk-layout-bento) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@container (max-width: 640px) {
+	:where(.abmmk-ui) {
+		--abmmk-cols-now: 1;
+	}
+
+	:where(.abmmk-layout-bento) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:where(.abmmk-layout-bento) > * {
+		grid-column: auto !important;
+		grid-row: auto !important;
+	}
+}
+
 /* ---- Components -------------------------------------------------------- */
 :where(.abmmk-card) {
 	background: var(--abmmk-card-bg);
@@ -192,6 +231,10 @@
 	gap: 12px;
 	margin: 0;
 	padding: var(--abmmk-card-pad);
+}
+
+:where(.abmmk-ui[data-abmmk-look="editorial"]) :where(.abmmk-card) {
+	border-top: 2px solid var(--abmmk-accent);
 }
 
 :where(.abmmk-quote) {
@@ -306,6 +349,12 @@
 :where(.abmmk-ui) :focus-visible {
 	outline: 3px solid var(--abmmk-focus);
 	outline-offset: 3px;
+}
+
+/* Pills and buttons can sit on the accent: draw the ring inside them, in
+   their own text colour, so it shows on the accent and on the page. */
+:where(.abmmk-pill, .abmmk-button):focus-visible {
+	outline-offset: -6px;
 }
 
 /* Page-builder placeholder, used inside Elementor and editor previews. */
