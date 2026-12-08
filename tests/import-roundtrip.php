@@ -191,3 +191,13 @@ foreach ( array( array( 'Title' ), true, new stdClass() ) as $title ) {
 	verify_roundtrip( ! empty( $exporter->validate_payload( array( 'menus' => array( 'test' => array( 'title' => $title, 'items' => array() ) ) ) ) ), 'Malformed menu title accepted.' );
 }
 echo "Malformed JSON metadata validation passed.\n";
+
+// Family looks survive an Ashbi export and import; a payload without them imports as the older style.
+$looked = array( 'title' => 'Looked', 'items' => array(), 'settings' => array( 'look' => 'glass', 'theme' => 'auto', 'look_accent' => '#123456', 'look_colors' => array( 'header_bg' => '#000000' ) ) );
+$result = $exporter->import_json( array( 'menus' => array( 'looked' => $looked, 'plain' => array( 'title' => 'Plain', 'items' => array() ) ) ) );
+verify_roundtrip( ! is_wp_error( $result ), 'A family-look menu could not be imported.' );
+$again = $exporter->export_json( array( 'looked' ) );
+$settings = $again['menus']['looked']['settings'] ?? array();
+verify_roundtrip( 'glass' === ( $settings['look'] ?? '' ) && 'auto' === ( $settings['theme'] ?? '' ) && '#123456' === ( $settings['look_accent'] ?? '' ) && array( 'header_bg' => '#000000' ) === ( $settings['look_colors'] ?? null ), 'A family look did not survive export and import: ' . json_encode( $settings ) );
+verify_roundtrip( '' === ( $store->get( 'plain' )['settings']['look'] ?? 'missing' ), 'A menu imported without a look must keep the older style.' );
+echo "Family looks round trip passed.\n";
