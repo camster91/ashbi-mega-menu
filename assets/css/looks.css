@@ -1,0 +1,214 @@
+/*
+ * Ashbi family looks for Mega Menu: Minimal, Editorial, Bold and Glass, in a
+ * light, dark or auto theme. Loaded after frontend.css and the shared kit
+ * (assets/ashbi-ui/front.css, prefix "abmmk") only when a menu uses a family
+ * look. Menus in an older style never get these rules.
+ *
+ * The renderer prints only layout tokens, the accent, its ink and any colour
+ * the owner changed on the look. Everything else comes from here. Token rules
+ * use ".abmm-family" (one class, so they beat frontend.css's .abmm-header
+ * defaults by load order, and any theme rule can still beat them); everything
+ * else sits inside :where().
+ */
+
+/* ---- Light theme (default): the bar inherits the page, panels are white ---- */
+.abmm-family {
+	--abmm-header-bg: transparent;
+	--abmm-nav-link: currentColor;
+	--abmm-nav-hover: var(--abmm-accent);
+	--abmm-panel-bg: #ffffff;
+	--abmm-sidebar-bg: #f5f6fa;
+	--abmm-active-bg: #f0f3ff;
+	--abmm-text: #1d2330;
+	--abmm-muted: #5d6678;
+	--abmm-border: #e3e6ee;
+	--abmm-cta-text: var(--abmm-accent-ink);
+	--abmm-icon-default-hover: var(--abmm-accent);
+	--abmm-icon-default-active: var(--abmm-accent);
+	--abmm-icon-default-background: transparent;
+	--abmm-icon-default-border: transparent;
+	--abmm-radius: 12px;
+	--abmm-look-shadow: none;
+	color: inherit;
+}
+
+/* Panels, the phone drawer and their text use the theme's surface and ink. */
+:where(.abmm-family) :where(.abmm-mega__inner, .abmm-nav__drawer) {
+	color: var(--abmm-text);
+}
+
+:where(.abmm-family) :where(.abmm-mega__inner) {
+	box-shadow: var(--abmm-look-shadow);
+}
+
+/* The older shadow setting is replaced by the look (the renderer drops its class). */
+.abmm-family .abmm-mega__inner {
+	box-shadow: var(--abmm-look-shadow);
+}
+
+/* ---- Dark theme: the whole menu, bar included ---------------------------- */
+.abmm-family[data-abmmk-theme="dark"] {
+	--abmm-header-bg: #111114;
+	--abmm-nav-hover: color-mix(in srgb, var(--abmm-accent) 62%, #ffffff);
+	--abmm-panel-bg: #16161a;
+	--abmm-sidebar-bg: #1e1e24;
+	--abmm-active-bg: #2a2a32;
+	--abmm-text: #f2f2f5;
+	--abmm-muted: #a0a0ab;
+	--abmm-border: #2e2e36;
+	--abmm-icon-default-hover: var(--abmm-nav-hover);
+	--abmm-icon-default-active: var(--abmm-nav-hover);
+	color: #e8e8ed;
+	color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	.abmm-family[data-abmmk-theme="auto"] {
+		--abmm-header-bg: #111114;
+		--abmm-nav-hover: color-mix(in srgb, var(--abmm-accent) 62%, #ffffff);
+		--abmm-panel-bg: #16161a;
+		--abmm-sidebar-bg: #1e1e24;
+		--abmm-active-bg: #2a2a32;
+		--abmm-text: #f2f2f5;
+		--abmm-muted: #a0a0ab;
+		--abmm-border: #2e2e36;
+		--abmm-icon-default-hover: var(--abmm-nav-hover);
+		--abmm-icon-default-active: var(--abmm-nav-hover);
+		color: #e8e8ed;
+		color-scheme: dark;
+	}
+}
+
+/* Accent text on a dark panel is lightened so it stays readable. */
+:where(.abmm-family[data-abmmk-theme="dark"]) :where(.abmm-mega__grid-link:hover, .abmm-mega__grid-link:focus) {
+	color: var(--abmm-nav-hover) !important;
+}
+
+/* The sidebar's active and hover tints follow the theme, not the older blue. */
+.abmm-header.abmm-family .abmm-mega__cat:hover,
+.abmm-header.abmm-family .abmm-mega__cat:focus {
+	background: var(--abmm-active-bg) !important;
+	color: var(--abmm-text) !important;
+}
+
+.abmm-header.abmm-family .abmm-mega__cat.is-active,
+.abmm-header.abmm-family .abmm-mega__cat.is-active:hover,
+.abmm-header.abmm-family .abmm-mega__cat.is-active:focus {
+	background: var(--abmm-active-bg) !important;
+	color: var(--abmm-text) !important;
+}
+
+/* ---- Logos: theme "auto" prints both, CSS shows the right one ------------- */
+:where(.abmm-family) .abmm-logo--dark {
+	display: none;
+}
+
+.abmm-family[data-abmmk-theme="dark"] .abmm-logo--light {
+	display: none;
+}
+
+.abmm-family[data-abmmk-theme="dark"] .abmm-logo--dark {
+	display: inline-block;
+}
+
+@media (prefers-color-scheme: dark) {
+	.abmm-family[data-abmmk-theme="auto"] .abmm-logo--light {
+		display: none;
+	}
+
+	.abmm-family[data-abmmk-theme="auto"] .abmm-logo--dark {
+		display: inline-block;
+	}
+}
+
+/* ---- Minimal: hairlines, 12px corners, no shadow ------------------------- */
+:where(.abmm-family[data-abmmk-look="minimal"]) {
+	border-bottom: 1px solid var(--abmmk-border);
+}
+
+/* ---- Editorial: square, flat, a 2px accent rule on top -------------------- */
+.abmm-family[data-abmmk-look="editorial"] {
+	--abmm-radius: 0px;
+	--abmm-look-shadow: none;
+}
+
+.abmm-family[data-abmmk-look="editorial"] .abmm-mega__inner {
+	border-width: 0;
+	border-top: 2px solid var(--abmm-accent);
+}
+
+:where(.abmm-family[data-abmmk-look="editorial"]) :where(.abmm-mega__col-title) {
+	letter-spacing: 0.08em;
+}
+
+/* ---- Bold: accent bar, filled active items, 18px corners ----------------- */
+.abmm-family[data-abmmk-look="bold"] {
+	--abmm-header-bg: var(--abmm-accent);
+	--abmm-radius: 18px;
+	--abmm-look-shadow: 0 16px 32px -16px rgb(15 23 42 / 0.22), 0 2px 6px -2px rgb(15 23 42 / 0.05);
+	color: var(--abmm-accent-ink);
+}
+
+.abmm-header.abmm-family[data-abmmk-look="bold"] .abmm-mega__cat.is-active,
+.abmm-header.abmm-family[data-abmmk-look="bold"] .abmm-mega__cat.is-active:hover,
+.abmm-header.abmm-family[data-abmmk-look="bold"] .abmm-mega__cat.is-active:focus {
+	background: var(--abmm-accent) !important;
+	color: var(--abmm-accent-ink) !important;
+	box-shadow: none;
+}
+
+/* ---- Glass: translucent, blurred panels, 18px corners, layered shadow ---- */
+.abmm-family[data-abmmk-look="glass"] {
+	--abmm-radius: 18px;
+	--abmm-look-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px rgb(0 0 0 / 0.08);
+}
+
+.abmm-family[data-abmmk-look="glass"][data-abmmk-theme="dark"] {
+	--abmm-look-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.abmm-family[data-abmmk-look="glass"] .abmm-mega__inner {
+		--abmm-panel-bg: color-mix(in srgb, #ffffff 80%, transparent);
+		--abmm-sidebar-bg: color-mix(in srgb, #f5f6fa 72%, transparent);
+		border-color: color-mix(in srgb, #ffffff 90%, transparent);
+		-webkit-backdrop-filter: blur(18px) saturate(1.4);
+		backdrop-filter: blur(18px) saturate(1.4);
+	}
+
+	.abmm-family[data-abmmk-look="glass"][data-abmmk-theme="dark"] .abmm-mega__inner {
+		--abmm-panel-bg: color-mix(in srgb, #16161a 82%, transparent);
+		--abmm-sidebar-bg: color-mix(in srgb, #1e1e24 76%, transparent);
+		border-color: rgb(255 255 255 / 0.14);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.abmm-family[data-abmmk-look="glass"][data-abmmk-theme="auto"] .abmm-mega__inner {
+			--abmm-panel-bg: color-mix(in srgb, #16161a 82%, transparent);
+			--abmm-sidebar-bg: color-mix(in srgb, #1e1e24 76%, transparent);
+			border-color: rgb(255 255 255 / 0.14);
+		}
+	}
+}
+
+/* Solid panels when the visitor asks for less transparency, or in forced colours. */
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+	.abmm-family[data-abmmk-look="glass"] .abmm-mega__inner {
+		--abmm-panel-bg: #ffffff;
+		--abmm-sidebar-bg: #f5f6fa;
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	.abmm-family[data-abmmk-look="glass"][data-abmmk-theme="dark"] .abmm-mega__inner {
+		--abmm-panel-bg: #16161a;
+		--abmm-sidebar-bg: #1e1e24;
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark), (forced-colors: active) and (prefers-color-scheme: dark) {
+	.abmm-family[data-abmmk-look="glass"][data-abmmk-theme="auto"] .abmm-mega__inner {
+		--abmm-panel-bg: #16161a;
+		--abmm-sidebar-bg: #1e1e24;
+	}
+}

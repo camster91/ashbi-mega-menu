@@ -53,9 +53,9 @@ function current_user_can() { return $GLOBALS['abmm_test_admin']; }
 function add_action() {}
 function add_filter() {}
 function apply_filters( $tag, $value ) { return $value; }
-function wp_register_style() {}
+function wp_register_style( $handle, $src = '', $deps = array() ) { $GLOBALS['abmm_test_registered'][ $handle ] = $deps; }
 function wp_register_script() {}
-function wp_enqueue_style() {}
+function wp_enqueue_style( $handle ) { $GLOBALS['abmm_test_enqueued'][ $handle ] = true; }
 function wp_enqueue_script() {}
 function wp_localize_script() {}
 function wp_add_inline_script() {}
@@ -72,6 +72,9 @@ function is_wp_error( $value ) { return false; }
 require_once dirname( __DIR__ ) . '/includes/class-abmm-icons.php';
 require_once dirname( __DIR__ ) . '/includes/class-abmm-data.php';
 require_once dirname( __DIR__ ) . '/includes/class-abmm-style.php';
+require_once dirname( __DIR__ ) . '/includes/class-abmm-frontend.php';
+require_once dirname( __DIR__ ) . '/includes/class-abmm-classic.php';
+require_once dirname( __DIR__ ) . '/includes/class-abmm-classic-icons.php';
 
 function verify_look( $condition, $message ) {
 	if ( ! $condition ) {
@@ -159,3 +162,109 @@ $converted_menu = $converted['menu'] ?? $converted;
 verify_look( 'minimal' === ( $converted_menu['settings']['look'] ?? null ), 'A menu converted from a WordPress menu is a new Ashbi menu, so it starts on Minimal.' );
 
 echo "Family looks: settings passed.\n";
+
+// ---- Rendering -----------------------------------------------------------------
+
+$frontend = ABMM_Frontend::instance();
+$branded  = array_merge(
+	$base,
+	array(
+		'cta'   => array( 'label' => 'Start', 'url' => '/start/', 'show' => true ),
+		'brand' => array( 'show' => true, 'title' => 'Acme', 'url' => '/', 'logo_url' => '/logo.png', 'logo_dark_url' => '/logo-dark.png' ),
+	)
+);
+$render_menu = static function ( $menu, $args = array(), $id = 'm' ) use ( $data, $frontend ) {
+	$GLOBALS['abmm_test_options'][ ABMM_OPTION_KEY ] = array( $id => $data->sanitize_menu( $menu ) );
+	$reset = new ReflectionProperty( 'ABMM_Frontend', 'render_sequence' );
+	$reset->setValue( $frontend, 0 );
+	return $frontend->render( $id, $args );
+};
+$older_menu = static function ( $preset ) use ( $branded ) {
+	return array_merge( $branded, array( 'settings' => array_merge( ABMM_Data::default_settings(), ABMM_Data::design_presets()[ $preset ]['values'], array( 'preset' => $preset ) ) ) );
+};
+
+// Older styles render exactly as they did before family looks (fixtures captured from 1.4.0).
+$fixtures = __DIR__ . '/fixtures/family-looks';
+foreach ( array( 'classic', 'dark', 'editorial', 'glass' ) as $preset ) {
+	// Column title IDs are unique per request (uniqid), so they are normalised.
+	$html = preg_replace( '/abmm-col-title-[0-9a-f]+/', 'abmm-col-title-ID', $render_menu( $older_menu( $preset ) ) );
+	if ( getenv( 'ABMM_CAPTURE' ) ) {
+		if ( ! is_dir( $fixtures ) ) {
+			mkdir( $fixtures, 0777, true );
+		}
+		file_put_contents( "$fixtures/older-$preset.html", $html );
+		continue;
+	}
+	if ( file_get_contents( "$fixtures/older-$preset.html" ) !== $html ) {
+		file_put_contents( sys_get_temp_dir() . "/abmm-older-$preset.html", $html );
+	}
+	verify_look( file_get_contents( "$fixtures/older-$preset.html" ) === $html, "The older $preset style renders exactly as before (actual in " . sys_get_temp_dir() . "/abmm-older-$preset.html)." );
+	verify_look( false === strpos( $html, 'abmmk-' ), "The older $preset style gets no kit markup." );
+}
+if ( getenv( 'ABMM_CAPTURE' ) ) {
+	echo "Captured older-style fixtures.\n";
+	exit( 0 );
+}
+
+$family = static function ( $look, $theme = 'light', $extra = array() ) use ( $branded ) {
+	return array_merge( $branded, array( 'settings' => array_merge( ABMM_Data::new_menu_settings(), array( 'look' => $look, 'theme' => $theme ), $extra ) ) );
+};
+$style_of = static function ( $html ) {
+	return preg_match( '/<div class="abmm-header[^"]*"[^>]*style="([^"]*)"/', $html, $m ) ? html_entity_decode( $m[1] ) : '';
+};
+$classes_of = static function ( $html ) {
+	return preg_match( '/<div class="(abmm-header[^"]*)"/', $html, $m ) ? $m[1] : '';
+};
+
+$bold = $render_menu( $family( 'bold', 'dark', array( 'look_accent' => '#ffd400' ) ) );
+verify_look( false !== strpos( $classes_of( $bold ), 'abmmk-ui' ) && false !== strpos( $classes_of( $bold ), 'abmm-family' ), 'A family look adds the kit wrapper classes.' );
+verify_look( false !== strpos( $bold, 'data-abmmk-look="bold"' ) && false !== strpos( $bold, 'data-abmmk-theme="dark"' ), 'The look and theme are on the wrapper.' );
+$vars = $style_of( $bold );
+verify_look( false !== strpos( $vars, '--abmm-accent:#ffd400' ), 'The look accent is printed: ' . $vars );
+verify_look( false !== strpos( $vars, '--abmm-accent-ink:#000000' ), 'A light accent gets black text on it.' );
+verify_look( false !== strpos( $style_of( $render_menu( $family( 'bold' ) ) ), '--abmm-accent-ink:#ffffff' ), 'Cobalt gets white text on it.' );
+foreach ( array( '--abmm-sidebar-bg', '--abmm-panel-bg', '--abmm-header-bg', '--abmm-text:', '--abmm-radius', '--abmm-border:', '--abmm-muted:' ) as $token ) {
+	verify_look( false === strpos( $vars, $token ), "A family look leaves $token to the look." );
+}
+foreach ( array( '--abmm-grid-cols', '--abmm-panel-width', '--abmm-sidebar-width', '--abmm-z-index', '--abmm-icon-default-size' ) as $token ) {
+	verify_look( false !== strpos( $vars, $token ), "Layout token $token still applies on a family look." );
+}
+$custom = $style_of( $render_menu( $family( 'minimal', 'light', array( 'look_colors' => array( 'panel_bg' => '#fafafa' ) ) ) ) );
+verify_look( false !== strpos( $custom, '--abmm-panel-bg:#fafafa' ), 'A colour changed on a family look is printed.' );
+verify_look( '#000000' === ABMM_Frontend::accent_ink( '#ffd400' ) && '#ffffff' === ABMM_Frontend::accent_ink( '#2457ff' ) && '#ffffff' === ABMM_Frontend::accent_ink( '#000' ), 'Accent ink picks the higher-contrast text colour.' );
+
+// Older look and shadow classes stay off family looks, so the look owns its panel.
+$family_editorial = $render_menu( $family( 'minimal', 'light', array( 'preset' => 'editorial', 'shadow' => 'medium' ) ) );
+verify_look( false === strpos( $family_editorial, 'abmm-look--' ), 'A family look never gets an older look class.' );
+verify_look( false === strpos( $family_editorial, 'abmm-shadow--medium' ) && false !== strpos( $family_editorial, 'abmm-shadow--look' ), 'A family look uses its own shadow, not the older shadow setting.' );
+
+// Logos per theme.
+$dark_logo = $render_menu( $family( 'minimal', 'dark' ) );
+verify_look( false !== strpos( $dark_logo, '/logo-dark.png' ) && false === strpos( $dark_logo, 'src="/logo.png"' ), 'The dark theme shows only the dark logo.' );
+$light_logo = $render_menu( $family( 'minimal', 'light' ) );
+verify_look( false !== strpos( $light_logo, 'src="/logo.png"' ) && false === strpos( $light_logo, '/logo-dark.png' ), 'The light theme shows only the normal logo.' );
+$auto_logo = $render_menu( $family( 'minimal', 'auto' ) );
+verify_look( false !== strpos( $auto_logo, 'abmm-logo--light' ) && false !== strpos( $auto_logo, 'abmm-logo--dark' ), 'The auto theme outputs both logos for CSS to pick.' );
+$no_dark = $branded;
+$no_dark['brand']['logo_dark_url'] = '';
+$no_dark['settings'] = array_merge( ABMM_Data::new_menu_settings(), array( 'theme' => 'auto' ) );
+$no_dark_html = $render_menu( $no_dark );
+verify_look( false === strpos( $no_dark_html, 'abmm-logo--dark' ) && false !== strpos( $no_dark_html, 'src="/logo.png"' ), 'Without a dark logo, the normal logo shows in every theme.' );
+
+// Classic menus never get a family look.
+$classic_menu = $family( 'glass' );
+$classic_menu['settings']['render_mode'] = 'emm-classic';
+verify_look( false === strpos( $render_menu( $classic_menu ), 'abmmk-ui' ), 'A Classic menu renders without the kit wrapper.' );
+
+// Assets: registered always, enqueued only for family looks.
+$GLOBALS['abmm_test_enqueued'] = array();
+$GLOBALS['abmm_test_options'][ ABMM_OPTION_KEY ] = array( 'old' => $data->sanitize_menu( $older_menu( 'classic' ) ) );
+$frontend->register_assets();
+verify_look( isset( $GLOBALS['abmm_test_registered']['abmm-kit'], $GLOBALS['abmm_test_registered']['abmm-looks'] ), 'The kit and looks styles are registered.' );
+verify_look( in_array( 'abmm-kit', $GLOBALS['abmm_test_registered']['abmm-looks'], true ) && in_array( 'abmm-frontend', $GLOBALS['abmm_test_registered']['abmm-looks'], true ), 'The looks style loads after the kit and the menu styles.' );
+verify_look( empty( $GLOBALS['abmm_test_enqueued']['abmm-looks'] ), 'A site with only older-style menus never loads the looks style.' );
+$GLOBALS['abmm_test_options'][ ABMM_OPTION_KEY ] = array( 'new' => $data->sanitize_menu( $family( 'glass' ) ) );
+$frontend->register_assets();
+verify_look( ! empty( $GLOBALS['abmm_test_enqueued']['abmm-looks'] ) && ! empty( $GLOBALS['abmm_test_enqueued']['abmm-kit'] ), 'A site with a family-look menu loads the looks early, in the head.' );
+
+echo "Family looks: rendering passed.\n";
