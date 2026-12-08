@@ -264,7 +264,7 @@ These help on a large menu. Each device remembers its own zoom in your browser.
 
 Most people only need a look (Minimal, Editorial, Bold or Glass) and a theme (Light, Dark or Auto). Menus made before version 1.5 keep their style under **Older styles**. The details are in [Style your menu](style-your-menu.md).
 
-![Design with the style cards and the preview](images/15-design-presets.png)
+![Design with the look cards, Theme and Accent beside the preview](images/15-design-presets.png)
 
 **Site look** is in **Advanced settings**, and shows only on menus copied from Easy Mega Menu. See [Switch from Easy Mega Menu](migrate-from-easy-mega-menu.md#keep-or-change-the-look).
 

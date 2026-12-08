@@ -53,10 +53,9 @@ $link = function ( $label, $icon, $description, $path ) use ( $url ) {
 	return array( 'label' => $label, 'icon' => $icon, 'description' => $description, 'url' => $url( $path ) );
 };
 
-$with_preset = function ( $preset, $extra = array() ) {
-	$presets  = ABMM_Data::design_presets();
-	$settings = array_merge( ABMM_Data::new_menu_settings(), $presets[ $preset ]['values'], array( 'preset' => $preset ), $extra );
-	return $settings;
+// A family look (Minimal, Editorial, Bold or Glass) in a light, dark or auto theme.
+$with_look = function ( $look, $theme = 'light', $extra = array() ) {
+	return array_merge( ABMM_Data::new_menu_settings(), array( 'look' => $look, 'theme' => $theme, 'look_accent' => ABMM_Data::FAMILY_ACCENT ), $extra );
 };
 
 // Main navigation: a product company header, shown in the Glass look.
@@ -123,10 +122,10 @@ $main = array(
 	),
 	'brand'    => array( 'show' => true, 'title' => 'Maple Street', 'url' => home_url( '/' ) ),
 	'cta'      => array( 'show' => true, 'label' => 'Start free trial', 'url' => $url( 'sign-up' ) ),
-	'settings' => $with_preset( 'glass', array( 'mobile_enhancements' => true ) ),
+	'settings' => $with_look( 'glass', 'light', array( 'mobile_enhancements' => true ) ),
 );
 
-// Journal navigation: a publication header, shown in the Editorial look.
+// Journal navigation: a publication header, shown in the Editorial look, dark theme.
 $journal_menu = array(
 	'title' => 'Journal navigation',
 	'items' => array(
@@ -177,7 +176,7 @@ $journal_menu = array(
 	),
 	'brand'    => array( 'show' => true, 'title' => 'Maple Street Journal', 'url' => $url( 'journal' ) ),
 	'cta'      => array( 'show' => true, 'label' => 'Subscribe', 'url' => $url( 'journal/newsletter' ) ),
-	'settings' => $with_preset( 'editorial', array( 'uppercase_cats' => true ) ),
+	'settings' => $with_look( 'editorial', 'dark', array( 'uppercase_cats' => true ) ),
 );
 
 // A small footer menu, not placed yet, so the dashboard shows more than one state.
@@ -188,7 +187,7 @@ $footer = array(
 		array( 'id' => 'contact', 'label' => 'Contact', 'url' => $url( 'contact' ), 'type' => 'link' ),
 		array( 'id' => 'help', 'label' => 'Help center', 'url' => $url( 'help-center' ), 'type' => 'link' ),
 	),
-	'settings' => $with_preset( 'minimal' ),
+	'settings' => $with_look( 'minimal' ),
 );
 
 $data = ABMM_Data::instance();

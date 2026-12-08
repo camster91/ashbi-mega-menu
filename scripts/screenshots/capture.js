@@ -63,7 +63,8 @@ function startPlayground() {
 }
 
 async function save(target, name, options = {}) {
-	const file = path.join(outDir, name);
+	// Docs images live in docs/images/; WordPress.org ones in .wordpress-org/.
+	const file = name.includes('/') ? path.join(root, name) : path.join(outDir, name);
 	await target.screenshot({ path: file, animations: 'disabled', ...options });
 	console.log(`${name}  ${Math.round(fs.statSync(file).size / 1024)} KB`);
 }
@@ -94,7 +95,7 @@ const shots = {
 		await page.waitForLoadState('networkidle');
 		await save(page, 'screenshot-2.png');
 	},
-	// 3. Design step: the seven style presets beside the live preview.
+	// 3. Design step: the four looks, theme and accent beside the live preview.
 	async 'screenshot-3.png'(browser, base) {
 		const page = await desktop(browser, base, 1440, 900);
 		await page.goto(base + '/wp-admin/admin.php?page=ashbi-mega-menu&edit=menu_main');
@@ -104,14 +105,24 @@ const shots = {
 		await page.waitForLoadState('networkidle');
 		await save(page, 'screenshot-3.png');
 	},
-	// 4. Glass style on the site, Product dropdown open.
+	// Docs (user guide, style-your-menu): the Design step with the look cards and the preview.
+	async 'docs/images/15-design-presets.png'(browser, base) {
+		const page = await desktop(browser, base, 1280, 800);
+		await page.goto(base + '/wp-admin/admin.php?page=ashbi-mega-menu&edit=menu_main');
+		await page.locator('#abmm-preview .abmm-nav').waitFor();
+		await page.locator('[data-abmm-workflow="design"]').click();
+		await page.locator('#abmm-section-panel-design').waitFor();
+		await page.waitForLoadState('networkidle');
+		await save(page, 'docs/images/15-design-presets.png', { clip: { x: 160, y: 32, width: 1120, height: 768 } });
+	},
+	// 4. Glass look on the site, Product dropdown open.
 	async 'screenshot-4.png'(browser, base) {
 		const page = await desktop(browser, base, 1280, 640);
 		await page.goto(base + '/');
 		await openDropdown(page, 'Product');
 		await save(page, 'screenshot-4.png');
 	},
-	// 5. Editorial style on the site, Topics dropdown open.
+	// 5. Editorial look, dark theme, Topics dropdown open.
 	async 'screenshot-5.png'(browser, base) {
 		const page = await desktop(browser, base, 1280, 640);
 		await page.goto(base + '/journal/');
