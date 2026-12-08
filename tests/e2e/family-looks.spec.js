@@ -1,0 +1,121 @@
+// Family looks on the site: every look in every theme opens without errors and
+// passes axe's colour-contrast rule on the bar, an open panel, its active item
+// and the button, at desktop and phone sizes. Bold with a light yellow accent
+// gets dark text; Auto follows the visitor's colour scheme, logo included; and
+// a menu in an older style is not touched by the family-look styles.
+const fs = require('node:fs');
+const { test, expect } = require('@playwright/test');
+
+const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const LOOKS = ['minimal', 'editorial', 'bold', 'glass'];
+const THEMES = ['light', 'dark', 'auto'];
+
+function watchErrors(page) {
+	const errors = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	page.on('console', (message) => {
+		if (message.type() === 'error' && !/Failed to load resource/.test(message.text())) errors.push(message.text());
+	});
+	return errors;
+}
+
+async function contrast(page) {
+	// Measure colours after fades finish, not halfway through them.
+	await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+	if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ content: AXE });
+	const violations = await page.evaluate(async () => {
+		const result = await window.axe.run({ include: ['.abmm-header'] }, { runOnly: { type: 'rule', values: ['color-contrast'] } });
+		return result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target.join(' ') + ' ' + n.failureSummary) }));
+	});
+	expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+}
+
+async function checkMenu(page, path) {
+	const errors = watchErrors(page);
+	for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+		await page.setViewportSize(viewport);
+		await page.goto(path);
+		const header = page.locator('.abmm-header').first();
+		await expect(header).toHaveClass(/abmmk-ui/);
+		await contrast(page);
+		if (viewport.width < 600) {
+			await header.locator('.abmm-nav__toggle').click();
+			await expect(header.locator('.abmm-nav__drawer')).toBeVisible();
+		}
+		const trigger = header.locator('[data-abmm-mega-trigger]').first();
+		await trigger.click();
+		await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+		await expect(page.locator('#' + (await trigger.getAttribute('aria-controls')))).toBeVisible();
+		await contrast(page);
+	}
+	expect(errors).toEqual([]);
+}
+
+for (const look of LOOKS) {
+	for (const theme of THEMES) {
+		test(`${look} ${theme}: opens and passes colour contrast`, async ({ page }) => {
+			await checkMenu(page, `/?pagename=e2e-look-${look}-${theme}`);
+			await expect(page.locator('.abmm-header').first()).toHaveAttribute('data-abmmk-look', look);
+			await expect(page.locator('.abmm-header').first()).toHaveAttribute('data-abmmk-theme', theme);
+		});
+	}
+}
+
+for (const theme of ['light', 'dark']) {
+	test(`bold with a light yellow accent (${theme}) gets dark text and passes colour contrast`, async ({ page }) => {
+		await checkMenu(page, `/?pagename=e2e-look-bold-yellow-${theme}`);
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.goto(`/?pagename=e2e-look-bold-yellow-${theme}`);
+		const header = page.locator('.abmm-header').first();
+		expect(await header.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(0, 0, 0)');
+	});
+}
+
+test.describe('auto theme', () => {
+	test('follows a dark colour scheme, with only the dark logo', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.goto('/?pagename=e2e-look-minimal-auto');
+		const header = page.locator('.abmm-header').first();
+		expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(17, 17, 20)');
+		await expect(header.locator('.abmm-logo--dark')).toBeVisible();
+		await expect(header.locator('.abmm-logo--light')).toBeHidden();
+	});
+
+	test('follows a light colour scheme, with only the normal logo', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.goto('/?pagename=e2e-look-minimal-auto');
+		const header = page.locator('.abmm-header').first();
+		await expect(header.locator('.abmm-logo--light')).toBeVisible();
+		await expect(header.locator('.abmm-logo--dark')).toBeHidden();
+	});
+});
+
+test('a menu in an older style keeps its own colours', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto('/?pagename=e2e-older');
+	const header = page.locator('.abmm-header').first();
+	await expect(header).not.toHaveClass(/abmmk-ui|abmm-family/);
+	// The bar and panel paint exactly the colours printed on the menu, so no family-look rule reaches them.
+	const painted = await header.evaluate((el) => {
+		const resolve = (value) => {
+			const probe = document.createElement('span');
+			probe.style.color = value;
+			document.body.appendChild(probe);
+			const rgb = getComputedStyle(probe).color;
+			probe.remove();
+			return rgb;
+		};
+		const panel = el.querySelector('.abmm-mega__inner');
+		return {
+			bar: getComputedStyle(el).backgroundColor,
+			barToken: resolve(el.style.getPropertyValue('--abmm-header-bg').trim()),
+			panelToken: el.style.getPropertyValue('--abmm-panel-bg').trim(),
+			panelVar: panel ? getComputedStyle(panel).getPropertyValue('--abmm-panel-bg').trim() : '',
+		};
+	});
+	expect(painted.bar).toBe(painted.barToken);
+	expect(painted.panelVar).toBe(painted.panelToken);
+	await contrast(page);
+});

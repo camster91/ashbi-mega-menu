@@ -134,7 +134,7 @@ jobs:
       matrix:
         include:
           - setup: classic
-            specs: tests/e2e/compat.spec.js tests/e2e/main-menu.spec.js
+            specs: tests/e2e/compat.spec.js tests/e2e/main-menu.spec.js tests/e2e/family-looks.spec.js
             env: '{"themes":["https://downloads.wordpress.org/theme/twentytwentyone.zip"]}'
           - setup: elementor
             specs: tests/e2e/compat.spec.js tests/e2e/menu.spec.js

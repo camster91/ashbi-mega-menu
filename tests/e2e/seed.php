@@ -102,6 +102,64 @@ foreach ( array( 'e2e-classic' => '[easy_mega_menu id="main_nav"]', 'e2e-classic
 }
 WP_CLI::log( 'classic: Easy Mega Menu menus imported; /?pagename=e2e-classic uses [easy_mega_menu]' );
 
+// Family looks: a page per look and theme (shortcode look= and theme=), a Bold page
+// with a light yellow accent, and an older-style menu that must look as before.
+$abmm_e2e_page = static function ( $slug, $shortcode ) {
+	$existing = get_page_by_path( $slug );
+	if ( $existing ) {
+		wp_delete_post( $existing->ID, true );
+	}
+	$page = wp_insert_post(
+		array(
+			'post_type'    => 'page',
+			'post_status'  => 'publish',
+			'post_title'   => 'E2E ' . $slug,
+			'post_name'    => $slug,
+			'post_content' => '<!-- wp:group {"align":"full","layout":{"type":"default"}} --><div class="wp-block-group alignfull"><!-- wp:shortcode -->' . $shortcode . '<!-- /wp:shortcode --></div><!-- /wp:group --><!-- wp:paragraph --><p>Page content after the menu.</p><!-- /wp:paragraph -->',
+		),
+		true
+	);
+	if ( is_wp_error( $page ) ) {
+		WP_CLI::error( $page->get_error_message() );
+	}
+};
+$abmm_family_menu = static function ( $title, $settings ) use ( $data ) {
+	$id = $data->create_from_starter();
+	if ( ! is_string( $id ) ) {
+		WP_CLI::error( "Could not create the {$title} menu." );
+	}
+	$menu          = $data->get( $id );
+	$menu['title'] = $title;
+	$menu['brand'] = array_merge(
+		$menu['brand'],
+		array(
+			'show'          => true,
+			'title'         => 'E2E Family',
+			'alt'           => 'E2E Family logo',
+			'logo_url'      => includes_url( 'images/w-logo-blue.png' ),
+			'logo_dark_url' => includes_url( 'images/wpicons-2x.png' ),
+		)
+	);
+	$menu['settings'] = array_merge( $menu['settings'], $settings );
+	if ( true !== $data->save( $id, $menu ) ) {
+		WP_CLI::error( "Could not save the {$title} menu." );
+	}
+	return $id;
+};
+$family_id = $abmm_family_menu( 'E2E family menu', array( 'look' => 'minimal', 'theme' => 'light', 'look_accent' => ABMM_Data::FAMILY_ACCENT ) );
+foreach ( ABMM_Data::LOOKS as $look ) {
+	foreach ( ABMM_Data::THEMES as $theme ) {
+		$abmm_e2e_page( "e2e-look-{$look}-{$theme}", '[ashbi_mega_menu id="' . $family_id . '" look="' . $look . '" theme="' . $theme . '"]' );
+	}
+}
+$yellow_id = $abmm_family_menu( 'E2E yellow menu', array( 'look' => 'bold', 'theme' => 'light', 'look_accent' => '#ffd400' ) );
+foreach ( array( 'light', 'dark' ) as $theme ) {
+	$abmm_e2e_page( "e2e-look-bold-yellow-{$theme}", '[ashbi_mega_menu id="' . $yellow_id . '" theme="' . $theme . '"]' );
+}
+$older_id = $abmm_family_menu( 'E2E older menu', array_merge( ABMM_Data::design_presets()['soft']['values'], array( 'preset' => 'soft', 'look' => '', 'look_accent' => '' ) ) );
+$abmm_e2e_page( 'e2e-older', '[ashbi_mega_menu id="' . $older_id . '"]' );
+WP_CLI::log( "family looks: menu {$family_id} on /?pagename=e2e-look-<look>-<theme>, yellow {$yellow_id}, older {$older_id} on /?pagename=e2e-older" );
+
 // Compatibility setups (CI "compat" job). Each places the chromium menu the way that setup would.
 $setup   = (string) getenv( 'ABMM_E2E_SETUP' );
 $menu_id = (string) get_post_meta( (int) get_page_by_path( 'e2e-chromium' )->ID, '_abmm_e2e_menu', true );
