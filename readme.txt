@@ -4,7 +4,7 @@ Tags: mega menu, navigation, responsive menu, menu builder
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,12 +107,21 @@ Your menus and settings stay, and they come back if you install it again. To rem
 
 1. Menu dashboard with menu cards and tools.
 2. Menu editor with a live preview and the menu item list.
-3. Design step with all seven style presets, including Editorial and Glass, beside the live preview.
-4. The Glass style on Twenty Twenty-Five, with the Product dropdown open over the page.
-5. The Editorial style on Twenty Twenty-Five, with the Topics dropdown open.
+3. Design step with the four looks, the theme and accent choices, beside the live preview.
+4. The Glass look on Twenty Twenty-Five, with the Product dropdown open over the page.
+5. The Editorial look in the dark theme on Twenty Twenty-Five, with the Topics dropdown open.
 6. Responsive mobile navigation open in Chrome, inside the Product section.
 
 == Changelog ==
+
+= 1.5.0 =
+* Four new looks: Minimal, Editorial, Bold and Glass. Each comes in Light, Dark or Auto, which follows each visitor's light or dark setting and shows the matching logo. They are the same looks used across Ashbi plugins.
+* Pick an Accent color for the look (cobalt for new menus). On Bold, the button and bar text turn black or white, whichever reads better.
+* Change any color on a look, with "Reset to look" to undo it.
+* Use a different look or theme on one page from the block, the Elementor widget or the shortcode.
+* Existing menus keep their style, now under "Older styles" in the Design tab, and look exactly the same until you pick a look.
+* Every color field in the Design tab shows its name again.
+* Tested up to WordPress 7.2.
 
 = 1.4.0 =
 * New "Use as my main menu" button on each menu's card. One click shows your menu where your theme shows its main menu, on block themes and classic themes. Your theme's menu is hidden, nothing in your theme is changed, and Undo brings it back.
@@ -256,6 +265,9 @@ Your menus and settings stay, and they come back if you install it again. To rem
 * Generic sample content and public package isolation.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+Adds four looks (Minimal, Editorial, Bold, Glass) with light, dark and auto themes. Existing menus look the same until you pick a look.
 
 = 1.4.0 =
 Adds a "Use as my main menu" button that swaps your theme's menu for yours in one click, with Undo. Nothing changes on your site until you press it.

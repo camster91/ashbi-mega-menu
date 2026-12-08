@@ -42,7 +42,7 @@ These are the screenshots the docs use. Each one is in the docs as an image. If 
 
 | File | Screen and state | Highlight | Used in |
 | --- | --- | --- | --- |
-| `15-design-presets.png` | **Design** with the style cards and the preview | The style cards | style-your-menu, user-guide |
+| `15-design-presets.png` | **Design** with the look cards, Theme, Accent and the preview (taken by `scripts/screenshots/capture.js`) | The look cards | style-your-menu, user-guide |
 | `16-advanced-collapsed.png` | **Advanced settings** closed, with a note naming changed settings | The note | style-your-menu |
 | `17-advanced-open.png` | **Advanced settings** open, with Fonts expanded | The group names | style-your-menu |
 | `18-contrast-warning.png` | Design with a pale text color on a pale background, so the warning shows | The warning | style-your-menu |

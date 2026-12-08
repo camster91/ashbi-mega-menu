@@ -1,12 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.5.0
 
 - **Family looks**: four looks, Minimal, Editorial, Bold and Glass, each in Light, Dark or Auto, with an Accent color (cobalt #2457FF for new menus). They are the same looks as in every Ashbi plugin, built on the shared Ashbi UI kit. Auto follows each visitor's light or dark setting and shows the matching logo. Bold's button and bar text turn black or white, whichever reads better on the accent.
 - Existing menus keep their style, now under "Older styles" in the Design tab, and render exactly as before until a look is picked. Switching back to the older style restores its colors.
 - On a look, a changed color applies only to the look, with a "Reset to look" link. The look sets corner shape and shadow.
 - The block, the Elementor widget and the shortcode (`look` and `theme`) can use a different look on one page.
 - The kit and looks stylesheets load only on sites with a menu that uses a look.
+- A see-through header bar keeps its color on Dark and Bold, so its light text stays readable.
+- Every color field in the Design tab shows its name again, and "Reset to look" appears after a look color is changed. WordPress's color picker had been hiding both.
+- Tested up to WordPress 7.2.
 
 ## 1.4.0
 
