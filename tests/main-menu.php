@@ -246,6 +246,7 @@ $mm->enter_block( $part( 'header-large-title' ) );
 $out = $mm->filter_block( $nav, $navb );
 check( false !== strpos( $out, '<div class="abmm-main-menu-slot">' ) && false !== strpos( $out, 'data-menu="m1"' ) && false === strpos( $out, 'wp-block-navigation' ), 'Inside a header part the first Navigation block becomes the Ashbi menu' );
 check( true === $GLOBALS['abmm_test']['last_args']['slot'] && '' === $GLOBALS['abmm_test']['last_args']['context'], 'Rendered as a slot, without page context while that is off' );
+check( ! isset( $GLOBALS['abmm_test']['last_args']['look'] ) && ! isset( $GLOBALS['abmm_test']['last_args']['theme'] ), 'The main-menu swap renders the menu with its own look and theme' );
 check( $nav === $mm->filter_block( $nav, $navb ), 'Only the first Navigation block in a header is replaced' );
 $mm->filter_block( '<header></header>', $part( 'header-large-title' ) );
 check( $nav === $mm->filter_block( $nav, $navb ), 'After the header part closes, Navigation blocks are untouched' );

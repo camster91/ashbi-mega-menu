@@ -1,0 +1,340 @@
+/*!
+ * Ashbi UI kit: front end (1.0.0)
+ * Shared look for every free Ashbi plugin. Built for one plugin with the
+ * "abmmk" prefix, so two Ashbi plugins on one site never clash.
+ *
+ * Rules: inherit the theme's font and text color, add one accent, keep
+ * every selector inside :where() so a theme can override with one rule.
+ */
+
+/* ---- Tokens ---------------------------------------------------------- */
+:where(.abmmk-ui) {
+	--abmmk-accent: #2457ff;
+	--abmmk-accent-ink: #ffffff;
+	--abmmk-radius: 12px;
+	--abmmk-radius-lg: 16px;
+	--abmmk-pill: 999px;
+	--abmmk-gap: clamp(16px, 2.5vw, 24px);
+	--abmmk-pad: clamp(16px, 3vw, 24px);
+	--abmmk-cols: 3;
+	--abmmk-cols-now: var(--abmmk-cols);
+	--abmmk-surface: color-mix(in srgb, currentColor 4%, transparent);
+	--abmmk-border: color-mix(in srgb, currentColor 14%, transparent);
+	--abmmk-muted: color-mix(in srgb, currentColor 68%, transparent);
+	--abmmk-focus: #ffb568;
+	--abmmk-card-bg: transparent;
+	--abmmk-card-ink: inherit;
+	--abmmk-card-border: 1px solid var(--abmmk-border);
+	--abmmk-card-radius: var(--abmmk-radius);
+	--abmmk-card-shadow: none;
+	--abmmk-card-pad: var(--abmmk-pad);
+	--abmmk-quote-size: 1em;
+	--abmmk-pill-bg: transparent;
+	--abmmk-pill-border: 1px solid var(--abmmk-border);
+	box-sizing: border-box;
+	color: inherit;
+	font-family: inherit;
+}
+
+:where(.abmmk-ui) *,
+:where(.abmmk-ui) *::before,
+:where(.abmmk-ui) *::after {
+	box-sizing: inherit;
+}
+
+/* ---- Presets: shape and depth only, never fonts or text colors -------- */
+:where(.abmmk-ui[data-abmmk-look="editorial"]) {
+	--abmmk-card-border: 0;
+	--abmmk-card-radius: 0;
+	--abmmk-card-pad: 18px 0 0;
+	--abmmk-quote-size: 1.25em;
+	--abmmk-pill-border: 0;
+}
+
+:where(.abmmk-ui[data-abmmk-look="editorial"]) :where(.abmmk-card) {
+	border-top: 2px solid var(--abmmk-accent);
+}
+
+:where(.abmmk-ui[data-abmmk-look="bold"]) {
+	--abmmk-card-bg: var(--abmmk-accent);
+	--abmmk-card-ink: var(--abmmk-accent-ink);
+	--abmmk-card-border: 0;
+	--abmmk-card-radius: 18px;
+	--abmmk-pill-bg: var(--abmmk-surface);
+	--abmmk-pill-border: 1px solid transparent;
+}
+
+:where(.abmmk-ui[data-abmmk-look="glass"]) {
+	--abmmk-card-bg: color-mix(in srgb, Canvas 78%, transparent);
+	--abmmk-card-border: 1px solid color-mix(in srgb, Canvas 90%, transparent);
+	--abmmk-card-radius: 18px;
+	--abmmk-card-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px rgb(0 0 0 / 0.08);
+}
+
+/* ---- Theme: light inherits the page; dark and auto paint their own ---- */
+:where(.abmmk-ui[data-abmmk-theme="dark"]) {
+	color-scheme: dark;
+	color: #eceef2;
+	--abmmk-card-bg: rgb(255 255 255 / 0.04);
+}
+
+:where(.abmmk-ui[data-abmmk-theme="dark"][data-abmmk-look="glass"]) {
+	--abmmk-card-bg: rgb(255 255 255 / 0.07);
+	--abmmk-card-border: 1px solid rgb(255 255 255 / 0.14);
+	--abmmk-card-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+}
+
+:where(.abmmk-ui[data-abmmk-theme="dark"][data-abmmk-look="bold"]),
+:where(.abmmk-ui[data-abmmk-theme="dark"][data-abmmk-look="editorial"]) {
+	--abmmk-card-bg: transparent;
+}
+
+:where(.abmmk-ui[data-abmmk-theme="dark"][data-abmmk-look="bold"]) {
+	--abmmk-card-bg: var(--abmmk-accent);
+}
+
+@media (prefers-color-scheme: dark) {
+	:where(.abmmk-ui[data-abmmk-theme="auto"]) {
+		color-scheme: dark;
+		--abmmk-card-bg: rgb(255 255 255 / 0.04);
+	}
+}
+
+/* ---- Layouts ---------------------------------------------------------- */
+:where(.abmmk-layout-grid) {
+	display: grid;
+	gap: var(--abmmk-gap);
+	grid-template-columns: repeat(var(--abmmk-cols-now), minmax(0, 1fr));
+}
+
+:where(.abmmk-layout-masonry) {
+	column-count: var(--abmmk-cols-now);
+	column-gap: var(--abmmk-gap);
+}
+
+:where(.abmmk-layout-masonry) > * {
+	break-inside: avoid;
+	margin-block-end: var(--abmmk-gap);
+}
+
+:where(.abmmk-layout-bento) {
+	display: grid;
+	gap: var(--abmmk-gap);
+	grid-auto-flow: dense;
+	grid-auto-rows: minmax(160px, auto);
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+:where(.abmmk-layout-bento) > :nth-child(6n + 1) {
+	grid-column: span 2;
+	grid-row: span 2;
+}
+
+:where(.abmmk-layout-bento) > :nth-child(6n + 2),
+:where(.abmmk-layout-bento) > :nth-child(6n + 5) {
+	grid-column: span 2;
+}
+
+:where(.abmmk-layout-slider) {
+	display: flex;
+	gap: var(--abmmk-gap);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	padding-block-end: 8px;
+	scroll-snap-type: x mandatory;
+}
+
+:where(.abmmk-layout-slider) > * {
+	flex: 0 0 min(320px, 85%);
+	scroll-snap-align: start;
+}
+
+:where(.abmmk-layout-list) {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--abmmk-gap) / 2);
+}
+
+@media (max-width: 1024px) {
+	:where(.abmmk-ui) {
+		--abmmk-cols-now: min(var(--abmmk-cols), 2);
+	}
+
+	:where(.abmmk-layout-bento) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	:where(.abmmk-ui) {
+		--abmmk-cols-now: 1;
+	}
+
+	:where(.abmmk-layout-bento) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:where(.abmmk-layout-bento) > * {
+		grid-column: auto !important;
+		grid-row: auto !important;
+	}
+}
+
+/* ---- Components -------------------------------------------------------- */
+:where(.abmmk-card) {
+	background: var(--abmmk-card-bg);
+	border: var(--abmmk-card-border);
+	border-radius: var(--abmmk-card-radius);
+	box-shadow: var(--abmmk-card-shadow);
+	color: var(--abmmk-card-ink);
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: var(--abmmk-card-pad);
+}
+
+:where(.abmmk-quote) {
+	font-size: var(--abmmk-quote-size);
+	line-height: 1.5;
+	margin: 0;
+}
+
+:where(.abmmk-muted) {
+	color: var(--abmmk-muted);
+}
+
+:where(.abmmk-stars) {
+	color: var(--abmmk-accent);
+	letter-spacing: 0.12em;
+}
+
+:where(.abmmk-ui[data-abmmk-look="bold"]) :where(.abmmk-card .abmmk-stars) {
+	color: inherit;
+}
+
+:where(.abmmk-avatar) {
+	align-items: center;
+	background: color-mix(in srgb, var(--abmmk-accent) 14%, transparent);
+	border-radius: 50%;
+	color: var(--abmmk-accent);
+	display: inline-grid;
+	flex: none;
+	font-size: 0.8em;
+	font-weight: 700;
+	height: 2.4em;
+	justify-content: center;
+	overflow: hidden;
+	width: 2.4em;
+}
+
+:where(.abmmk-avatar) img {
+	height: 100%;
+	object-fit: cover;
+	width: 100%;
+}
+
+:where(.abmmk-pills) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	list-style: none;
+	margin: 0 0 var(--abmmk-gap);
+	padding: 0;
+}
+
+:where(.abmmk-pill) {
+	background: var(--abmmk-pill-bg);
+	border: var(--abmmk-pill-border);
+	border-radius: var(--abmmk-pill);
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	font-size: 0.875em;
+	line-height: 1.2;
+	min-height: 36px;
+	padding: 8px 14px;
+}
+
+:where(.abmmk-pill[aria-pressed="true"], .abmmk-pill.is-active) {
+	background: var(--abmmk-accent);
+	border-color: var(--abmmk-accent);
+	color: var(--abmmk-accent-ink);
+}
+
+:where(.abmmk-ui[data-abmmk-look="editorial"]) :where(.abmmk-pill[aria-pressed="true"], .abmmk-pill.is-active) {
+	background: transparent;
+	border-bottom: 2px solid var(--abmmk-accent);
+	border-radius: 0;
+	color: inherit;
+	font-weight: 600;
+}
+
+:where(.abmmk-button) {
+	align-items: center;
+	background: var(--abmmk-accent);
+	border: 1px solid var(--abmmk-accent);
+	border-radius: calc(var(--abmmk-radius) - 2px);
+	color: var(--abmmk-accent-ink);
+	cursor: pointer;
+	display: inline-flex;
+	font: inherit;
+	font-weight: 600;
+	gap: 8px;
+	justify-content: center;
+	min-height: 44px;
+	padding: 10px 18px;
+	text-decoration: none;
+}
+
+:where(.abmmk-button.is-quiet) {
+	background: transparent;
+	color: inherit;
+	border-color: var(--abmmk-border);
+}
+
+:where(.abmmk-badge) {
+	align-items: center;
+	border: 1px solid var(--abmmk-border);
+	border-radius: var(--abmmk-pill);
+	display: inline-flex;
+	font-size: 0.875em;
+	gap: 8px;
+	padding: 6px 12px;
+}
+
+:where(.abmmk-ui) :focus-visible {
+	outline: 3px solid var(--abmmk-focus);
+	outline-offset: 3px;
+}
+
+/* Page-builder placeholder, used inside Elementor and editor previews. */
+:where(.abmmk-placeholder) {
+	border: 1px dashed var(--abmmk-border);
+	border-radius: var(--abmmk-radius);
+	color: var(--abmmk-muted);
+	padding: 32px;
+	text-align: center;
+}
+
+:where(.abmmk-placeholder) strong {
+	color: var(--abmmk-accent);
+	display: block;
+	margin-block-end: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:where(.abmmk-ui) *,
+	:where(.abmmk-ui) *::before,
+	:where(.abmmk-ui) *::after {
+		animation-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+@media (forced-colors: active) {
+	:where(.abmmk-card, .abmmk-pill, .abmmk-button) {
+		border: 1px solid CanvasText;
+	}
+}

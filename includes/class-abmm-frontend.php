@@ -212,6 +212,10 @@ class ABMM_Frontend {
 			ABMM_VERSION
 		);
 
+		// The shared Ashbi kit (prefix abmmk) and the family looks, for menus that use one.
+		wp_register_style( 'abmm-kit', ABMM_PLUGIN_URL . 'assets/ashbi-ui/front.css', array(), ABMM_VERSION );
+		wp_register_style( 'abmm-looks', ABMM_PLUGIN_URL . 'assets/css/looks.css', array( 'abmm-frontend', 'abmm-kit' ), ABMM_VERSION );
+
 		wp_register_script(
 			'abmm-frontend',
 			ABMM_PLUGIN_URL . 'assets/js/frontend.js',
@@ -222,10 +226,18 @@ class ABMM_Frontend {
 		wp_localize_script( 'abmm-frontend', 'abmmRuntime', array( 'publicDistribution' => defined( 'ABMM_PUBLIC_DISTRIBUTION' ) && ABMM_PUBLIC_DISTRIBUTION, 'searchStrings' => abmm_menu_search_strings() ) );
 
 		// Classic menus bring their own stylesheet (see ABMM_Classic).
+		$has_native = false;
 		foreach ( ABMM_Data::instance()->get_all() as $menu ) {
 			if ( ! class_exists( 'ABMM_Classic' ) || ! ABMM_Classic::is_classic( $menu ) ) {
-				wp_enqueue_style( 'abmm-frontend' );
-				break;
+				if ( ! $has_native ) {
+					wp_enqueue_style( 'abmm-frontend' );
+					$has_native = true;
+				}
+				// Family looks load in the head too, for the same layout-shift reason.
+				if ( '' !== ABMM_Data::resolve_look( $menu['settings'] ?? array() )['look'] ) {
+					$this->enqueue_family_assets();
+					break;
+				}
 			}
 		}
 		// Fonts and dropdown heights chosen per menu (nothing when none are set).
@@ -233,6 +245,14 @@ class ABMM_Frontend {
 		if ( '' !== $style_css ) {
 			wp_add_inline_style( 'abmm-frontend', $style_css );
 		}
+	}
+
+	/**
+	 * Queue the kit and the family looks (a menu or a placement uses a family look).
+	 */
+	public function enqueue_family_assets() {
+		wp_enqueue_style( 'abmm-kit' );
+		wp_enqueue_style( 'abmm-looks' );
 	}
 
 	/**
@@ -376,7 +396,14 @@ class ABMM_Frontend {
 		// product profile so mobile sizing and context suppression remain
 		// consistent for shortcode/widget placements that do not pass context=page.
 		$has_product_identity = $profile || ( ! empty( $brand['product_text'] ) && ! empty( $brand['show'] ) );
-		$brand['use_dark_logo'] = 'dark' === ( $settings['preset'] ?? '' );
+		$family = ABMM_Data::resolve_look( $settings, array( 'look' => $args['look'] ?? '', 'theme' => $args['theme'] ?? '' ) );
+		if ( '' === $family['look'] ) {
+			$brand['use_dark_logo'] = 'dark' === ( $settings['preset'] ?? '' );
+		} else {
+			$brand['use_dark_logo']  = 'dark' === $family['theme'];
+			$brand['auto_dark_logo'] = 'auto' === $family['theme'];
+			$this->enqueue_family_assets();
+		}
 		$nav_items = $menu['items'] ?? array();
 		$unified_switcher_index = $is_unified ? $this->unified_switcher_index() : -1;
 		$this->render_sequence++;
@@ -386,12 +413,13 @@ class ABMM_Frontend {
 			'abmm-header',
 			'abmm-presentation--' . $presentation,
 			'abmm-layout--' . sanitize_html_class( $settings['layout'] ),
-			'abmm-shadow--' . sanitize_html_class( $settings['shadow'] ),
+			// A family look supplies its own shadow, so the older shadow class is left off.
+			'' === $family['look'] ? 'abmm-shadow--' . sanitize_html_class( $settings['shadow'] ) : 'abmm-shadow--look',
 			'abmm-nav-align--' . sanitize_html_class( $settings['nav_align'] ),
 			'abmm-cta--' . sanitize_html_class( $settings['cta_style'] ),
 			'abmm-title--' . sanitize_html_class( $settings['panel_title_align'] ),
 		);
-		if ( in_array( $settings['preset'] ?? '', array( 'editorial', 'glass' ), true ) ) {
+		if ( '' === $family['look'] && in_array( $settings['preset'] ?? '', array( 'editorial', 'glass' ), true ) ) {
 			// Shape and depth for the shared Ashbi looks; colors stay in the settings.
 			$classes[] = 'abmm-look--' . $settings['preset'];
 		}
@@ -426,10 +454,16 @@ class ABMM_Frontend {
 		if ( apply_filters( 'abmm_desktop_scrim', true, $menu_id, $settings ) ) {
 			$classes[] = 'abmm-has-scrim';
 		}
+		$family_attrs = '';
+		if ( '' !== $family['look'] ) {
+			$classes[]    = 'abmmk-ui';
+			$classes[]    = 'abmm-family';
+			$family_attrs = sprintf( ' data-abmmk-look="%1$s" data-abmmk-theme="%2$s"', esc_attr( $family['look'] ), esc_attr( $family['theme'] ) );
+		}
 
 		ob_start();
 		?>
-		<div class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" id="<?php echo esc_attr( $instance_id ); ?>" style="<?php echo esc_attr( $this->css_vars( $settings ) ); ?>" data-abmm-id="<?php echo esc_attr( $menu_id ); ?>" data-abmm-instance="<?php echo esc_attr( $instance_id ); ?>" data-abmm-presentation="<?php echo esc_attr( $presentation ); ?>" data-abmm-desktop-open="<?php echo esc_attr( 'click' === ( $settings['desktop_interaction'] ?? '' ) ? 'click' : 'hover' ); ?>" data-abmm-back-label="<?php echo esc_attr_x( 'Back', 'mobile menu button', 'ashbi-mega-menu' ); ?>">
+		<div class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" id="<?php echo esc_attr( $instance_id ); ?>"<?php echo $family_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?> style="<?php echo esc_attr( '' === $family['look'] ? $this->css_vars( $settings ) : $this->family_css_vars( $settings, $family ) ); ?>" data-abmm-id="<?php echo esc_attr( $menu_id ); ?>" data-abmm-instance="<?php echo esc_attr( $instance_id ); ?>" data-abmm-presentation="<?php echo esc_attr( $presentation ); ?>" data-abmm-desktop-open="<?php echo esc_attr( 'click' === ( $settings['desktop_interaction'] ?? '' ) ? 'click' : 'hover' ); ?>" data-abmm-back-label="<?php echo esc_attr_x( 'Back', 'mobile menu button', 'ashbi-mega-menu' ); ?>">
 			<?php echo $this->render_utility_links( $utility_links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<nav class="abmm-nav" aria-label="<?php echo esc_attr( $menu['title'] ); ?>">
 				<div class="abmm-nav__bar">
@@ -555,6 +589,23 @@ class ABMM_Frontend {
 		}
 
 		$content = '';
+		if ( ! empty( $brand['auto_dark_logo'] ) && ! empty( $brand['logo_url'] ) && ! empty( $brand['logo_dark_url'] ) ) {
+			// Theme "auto": one brand link holding both logos; CSS shows the one
+			// for the visitor's colour scheme.
+			$light                   = $brand;
+			$light['auto_dark_logo'] = false;
+			$light['logo_dark_url']  = '';
+			$dark_url                = esc_url( $brand['logo_dark_url'] );
+			return (string) preg_replace_callback(
+				'/<img class="abmm-nav__brand-logo" ([^>]*)\/>/',
+				static function ( $match ) use ( $dark_url ) {
+					$dark = preg_replace( '/src="[^"]*"/', 'src="' . $dark_url . '"', $match[1], 1 );
+					return '<img class="abmm-nav__brand-logo abmm-logo--light" ' . $match[1] . '/><img class="abmm-nav__brand-logo abmm-logo--dark" ' . $dark . '/>';
+				},
+				$this->render_brand( $light, $location ),
+				1
+			);
+		}
 		$logo_url = ! empty( $brand['use_dark_logo'] ) && ! empty( $brand['logo_dark_url'] )
 			? $brand['logo_dark_url']
 			: ( $brand['logo_url'] ?? '' );
@@ -873,6 +924,148 @@ __( '%s navigation', 'ashbi-mega-menu' ), $profile['label'] );
 			(int) $s['icon_radius'],
 			(int) $s['header_z_index']
 		);
+	}
+
+	/**
+	 * CSS custom properties for a menu in a family look: layout only, the accent,
+	 * and the colours the owner changed on that look. The look and theme
+	 * (assets/css/looks.css) supply every other colour, the radius and the shadow.
+	 *
+	 * @param array $settings Settings.
+	 * @param array $family   Resolved look (ABMM_Data::resolve_look()).
+	 * @return string
+	 */
+	private function family_css_vars( $settings, $family ) {
+		$s    = wp_parse_args( $settings, ABMM_Data::default_settings() );
+		$vars = sprintf(
+			'--abmm-accent:%1$s;--abmm-accent-ink:%2$s;--abmm-accent-text:%9$s;--abmm-accent-text-dark:%10$s;--abmm-grid-cols:%3$d;--abmm-panel-width:%4$dpx;--abmm-sidebar-width:%5$dpx;--abmm-icon-default-size:%6$dpx;--abmm-icon-default-radius:%7$dpx;--abmm-z-index:%8$d;',
+			$family['accent'],
+			self::accent_ink( $family['accent'] ),
+			(int) $s['grid_columns'],
+			(int) $s['panel_width'],
+			(int) $s['sidebar_width'],
+			(int) $s['icon_size'],
+			(int) $s['icon_radius'],
+			(int) $s['header_z_index'],
+			// Measured on the darkest light surface and the lightest dark one.
+			self::accent_text( $family['accent'], '#f0f3ff' ),
+			self::accent_text( $family['accent'], '#2a2a32' )
+		);
+		$map = array(
+			'sidebar_bg'        => '--abmm-sidebar-bg',
+			'active_bg'         => '--abmm-active-bg',
+			'panel_bg'          => '--abmm-panel-bg',
+			'header_bg'         => '--abmm-header-bg',
+			'text_color'        => '--abmm-text',
+			'nav_link_color'    => '--abmm-nav-link',
+			'nav_hover_color'   => '--abmm-nav-hover',
+			'muted_color'       => '--abmm-muted',
+			'border_color'      => '--abmm-border',
+			'cta_text'          => '--abmm-cta-text',
+			'icon_color'        => '--abmm-icon-default',
+			'icon_hover_color'  => '--abmm-icon-default-hover',
+			'icon_active_color' => '--abmm-icon-default-active',
+			'icon_background'   => '--abmm-icon-default-background',
+			'icon_border_color' => '--abmm-icon-default-border',
+		);
+		$colors = is_array( $s['look_colors'] ?? null ) ? $s['look_colors'] : array();
+		foreach ( $map as $key => $variable ) {
+			if ( 'icon_color' === $key && ! empty( $s['icon_inherit_text'] ) ) {
+				continue;
+			}
+			$color = isset( $colors[ $key ] ) && is_scalar( $colors[ $key ] ) ? sanitize_hex_color( (string) $colors[ $key ] ) : null;
+			if ( $color ) {
+				$vars .= $variable . ':' . $color . ';';
+			}
+		}
+		return $vars;
+	}
+
+	/**
+	 * Black or white, whichever reads better on the accent (WCAG contrast).
+	 *
+	 * @param string $hex Accent colour.
+	 * @return string
+	 */
+	/**
+	 * The accent as text on a surface: the accent itself when it reads (4.5:1),
+	 * otherwise darkened (light surface) or lightened (dark surface) until it does.
+	 *
+	 * @param string $hex        Accent.
+	 * @param string $background Surface colour.
+	 * @return string
+	 */
+	public static function accent_text( $hex, $background ) {
+		$rgb = self::hex_rgb( $hex );
+		$bg  = self::hex_rgb( $background );
+		if ( ! $rgb || ! $bg ) {
+			return '#2457ff';
+		}
+		// Towards black on a light surface, towards white on a dark one.
+		$target = self::luminance( $bg ) > 0.18 ? array( 0, 0, 0 ) : array( 255, 255, 255 );
+		for ( $step = 0; $step <= 50; $step++ ) {
+			$mix = array();
+			foreach ( $rgb as $i => $channel ) {
+				$mix[ $i ] = (int) round( $channel + ( $target[ $i ] - $channel ) * $step / 50 );
+			}
+			$lighter = max( self::luminance( $mix ), self::luminance( $bg ) );
+			$darker  = min( self::luminance( $mix ), self::luminance( $bg ) );
+			if ( ( $lighter + 0.05 ) / ( $darker + 0.05 ) >= 4.5 ) {
+				break;
+			}
+		}
+		return sprintf( '#%02x%02x%02x', $mix[0], $mix[1], $mix[2] );
+	}
+
+	/**
+	 * Channels of a #rgb or #rrggbb colour, or null.
+	 *
+	 * @param string $hex Colour.
+	 * @return int[]|null
+	 */
+	private static function hex_rgb( $hex ) {
+		$hex = ltrim( (string) $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( ! preg_match( '/^[0-9a-fA-F]{6}$/', $hex ) ) {
+			return null;
+		}
+		return array( hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) );
+	}
+
+	/**
+	 * WCAG relative luminance of RGB channels.
+	 *
+	 * @param int[] $rgb Channels.
+	 * @return float
+	 */
+	private static function luminance( $rgb ) {
+		$luminance = 0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $index => $weight ) {
+			$channel    = $rgb[ $index ] / 255;
+			$channel    = $channel <= 0.03928 ? $channel / 12.92 : ( ( $channel + 0.055 ) / 1.055 ) ** 2.4;
+			$luminance += $weight * $channel;
+		}
+		return $luminance;
+	}
+
+	public static function accent_ink( $hex ) {
+		$hex = ltrim( (string) $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( ! preg_match( '/^[0-9a-fA-F]{6}$/', $hex ) ) {
+			return '#ffffff';
+		}
+		$luminance = 0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $index => $weight ) {
+			$channel    = hexdec( substr( $hex, $index * 2, 2 ) ) / 255;
+			$channel    = $channel <= 0.03928 ? $channel / 12.92 : ( ( $channel + 0.055 ) / 1.055 ) ** 2.4;
+			$luminance += $weight * $channel;
+		}
+		// Contrast with black is (L + 0.05) / 0.05; with white 1.05 / (L + 0.05).
+		return ( $luminance + 0.05 ) / 0.05 > 1.05 / ( $luminance + 0.05 ) ? '#000000' : '#ffffff';
 	}
 
 	/**

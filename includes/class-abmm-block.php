@@ -81,7 +81,14 @@ class ABMM_Block {
 			return '';
 		}
 		$context = function_exists( 'abmm_contextual_navigation_enabled' ) && abmm_contextual_navigation_enabled() && 'page' === ( $attributes['context'] ?? '' ) ? 'page' : '';
-		$html    = ABMM_Frontend::instance()->render( $menu_id, array( 'context' => $context ) );
+		$html    = ABMM_Frontend::instance()->render(
+			$menu_id,
+			array(
+				'context' => $context,
+				'look'    => is_scalar( $attributes['look'] ?? '' ) ? sanitize_key( (string) ( $attributes['look'] ?? '' ) ) : '',
+				'theme'   => is_scalar( $attributes['theme'] ?? '' ) ? sanitize_key( (string) ( $attributes['theme'] ?? '' ) ) : '',
+			)
+		);
 		// Wide or full width and extra CSS classes chosen in the editor live on
 		// a wrapper. Without them the markup stays exactly as before. The editor
 		// preview already sits inside the editor's own block wrapper.

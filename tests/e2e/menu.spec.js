@@ -134,15 +134,16 @@ test.describe('menu editor', () => {
 		await page.locator('[data-abmm-workflow="design"]').click();
 
 		const title = page.locator('#abmm-advanced-settings > summary');
-		const shadow = page.locator('#abmm-shadow');
+		// Button shape: an advanced setting that applies on every look (the look owns the shadow).
+		const shadow = page.locator('#abmm-cta-style');
 		await expect(title).toBeVisible();
 		await expect(shadow).toBeHidden();
 
 		await title.click();
 		await page.locator('[data-abmm-advanced-group="layout"] > summary').click();
-		await shadow.selectOption((await shadow.inputValue()) === 'none' ? 'strong' : 'none');
-		const name = page.locator('#abmm-advanced-summary [data-abmm-advanced-key="shadow"]');
-		await expect(name).toHaveText('Shadow');
+		await shadow.selectOption((await shadow.inputValue()) === 'pill' ? 'square' : 'pill');
+		const name = page.locator('#abmm-advanced-summary [data-abmm-advanced-key="cta_style"]');
+		await expect(name).toHaveText('Button shape');
 		await expect(page.locator('[data-abmm-advanced-group="layout"] .abmm-advanced__count')).toBeVisible();
 
 		await title.click();

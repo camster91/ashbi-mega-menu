@@ -262,7 +262,7 @@ These help on a large menu. Each device remembers its own zoom in your browser.
 
 ## Design
 
-Most people only need a style. The full list is in [Style your menu](style-your-menu.md).
+Most people only need a look (Minimal, Editorial, Bold or Glass) and a theme (Light, Dark or Auto). Menus made before version 1.5 keep their style under **Older styles**. The details are in [Style your menu](style-your-menu.md).
 
 ![Design with the style cards and the preview](images/15-design-presets.png)
 

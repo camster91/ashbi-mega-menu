@@ -539,6 +539,187 @@ button.abmm-preset-card:hover {
 	color: #1d2327;
 }
 
+/* ---- Family looks: Look cards, Theme switch, Accent ---------------------- */
+.abmm-look-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 0.5rem;
+}
+
+.abmm-look-card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	padding: 0.55rem;
+	background: #fff;
+	border: 2px solid #dcdcde;
+	border-radius: 8px;
+	cursor: pointer;
+	text-align: left;
+	font-family: inherit;
+}
+
+.abmm-look-card:hover {
+	border-color: #2457ff;
+}
+
+.abmm-look-card:focus-visible {
+	outline: 2px solid #2457ff;
+	outline-offset: 2px;
+}
+
+.abmm-look-card[aria-pressed="true"] {
+	border-color: #2457ff;
+	background: #f0f3ff;
+	box-shadow: 0 0 0 1px #2457ff;
+}
+
+.abmm-look-card__label {
+	font-size: 12px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+/* A small drawing of each look: the bar, then a panel with two lines. */
+.abmm-look-card__sample {
+	display: grid;
+	gap: 4px;
+	padding: 5px;
+	height: 42px;
+	background: #f6f7f9;
+	border-radius: 4px;
+}
+
+.abmm-look-card__bar {
+	height: 8px;
+	border-bottom: 1px solid #e3e6ee;
+}
+
+.abmm-look-card__panel {
+	display: grid;
+	align-content: center;
+	gap: 4px;
+	padding: 0 6px;
+	background: #fff;
+	border: 1px solid #e3e6ee;
+	border-radius: 4px;
+}
+
+.abmm-look-card__panel span {
+	display: block;
+	height: 3px;
+	width: 70%;
+	border-radius: 2px;
+	background: #c5cad6;
+}
+
+.abmm-look-card__panel span + span {
+	width: 45%;
+	background: #2457ff;
+}
+
+.abmm-look-card--editorial .abmm-look-card__panel {
+	border: 0;
+	border-top: 2px solid #2457ff;
+	border-radius: 0;
+}
+
+.abmm-look-card--bold .abmm-look-card__bar {
+	border: 0;
+	border-radius: 3px;
+	background: #2457ff;
+}
+
+.abmm-look-card--bold .abmm-look-card__panel {
+	border: 0;
+	border-radius: 7px;
+	box-shadow: 0 4px 8px -4px rgb(15 23 42 / 0.3);
+}
+
+.abmm-look-card--glass .abmm-look-card__sample {
+	background: linear-gradient(135deg, #dfe6ff, #f6e9ff);
+}
+
+.abmm-look-card--glass .abmm-look-card__panel {
+	background: rgb(255 255 255 / 0.65);
+	border-color: rgb(255 255 255 / 0.8);
+	border-radius: 7px;
+}
+
+.abmm-theme-field {
+	margin: 0 0 1rem;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.abmm-theme-field legend {
+	padding: 0;
+	margin-bottom: 0.35rem;
+	font-weight: 600;
+}
+
+.abmm-segmented {
+	display: inline-flex;
+	padding: 2px;
+	background: #f0f0f1;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+}
+
+.abmm-segmented__option {
+	position: relative;
+	margin: 0;
+}
+
+.abmm-segmented__option input {
+	position: absolute;
+	opacity: 0;
+	inset: 0;
+	margin: 0;
+	cursor: pointer;
+}
+
+.abmm-segmented__option span {
+	display: block;
+	padding: 0.3rem 0.85rem;
+	border-radius: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #50575e;
+}
+
+.abmm-segmented__option input:checked + span {
+	background: #fff;
+	color: #1d2327;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+.abmm-segmented__option input:focus-visible + span {
+	outline: 2px solid #2457ff;
+	outline-offset: 1px;
+}
+
+.abmm-older-styles > summary {
+	font-weight: 600;
+}
+
+.abmm-older-notice {
+	margin: 0.5rem 0;
+}
+
+.abmm-reset-look-color {
+	margin-top: 0.25rem;
+	font-size: 12px;
+}
+
+@media (forced-colors: active) {
+	.abmm-look-card[aria-pressed="true"],
+	.abmm-segmented__option input:checked + span {
+		outline: 2px solid Highlight;
+	}
+}
+
 .abmm-shortcode-block {
 	display: block;
 	background: #f0f0f1;

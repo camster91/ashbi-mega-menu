@@ -1077,6 +1077,8 @@
 		Object.keys(colors).forEach(function (selector) { setColorInput(selector, colors[selector] || ''); });
 		$('.abmm-preset-card').removeClass('is-active');
 		$('.abmm-preset-card[data-preset="' + (s.preset || 'custom') + '"]').addClass('is-active');
+		state.family = readFamily(s);
+		applyFamilyToForm();
 		syncFullWidthField();
 		syncIconInheritField();
 		syncOptionalFeatureFields();
@@ -1163,6 +1165,21 @@
 			show_cat_desc: $('#abmm-show-cat-desc').is(':checked'),
 			panel_title_align: $('#abmm-panel-title-align').val() || 'center',
 		};
+		var fam = state.family || readFamily(previous);
+		// A menu saved before family looks, still on its older style, saves exactly as it was.
+		var hadFamilyKeys = ['look', 'theme', 'look_accent', 'look_colors'].some(function (key) { return typeof previous[key] !== 'undefined'; });
+		if (hadFamilyKeys || fam.look || fam.accent || Object.keys(fam.colors).length || fam.theme !== 'light') {
+			m.settings.look = fam.look;
+			m.settings.theme = fam.theme;
+			m.settings.look_accent = fam.accent;
+			m.settings.look_colors = $.extend({}, fam.colors);
+		}
+		if (fam.look && renderMode !== 'emm-classic') {
+			// The fields show the look; the older style stays exactly as stored.
+			['preset'].concat(Object.keys(LOOK_OWNED_FIELDS), Object.keys(LOOK_COLOR_FIELDS)).forEach(function (key) {
+				if (typeof previous[key] !== 'undefined') m.settings[key] = previous[key];
+			});
+		}
 		var style = $('[data-abmm-style-key]').length ? readStyleForm() : normalizeStyle(previous.style);
 		if (Object.keys(style).length) m.settings.style = style;
 		if (renderMode === 'emm-classic') {
@@ -1220,6 +1237,232 @@
 		if ($input.hasClass('wp-color-picker') || $input.next('.wp-picker-container').length) {
 			$input.wpColorPicker('color', value);
 		}
+	}
+
+	/* ---- Family looks (Design tab) -------------------------------------
+	 * A menu's look is '' (an older style, from its preset and colour fields)
+	 * or one of the four family looks. While a look is on, the colour fields
+	 * show the look's colours and write only to look_colors; the older
+	 * preset, accent, colours, corner radius and shadow stay as stored, so
+	 * picking an older style again brings the menu back exactly.
+	 * ------------------------------------------------------------------- */
+	var FAMILY_LOOKS = ['minimal', 'editorial', 'bold', 'glass'];
+	var FAMILY_THEMES = ['light', 'dark', 'auto'];
+	var FAMILY_ACCENT = '#2457ff';
+	var LOOK_COLOR_FIELDS = {
+		sidebar_bg: '#abmm-sidebar-bg', active_bg: '#abmm-active-bg', panel_bg: '#abmm-panel-bg', header_bg: '#abmm-header-bg',
+		text_color: '#abmm-text-color', nav_link_color: '#abmm-nav-link-color', nav_hover_color: '#abmm-nav-hover-color',
+		muted_color: '#abmm-muted-color', border_color: '#abmm-border-color', cta_text: '#abmm-cta-text',
+		icon_color: '#abmm-icon-color', icon_hover_color: '#abmm-icon-hover-color', icon_active_color: '#abmm-icon-active-color',
+		icon_background: '#abmm-icon-background', icon_border_color: '#abmm-icon-border-color',
+	};
+	var LOOK_OWNED_FIELDS = { accent: '#abmm-accent', border_radius: '#abmm-border-radius', shadow: '#abmm-shadow' };
+	// What the colour fields show on a look, matching assets/css/looks.css. '' means
+	// "follows the page"; 'accent', 'ink' and 'accent-dark' come from the accent.
+	var LOOK_PALETTES = {
+		light: {
+			header_bg: '', nav_link_color: '', nav_hover_color: 'accent', panel_bg: '#ffffff', sidebar_bg: '#f5f6fa',
+			active_bg: '#f0f3ff', text_color: '#1d2330', muted_color: '#5d6678', border_color: '#e3e6ee', cta_text: 'ink',
+			icon_color: '', icon_hover_color: 'accent', icon_active_color: 'accent', icon_background: '', icon_border_color: '',
+		},
+		dark: {
+			header_bg: '#111114', nav_link_color: '#e8e8ed', nav_hover_color: 'accent-dark', panel_bg: '#16161a', sidebar_bg: '#1e1e24',
+			active_bg: '#2a2a32', text_color: '#f2f2f5', muted_color: '#a0a0ab', border_color: '#2e2e36', cta_text: 'ink',
+			icon_color: '', icon_hover_color: 'accent-dark', icon_active_color: 'accent-dark', icon_background: '', icon_border_color: '',
+		},
+	};
+	window.ABMMLookPalettes = LOOK_PALETTES;
+
+	function readFamily(settings) {
+		var s = settings || {};
+		var colors = {};
+		if (s.look_colors && typeof s.look_colors === 'object') {
+			Object.keys(LOOK_COLOR_FIELDS).forEach(function (key) {
+				if (typeof s.look_colors[key] === 'string' && s.look_colors[key]) colors[key] = s.look_colors[key];
+			});
+		}
+		return {
+			look: FAMILY_LOOKS.indexOf(s.look) !== -1 ? s.look : '',
+			theme: FAMILY_THEMES.indexOf(s.theme) !== -1 ? s.theme : 'light',
+			accent: typeof s.look_accent === 'string' ? s.look_accent : '',
+			colors: colors,
+		};
+	}
+
+	function family() {
+		if (!state.family) state.family = readFamily(getMenu().settings);
+		return state.family;
+	}
+
+	function classicModeOn() {
+		var $renderMode = $('#abmm-render-mode');
+		if ($renderMode.length) return String($renderMode.val() || '') === 'emm-classic';
+		return (getMenu().settings || {}).render_mode === 'emm-classic';
+	}
+
+	function familyLookOn() {
+		return !!family().look && !classicModeOn();
+	}
+
+	function hexChannels(value) {
+		var hex = String(value || '').trim().replace(/^#/, '');
+		if (/^[0-9a-f]{3}$/i.test(hex)) hex = hex.replace(/./g, '$&$&');
+		if (!/^[0-9a-f]{6}$/i.test(hex)) return null;
+		return [0, 2, 4].map(function (start) { return parseInt(hex.slice(start, start + 2), 16); });
+	}
+
+	function lookAccent() {
+		return hexChannels(family().accent) ? family().accent : FAMILY_ACCENT;
+	}
+
+	// Black or white, whichever reads better on the accent (as the site does).
+	function accentInk(accent) {
+		var luminance = colorLuminance(accent);
+		if (luminance === null) return '#ffffff';
+		return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#000000' : '#ffffff';
+	}
+
+	// The dark theme lifts the accent: 62% accent, 38% white.
+	function accentOnDark(accent) {
+		var channels = hexChannels(accent);
+		if (!channels) return accent;
+		return '#' + channels.map(function (c) { return ('0' + Math.round(c * 0.62 + 255 * 0.38).toString(16)).slice(-2); }).join('');
+	}
+
+	function lookColorValue(key) {
+		var fam = family();
+		var palette = LOOK_PALETTES[fam.theme === 'dark' ? 'dark' : 'light'];
+		var value = palette[key] || '';
+		if (fam.look === 'bold' && key === 'header_bg') value = 'accent';
+		if (fam.look === 'bold' && key === 'nav_link_color') value = 'ink';
+		if (value === 'accent') return lookAccent();
+		if (value === 'ink') return accentInk(lookAccent());
+		if (value === 'accent-dark') return accentOnDark(lookAccent());
+		return value;
+	}
+
+	function lookColorKey(id) {
+		var found = '';
+		Object.keys(LOOK_COLOR_FIELDS).forEach(function (key) {
+			if (LOOK_COLOR_FIELDS[key] === '#' + id) found = key;
+		});
+		return found;
+	}
+
+	// Values set here are not user edits, so pickers must not mark the preset Custom.
+	function quietly(fn) {
+		state.applyingPreset = true;
+		fn();
+		setTimeout(function () { state.applyingPreset = false; }, 0);
+	}
+
+	/** Show the family-look controls, and the colour fields, for the current state. */
+	function applyFamilyToForm() {
+		var fam = family();
+		var classic = classicModeOn();
+		var on = !!fam.look && !classic;
+		$('.abmm-looks-controls').prop('hidden', classic);
+		$('.abmm-looks-classic-notice').prop('hidden', !classic);
+		$('#abmm-look').val(fam.look);
+		$('.abmm-look-card').each(function () {
+			$(this).attr('aria-pressed', String($(this).data('look')) === fam.look ? 'true' : 'false');
+		});
+		$('#abmm-theme').prop('hidden', !on);
+		$('.abmm-look-accent-field').prop('hidden', !on);
+		$('input[name="abmm-theme"]').each(function () { this.checked = this.value === fam.theme; });
+		$('.abmm-older-notice').prop('hidden', on || classic);
+		Object.keys(LOOK_OWNED_FIELDS).forEach(function (key) {
+			$(LOOK_OWNED_FIELDS[key]).closest('.abmm-field').prop('hidden', on);
+		});
+		$('.abmm-preset-card').removeClass('is-active');
+		if (!on) $('.abmm-preset-card[data-preset="' + ($('#abmm-preset').val() || 'custom') + '"]').addClass('is-active');
+		quietly(function () {
+			if (on) setColorInput('#abmm-look-accent', lookAccent());
+			Object.keys(LOOK_COLOR_FIELDS).forEach(function (key) {
+				var changed = Object.prototype.hasOwnProperty.call(fam.colors, key);
+				$('[data-abmm-reset-look-color="' + key + '"]').prop('hidden', !(on && changed));
+				if (on) setColorInput(LOOK_COLOR_FIELDS[key], changed ? fam.colors[key] : lookColorValue(key));
+			});
+		});
+	}
+
+	/** Put the stored older-style values back in the fields a look took over. */
+	function restoreOlderFields(older) {
+		quietly(function () {
+			Object.keys(LOOK_COLOR_FIELDS).forEach(function (key) { setColorInput(LOOK_COLOR_FIELDS[key], older[key] || ''); });
+			setColorInput('#abmm-accent', older.accent || '');
+		});
+		if (older.border_radius != null) $('#abmm-border-radius').val(older.border_radius);
+		if (older.shadow) $('#abmm-shadow').val(older.shadow);
+	}
+
+	function chooseLook(look) {
+		if (classicModeOn() || FAMILY_LOOKS.indexOf(look) === -1) return;
+		var fam = family();
+		if (fam.look === look) return;
+		// The owner's brand colour carries over the first time.
+		if (!fam.accent) fam.accent = (getMenu().settings || {}).accent || FAMILY_ACCENT;
+		fam.look = look;
+		applyFamilyToForm();
+		syncSettingsFromForm();
+		renderPreview();
+	}
+
+	function recordLookColor(key, value) {
+		var fam = family();
+		if (value) fam.colors[key] = value;
+		else delete fam.colors[key];
+		$('[data-abmm-reset-look-color="' + key + '"]').prop('hidden', !value);
+		if (!value) quietly(function () { setColorInput(LOOK_COLOR_FIELDS[key], lookColorValue(key)); });
+		syncSettingsFromForm();
+	}
+
+	/** A colour picker changed: on a look it is a look colour, otherwise the preset becomes Custom. */
+	function onColorPickerChange(input, ui) {
+		if (state.applyingPreset) return;
+		var key = lookColorKey(input.id);
+		if (key && familyLookOn()) {
+			var picked = ui && ui.color ? String(ui.color.toString()) : '';
+			setTimeout(function () { recordLookColor(key, picked || String($(input).val() || '').trim()); }, 0);
+		} else {
+			markCustomPreset();
+		}
+		setTimeout(renderPreview, 50);
+	}
+
+	function bindFamilyControls() {
+		$('.abmm-look-card').on('click', function () { chooseLook(String($(this).data('look'))); });
+		$('input[name="abmm-theme"]').on('change', function () {
+			if (!this.checked) return;
+			family().theme = FAMILY_THEMES.indexOf(this.value) !== -1 ? this.value : 'light';
+			applyFamilyToForm();
+			syncSettingsFromForm();
+			renderPreview();
+		});
+		var accentChanged = function () {
+			if (state.applyingPreset) return;
+			setTimeout(function () {
+				var value = String($('#abmm-look-accent').val() || '').trim();
+				family().accent = hexChannels(value) ? value : FAMILY_ACCENT;
+				// Colours that follow the accent follow the new one.
+				applyFamilyToForm();
+				syncSettingsFromForm();
+				renderPreview();
+			}, 0);
+		};
+		$('#abmm-look-accent').wpColorPicker({ change: accentChanged, clear: accentChanged }).on('change', accentChanged);
+		$('[data-abmm-reset-look-color]').on('click', function (event) {
+			event.preventDefault();
+			var key = String($(this).attr('data-abmm-reset-look-color'));
+			recordLookColor(key, '');
+			renderPreview();
+			$(LOOK_COLOR_FIELDS[key]).trigger('focus');
+		});
+		$('#abmm-render-mode').on('change', function () {
+			// Classic shows the older style, so put its stored values back before anything saves.
+			if (family().look && classicModeOn()) restoreOlderFields(getMenu().settings || {});
+			applyFamilyToForm();
+		});
 	}
 
 	function applyPreset(key, values) {
@@ -1304,6 +1547,15 @@
 	// A hint, not a checklist item: colors are the owner's call, and CSS can differ on the site.
 	function renderDesignWarnings() {
 		var s = getMenu().settings || {};
+		if (familyLookOn()) {
+			// On a look the site shows the look's colours (and any the owner changed), not the older ones.
+			var fam = family();
+			var shown = { accent: lookAccent(), header_transparent: s.header_transparent };
+			Object.keys(LOOK_COLOR_FIELDS).forEach(function (key) {
+				shown[key] = Object.prototype.hasOwnProperty.call(fam.colors, key) ? fam.colors[key] : lookColorValue(key);
+			});
+			s = shown;
+		}
 		var pairs = [
 			[__('Button text on the button', 'ashbi-mega-menu'), s.cta_text, s.accent],
 			[__('Panel text on the panel', 'ashbi-mega-menu'), s.text_color, s.panel_bg],
@@ -2925,16 +3177,16 @@
 		if (!state.menu.cta) state.menu.cta = {};
 		if (!state.menu.settings) state.menu.settings = {};
 
-		$('.abmm-color').wpColorPicker({
-			change: function () {
-				markCustomPreset();
-				setTimeout(renderPreview, 50);
-			},
-			clear: function () {
-				markCustomPreset();
-				setTimeout(renderPreview, 50);
-			},
+		$('.abmm-color').each(function () {
+			var input = this;
+			$(input).wpColorPicker({
+				change: function (event, ui) { onColorPickerChange(input, ui); },
+				clear: function () { onColorPickerChange(input, null); },
+			});
 		});
+		state.family = readFamily(state.menu.settings);
+		applyFamilyToForm();
+		bindFamilyControls();
 
 		initWpLink();
 		initPopovers();
@@ -3022,6 +3274,7 @@
 			'#abmm-mobile-enhancements',
 			'#abmm-header-transparent',
 			'#abmm-header-z-index',
+			'#abmm-look-accent',
 		].join(', ');
 
 		// Fonts and dropdown height.
@@ -3086,6 +3339,19 @@
 				values = values ? JSON.parse(values) : null;
 			} catch (err) {
 				values = null;
+			}
+			if (familyLookOn()) {
+				var older = getMenu().settings || {};
+				family().look = '';
+				restoreOlderFields(older);
+				applyFamilyToForm();
+				// The style the menu had: back exactly as it was.
+				if (key === older.preset) {
+					applyPreset(key, null);
+					syncSettingsFromForm();
+					renderPreview();
+					return;
+				}
 			}
 			if (key === 'custom') {
 				if (state.customColors) applyPreset('custom', state.customColors);
@@ -4743,6 +5009,8 @@
 		var lang = document.documentElement.getAttribute('lang') || 'en';
 		return '<!doctype html><html lang="' + esc(lang) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
 			'<link rel="stylesheet" href="' + esc(assets.css) + '">' +
+			(assets.kitCss ? '<link rel="stylesheet" href="' + esc(assets.kitCss) + '">' : '') +
+			(assets.looksCss ? '<link rel="stylesheet" href="' + esc(assets.looksCss) + '">' : '') +
 			(assets.fixesCss ? '<link rel="stylesheet" href="' + esc(assets.fixesCss) + '">' : '') + inlineCss +
 			'<style>html,body{margin:0;background:#fff}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1e1e1e}' +
 			'.abmm-preview-doc__page{padding:28px 20px;display:grid;gap:14px}.abmm-preview-doc__page span{display:block;height:12px;border-radius:6px;background:#eef1f6}' +

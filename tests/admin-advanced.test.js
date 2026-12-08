@@ -125,6 +125,14 @@ const active = (settings, extra) => [...activeKeys(menu(settings, extra), baseli
 	assert.deepEqual(active({ nav_align: 'left', preset: 'classic' }), [], 'Always-visible controls are not advanced.');
 }
 
+// A family look owns the colours, corner radius and shadow: only colours changed on the look count.
+{
+	const older = { preset: 'custom', ...dark, accent: '#ff0000', border_radius: 3, shadow: 'none' };
+	assert.deepEqual(active({ ...older, look: 'bold', look_colors: {} }), [], 'A family-look menu with no changed look colours has nothing to report.');
+	assert.deepEqual(active({ ...older, look: 'bold', look_colors: { panel_bg: '#202020' } }), ['panel_bg'], 'A colour changed on the look counts once.');
+	assert.deepEqual(active({ ...older, look: '' }).sort(), ['accent', 'border_radius', 'shadow'], 'Without a look, the older settings count as before.');
+}
+
 // A preset without its own menu link colors uses the ones applying it would set.
 {
 	const base = baselineFor({ preset: 'bare' }, baselines, { bare: { text_color: '#111111', accent: '#222222' } });

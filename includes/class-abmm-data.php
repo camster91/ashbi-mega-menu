@@ -154,6 +154,15 @@ class ABMM_Data {
 	/**
 	 * Name of the options row that serializes collection writes on this site.
 	 */
+	/** The four Ashbi family looks (kit/DESIGN-SYSTEM.md). An empty look is a menu's older style. */
+	const LOOKS = array( 'minimal', 'editorial', 'bold', 'glass' );
+
+	/** Family-look themes. Light inherits the page; auto follows the visitor's colour scheme. */
+	const THEMES = array( 'light', 'dark', 'auto' );
+
+	/** Default accent for new menus: Ashbi cobalt. */
+	const FAMILY_ACCENT = '#2457ff';
+
 	const LOCK_OPTION = 'abmm_collection_lock';
 
 	/**
@@ -800,7 +809,46 @@ class ABMM_Data {
 			'uppercase_cats'  => false,
 			'show_cat_desc'   => true,
 			'panel_title_align' => 'left',
+			'look'            => '',
+			'theme'           => 'light',
+			'look_accent'     => '',
+			'look_colors'     => array(),
 		);
+	}
+
+	/**
+	 * Colour settings an owner may change while a family look is on. They are
+	 * stored in look_colors, so the older style's own values are never touched.
+	 *
+	 * @return string[]
+	 */
+	public static function look_color_keys() {
+		return array( 'sidebar_bg', 'active_bg', 'panel_bg', 'header_bg', 'text_color', 'nav_link_color', 'nav_hover_color', 'muted_color', 'border_color', 'cta_text', 'icon_color', 'icon_hover_color', 'icon_active_color', 'icon_background', 'icon_border_color' );
+	}
+
+	/**
+	 * The look, theme and accent one placement of a menu renders with.
+	 *
+	 * @param array $settings  Menu settings.
+	 * @param array $overrides Placement choices: 'look' and 'theme'; empty or unknown values use the menu's own.
+	 * @return array{look:string,theme:string,accent:string}
+	 */
+	public static function resolve_look( $settings, $overrides = array() ) {
+		$settings  = is_array( $settings ) ? $settings : array();
+		$overrides = is_array( $overrides ) ? $overrides : array();
+		$pick      = static function ( $value, $allowed ) {
+			return is_string( $value ) && in_array( $value, $allowed, true ) ? $value : '';
+		};
+		$look  = $pick( $overrides['look'] ?? '', self::LOOKS ) ?: $pick( $settings['look'] ?? '', self::LOOKS );
+		$theme = $pick( $overrides['theme'] ?? '', self::THEMES ) ?: ( $pick( $settings['theme'] ?? '', self::THEMES ) ?: 'light' );
+		if ( 'emm-classic' === ( $settings['render_mode'] ?? '' ) ) {
+			$look = '';
+		}
+		$hex    = static function ( $value ) {
+			return is_string( $value ) && preg_match( '/^#([A-Fa-f0-9]{3}){1,2}$/', $value ) ? $value : '';
+		};
+		$accent = $hex( $settings['look_accent'] ?? '' ) ?: ( $hex( $settings['accent'] ?? '' ) ?: self::FAMILY_ACCENT );
+		return array( 'look' => $look, 'theme' => $theme, 'accent' => $accent );
 	}
 
 	/**
@@ -810,7 +858,15 @@ class ABMM_Data {
 	 * @return array
 	 */
 	public static function new_menu_settings() {
-		return array_merge( self::default_settings(), array( 'style' => array( 'font_family_mode' => 'inherit' ) ) );
+		return array_merge(
+			self::default_settings(),
+			array(
+				'style'       => array( 'font_family_mode' => 'inherit' ),
+				'look'        => 'minimal',
+				'theme'       => 'light',
+				'look_accent' => self::FAMILY_ACCENT,
+			)
+		);
 	}
 
 	/**
@@ -1320,6 +1376,10 @@ class ABMM_Data {
 				'uppercase_cats'    => ! empty( $s['uppercase_cats'] ),
 				'show_cat_desc'     => ! empty( $s['show_cat_desc'] ),
 				'panel_title_align' => $title_align,
+				'look'              => in_array( $this->scalar_string( $s['look'] ?? '' ), self::LOOKS, true ) ? $this->scalar_string( $s['look'] ) : '',
+				'theme'             => in_array( $this->scalar_string( $s['theme'] ?? '' ), self::THEMES, true ) ? $this->scalar_string( $s['theme'] ) : 'light',
+				'look_accent'       => $this->sanitize_color( $s['look_accent'] ?? '' ) ?: '',
+				'look_colors'       => $this->sanitize_look_colors( $s['look_colors'] ?? array() ),
 			),
 		);
 		$menu['cta']   = array_merge( $menu['cta'], $this->sanitize_link_meta( $cta ) );
@@ -1649,6 +1709,26 @@ class ABMM_Data {
 	 * @param mixed $value Raw metadata value.
 	 * @return string
 	 */
+	/**
+	 * Keep only known colour keys with valid colours.
+	 *
+	 * @param mixed $colors Raw look_colors.
+	 * @return array<string,string>
+	 */
+	private function sanitize_look_colors( $colors ) {
+		$clean = array();
+		if ( ! is_array( $colors ) ) {
+			return $clean;
+		}
+		foreach ( self::look_color_keys() as $key ) {
+			$color = isset( $colors[ $key ] ) ? $this->sanitize_color( $colors[ $key ] ) : '';
+			if ( $color ) {
+				$clean[ $key ] = $color;
+			}
+		}
+		return $clean;
+	}
+
 	private function scalar_string( $value ) {
 		return is_scalar( $value ) ? (string) $value : '';
 	}

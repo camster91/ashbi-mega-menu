@@ -121,7 +121,8 @@ test('Undo brings the theme menu back', async ({ page, browser }) => {
 	await expect(outsiderPage.locator(SITE_HEADER + ' .abmm-main-menu-slot')).toHaveCount(0);
 	if (!classic) {
 		// Core puts the class on the <nav> and on its inner list: count the block itself.
-		await expect(outsiderPage.locator(SITE_HEADER + ' nav.wp-block-navigation')).toHaveCount(1);
+		// Since WordPress 7.2 the theme's phone overlay holds a menu of its own; count only the top one.
+		await expect(outsiderPage.locator(SITE_HEADER + ' nav.wp-block-navigation:not(.wp-block-navigation nav)')).toHaveCount(1);
 	}
 	await outsider.close();
 });
