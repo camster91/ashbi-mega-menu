@@ -15,7 +15,9 @@
 .abmm-family {
 	--abmm-header-bg: transparent;
 	--abmm-nav-link: currentColor;
-	--abmm-nav-hover: var(--abmm-accent);
+	/* The accent as text, made readable on the surface by the renderer. */
+	--abmm-surface-hover: var(--abmm-accent-text, var(--abmm-accent));
+	--abmm-nav-hover: var(--abmm-surface-hover);
 	--abmm-panel-bg: #ffffff;
 	--abmm-sidebar-bg: #f5f6fa;
 	--abmm-active-bg: #f0f3ff;
@@ -23,8 +25,8 @@
 	--abmm-muted: #5d6678;
 	--abmm-border: #e3e6ee;
 	--abmm-cta-text: var(--abmm-accent-ink);
-	--abmm-icon-default-hover: var(--abmm-accent);
-	--abmm-icon-default-active: var(--abmm-accent);
+	--abmm-icon-default-hover: var(--abmm-surface-hover);
+	--abmm-icon-default-active: var(--abmm-surface-hover);
 	--abmm-icon-default-background: transparent;
 	--abmm-icon-default-border: transparent;
 	--abmm-radius: 12px;
@@ -32,9 +34,17 @@
 	color: inherit;
 }
 
-/* Panels, the phone drawer and their text use the theme's surface and ink. */
-:where(.abmm-family) :where(.abmm-mega__inner, .abmm-nav__drawer) {
+/* Panels and their text use the theme's surface and ink. On desktop the link
+   list sits inside the drawer element too, so the drawer only takes the ink
+   where it is the phone drawer. */
+:where(.abmm-family) :where(.abmm-mega__inner) {
 	color: var(--abmm-text);
+}
+
+@media (max-width: 900px) {
+	:where(.abmm-family) :where(.abmm-nav__drawer) {
+		color: var(--abmm-text);
+	}
 }
 
 :where(.abmm-family) :where(.abmm-mega__inner) {
@@ -49,7 +59,7 @@
 /* ---- Dark theme: the whole menu, bar included ---------------------------- */
 .abmm-family[data-abmmk-theme="dark"] {
 	--abmm-header-bg: #111114;
-	--abmm-nav-hover: color-mix(in srgb, var(--abmm-accent) 62%, #ffffff);
+	--abmm-surface-hover: var(--abmm-accent-text-dark, var(--abmm-accent));
 	--abmm-panel-bg: #16161a;
 	--abmm-sidebar-bg: #1e1e24;
 	--abmm-active-bg: #2a2a32;
@@ -65,7 +75,7 @@
 @media (prefers-color-scheme: dark) {
 	.abmm-family[data-abmmk-theme="auto"] {
 		--abmm-header-bg: #111114;
-		--abmm-nav-hover: color-mix(in srgb, var(--abmm-accent) 62%, #ffffff);
+		--abmm-surface-hover: var(--abmm-accent-text-dark, var(--abmm-accent));
 		--abmm-panel-bg: #16161a;
 		--abmm-sidebar-bg: #1e1e24;
 		--abmm-active-bg: #2a2a32;
@@ -99,31 +109,31 @@
 }
 
 /* ---- Logos: theme "auto" prints both, CSS shows the right one ------------- */
-:where(.abmm-family) .abmm-logo--dark {
+.abmm-header.abmm-family .abmm-nav__brand-logo.abmm-logo--dark {
 	display: none;
 }
 
-.abmm-family[data-abmmk-theme="dark"] .abmm-logo--light {
+.abmm-header.abmm-family[data-abmmk-theme="dark"] .abmm-nav__brand-logo.abmm-logo--light {
 	display: none;
 }
 
-.abmm-family[data-abmmk-theme="dark"] .abmm-logo--dark {
-	display: inline-block;
+.abmm-header.abmm-family[data-abmmk-theme="dark"] .abmm-nav__brand-logo.abmm-logo--dark {
+	display: block;
 }
 
 @media (prefers-color-scheme: dark) {
-	.abmm-family[data-abmmk-theme="auto"] .abmm-logo--light {
+	.abmm-header.abmm-family[data-abmmk-theme="auto"] .abmm-nav__brand-logo.abmm-logo--light {
 		display: none;
 	}
 
-	.abmm-family[data-abmmk-theme="auto"] .abmm-logo--dark {
-		display: inline-block;
+	.abmm-header.abmm-family[data-abmmk-theme="auto"] .abmm-nav__brand-logo.abmm-logo--dark {
+		display: block;
 	}
 }
 
 /* ---- Minimal: hairlines, 12px corners, no shadow ------------------------- */
-:where(.abmm-family[data-abmmk-look="minimal"]) {
-	border-bottom: 1px solid var(--abmmk-border);
+.abmm-header.abmm-family[data-abmmk-look="minimal"] {
+	border-bottom: 1px solid var(--abmm-border);
 }
 
 /* ---- Editorial: square, flat, a 2px accent rule on top -------------------- */
@@ -144,6 +154,9 @@
 /* ---- Bold: accent bar, filled active items, 18px corners ----------------- */
 .abmm-family[data-abmmk-look="bold"] {
 	--abmm-header-bg: var(--abmm-accent);
+	/* The bar is the accent, so its links, hover and open states use the ink. */
+	--abmm-nav-link: var(--abmm-accent-ink);
+	--abmm-nav-hover: var(--abmm-accent-ink);
 	--abmm-radius: 18px;
 	--abmm-look-shadow: 0 16px 32px -16px rgb(15 23 42 / 0.22), 0 2px 6px -2px rgb(15 23 42 / 0.05);
 	color: var(--abmm-accent-ink);
@@ -157,6 +170,25 @@
 	box-shadow: none;
 }
 
+/* Text inside the filled item (its description too) uses the ink. */
+.abmm-header.abmm-family[data-abmmk-look="bold"] .abmm-mega__cat.is-active .abmm-mega__cat-desc,
+.abmm-header.abmm-family[data-abmmk-look="bold"] .abmm-mega__cat.is-active .abmm-mega__cat-title {
+	color: var(--abmm-accent-ink) !important;
+}
+
+/* Inside panels (and the phone drawer) Bold's surfaces are the theme's again. */
+.abmm-family[data-abmmk-look="bold"] .abmm-mega__inner {
+	--abmm-nav-link: var(--abmm-text);
+	--abmm-nav-hover: var(--abmm-surface-hover);
+}
+
+@media (max-width: 900px) {
+	.abmm-family[data-abmmk-look="bold"] .abmm-nav__drawer {
+		--abmm-nav-link: var(--abmm-text);
+		--abmm-nav-hover: var(--abmm-surface-hover);
+	}
+}
+
 /* ---- Glass: translucent, blurred panels, 18px corners, layered shadow ---- */
 .abmm-family[data-abmmk-look="glass"] {
 	--abmm-radius: 18px;
@@ -167,25 +199,32 @@
 	--abmm-look-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
 }
 
+/* Glass frosts the panel colours the menu already has (the look's, or the
+   owner's), read on the menu and see-through inside the panel. */
+.abmm-family[data-abmmk-look="glass"] {
+	--abmm-family-glass-panel: var(--abmm-panel-bg);
+	--abmm-family-glass-sidebar: var(--abmm-sidebar-bg);
+}
+
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	.abmm-family[data-abmmk-look="glass"] .abmm-mega__inner {
-		--abmm-panel-bg: color-mix(in srgb, #ffffff 80%, transparent);
-		--abmm-sidebar-bg: color-mix(in srgb, #f5f6fa 72%, transparent);
+		--abmm-panel-bg: color-mix(in srgb, var(--abmm-family-glass-panel) 80%, transparent);
+		--abmm-sidebar-bg: color-mix(in srgb, var(--abmm-family-glass-sidebar) 72%, transparent);
 		border-color: color-mix(in srgb, #ffffff 90%, transparent);
 		-webkit-backdrop-filter: blur(18px) saturate(1.4);
 		backdrop-filter: blur(18px) saturate(1.4);
 	}
 
 	.abmm-family[data-abmmk-look="glass"][data-abmmk-theme="dark"] .abmm-mega__inner {
-		--abmm-panel-bg: color-mix(in srgb, #16161a 82%, transparent);
-		--abmm-sidebar-bg: color-mix(in srgb, #1e1e24 76%, transparent);
+		--abmm-panel-bg: color-mix(in srgb, var(--abmm-family-glass-panel) 82%, transparent);
+		--abmm-sidebar-bg: color-mix(in srgb, var(--abmm-family-glass-sidebar) 76%, transparent);
 		border-color: rgb(255 255 255 / 0.14);
 	}
 
 	@media (prefers-color-scheme: dark) {
 		.abmm-family[data-abmmk-look="glass"][data-abmmk-theme="auto"] .abmm-mega__inner {
-			--abmm-panel-bg: color-mix(in srgb, #16161a 82%, transparent);
-			--abmm-sidebar-bg: color-mix(in srgb, #1e1e24 76%, transparent);
+			--abmm-panel-bg: color-mix(in srgb, var(--abmm-family-glass-panel) 82%, transparent);
+			--abmm-sidebar-bg: color-mix(in srgb, var(--abmm-family-glass-sidebar) 76%, transparent);
 			border-color: rgb(255 255 255 / 0.14);
 		}
 	}
@@ -194,21 +233,34 @@
 /* Solid panels when the visitor asks for less transparency, or in forced colours. */
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
 	.abmm-family[data-abmmk-look="glass"] .abmm-mega__inner {
-		--abmm-panel-bg: #ffffff;
-		--abmm-sidebar-bg: #f5f6fa;
+		--abmm-panel-bg: var(--abmm-family-glass-panel);
+		--abmm-sidebar-bg: var(--abmm-family-glass-sidebar);
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 	}
 
 	.abmm-family[data-abmmk-look="glass"][data-abmmk-theme="dark"] .abmm-mega__inner {
-		--abmm-panel-bg: #16161a;
-		--abmm-sidebar-bg: #1e1e24;
+		--abmm-panel-bg: var(--abmm-family-glass-panel);
+		--abmm-sidebar-bg: var(--abmm-family-glass-sidebar);
 	}
 }
 
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark), (forced-colors: active) and (prefers-color-scheme: dark) {
 	.abmm-family[data-abmmk-look="glass"][data-abmmk-theme="auto"] .abmm-mega__inner {
-		--abmm-panel-bg: #16161a;
-		--abmm-sidebar-bg: #1e1e24;
+		--abmm-panel-bg: var(--abmm-family-glass-panel);
+		--abmm-sidebar-bg: var(--abmm-family-glass-sidebar);
+	}
+}
+
+/* A see-through bar only works with dark ink on a light page. The dark theme
+   and Bold carry light ink, so their bar keeps its colour. */
+.abmm-header.abmm-family.abmm-header--transparent[data-abmmk-theme="dark"],
+.abmm-header.abmm-family.abmm-header--transparent[data-abmmk-look="bold"] {
+	background: var(--abmm-header-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+	.abmm-header.abmm-family.abmm-header--transparent[data-abmmk-theme="auto"] {
+		background: var(--abmm-header-bg);
 	}
 }

@@ -112,7 +112,8 @@ $abmm_e2e_page = static function ( $slug, $shortcode ) {
 	$page = wp_insert_post(
 		array(
 			'post_type'    => 'page',
-			'post_status'  => 'publish',
+			// Private: the browser tests are signed in, and the theme's page list stays short.
+			'post_status'  => 'private',
 			'post_title'   => 'E2E ' . $slug,
 			'post_name'    => $slug,
 			'post_content' => '<!-- wp:group {"align":"full","layout":{"type":"default"}} --><div class="wp-block-group alignfull"><!-- wp:shortcode -->' . $shortcode . '<!-- /wp:shortcode --></div><!-- /wp:group --><!-- wp:paragraph --><p>Page content after the menu.</p><!-- /wp:paragraph -->',
@@ -137,7 +138,7 @@ $abmm_family_menu = static function ( $title, $settings ) use ( $data ) {
 			'title'         => 'E2E Family',
 			'alt'           => 'E2E Family logo',
 			'logo_url'      => includes_url( 'images/w-logo-blue.png' ),
-			'logo_dark_url' => includes_url( 'images/wpicons-2x.png' ),
+			'logo_dark_url' => add_query_arg( 'abmm-dark', '1', includes_url( 'images/w-logo-blue.png' ) ),
 		)
 	);
 	$menu['settings'] = array_merge( $menu['settings'], $settings );
@@ -156,6 +157,12 @@ $yellow_id = $abmm_family_menu( 'E2E yellow menu', array( 'look' => 'bold', 'the
 foreach ( array( 'light', 'dark' ) as $theme ) {
 	$abmm_e2e_page( "e2e-look-bold-yellow-{$theme}", '[ashbi_mega_menu id="' . $yellow_id . '" theme="' . $theme . '"]' );
 }
+$transparent_dark_id = $abmm_family_menu( 'E2E transparent dark menu', array( 'look' => 'minimal', 'theme' => 'dark', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'header_transparent' => true ) );
+$abmm_e2e_page( 'e2e-transparent-dark', '[ashbi_mega_menu id="' . $transparent_dark_id . '"]' );
+$transparent_bold_id = $abmm_family_menu( 'E2E transparent bold menu', array( 'look' => 'bold', 'theme' => 'light', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'header_transparent' => true ) );
+$abmm_e2e_page( 'e2e-transparent-bold', '[ashbi_mega_menu id="' . $transparent_bold_id . '"]' );
+$glass_colors_id = $abmm_family_menu( 'E2E glass colours menu', array( 'look' => 'glass', 'theme' => 'light', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'look_colors' => array( 'panel_bg' => '#ffe4e6', 'sidebar_bg' => '#fde68a' ) ) );
+$abmm_e2e_page( 'e2e-glass-colors', '[ashbi_mega_menu id="' . $glass_colors_id . '"]' );
 $older_id = $abmm_family_menu( 'E2E older menu', array_merge( ABMM_Data::design_presets()['soft']['values'], array( 'preset' => 'soft', 'look' => '', 'look_accent' => '' ) ) );
 $abmm_e2e_page( 'e2e-older', '[ashbi_mega_menu id="' . $older_id . '"]' );
 WP_CLI::log( "family looks: menu {$family_id} on /?pagename=e2e-look-<look>-<theme>, yellow {$yellow_id}, older {$older_id} on /?pagename=e2e-older" );

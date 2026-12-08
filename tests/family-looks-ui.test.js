@@ -46,11 +46,12 @@ function designPanel(s, classic) {
 		</div>
 		<input type="hidden" id="abmm-preset" value="${s.preset}">
 	</details>
+	<div id="abmm-contrast-warning" hidden><ul></ul></div>
 	${Object.entries(COLOR_FIELDS).map(([key, id]) => field(key, id)).join('')}
 	<label class="abmm-field abmm-older-accent-field"><span>Accent color</span><input type="text" class="abmm-color" id="abmm-accent" value="${s.accent}"></label>
 	<label class="abmm-field"><span>Corner radius</span><input type="number" id="abmm-border-radius" value="${s.border_radius}"></label>
 	<label class="abmm-field"><span>Shadow</span><select id="abmm-shadow">${['none', 'soft', 'medium', 'strong'].map((v) => `<option value="${v}"${s.shadow === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-	${classic ? '<select id="abmm-render-mode"><option value="emm-classic" selected>Keep</option><option value="">Ashbi</option></select>' : ''}`;
+	${classic || s.classic_origin ? `<select id="abmm-render-mode"><option value="emm-classic"${classic ? ' selected' : ''}>Keep</option><option value=""${classic ? '' : ' selected'}>Ashbi</option></select>` : ''}`;
 }
 
 async function fixture(menuData) {
@@ -199,6 +200,35 @@ const hiddenField = ($, id) => $('#' + id).closest('.abmm-field').prop('hidden')
 	assert.equal($('.abmm-looks-controls').prop('hidden'), true, 'Look controls are hidden on a Classic menu.');
 	assert.equal($('.abmm-looks-classic-notice').prop('hidden'), false, 'The Classic notice shows instead.');
 	assert.equal(savedSettings($, requests).look, '', 'A Classic menu saves no look.');
+
+	// A look menu switched to Classic keeps its stored older colours (Classic shows those).
+	({ window, $, requests } = await fixture(olderMenu({ classic_origin: true, look: 'bold', look_accent: '#2457ff' })));
+	assert.equal($('#abmm-panel-bg').val(), '#ffffff', 'The look colours show first.');
+	$('#abmm-render-mode').val('emm-classic').trigger('change');
+	await wait(window, 5);
+	assert.equal($('#abmm-panel-bg').val(), soft.panel_bg, 'Classic shows the stored older colours.');
+	saved = savedSettings($, requests);
+	for (const key of Object.keys(COLOR_FIELDS)) assert.equal(saved[key] || '', olderMenu().settings[key] || '', `${key} stays as stored when switching to Classic.`);
+	assert.equal(saved.border_radius, soft.border_radius, 'Corner radius stays as stored.');
+	$('#abmm-render-mode').val('').trigger('change');
+	await wait(window, 5);
+	assert.equal($('#abmm-panel-bg').val(), '#ffffff', 'Back on Ashbi, the look colours show again.');
+	saved = savedSettings($, requests);
+	assert.equal(saved.look, 'bold', 'The look is still on.');
+	assert.equal(saved.panel_bg, soft.panel_bg, 'The older colours are still as stored.');
+
+	// Contrast hints on a look check the colours the site shows, not the stored older ones.
+	({ window, $, requests } = await fixture(olderMenu({ look: 'minimal', look_accent: '#2457ff', text_color: '#eeeeee', muted_color: '#eeeeee' })));
+	await wait(window, 5);
+	savedSettings($, requests);
+	await wait(window, 5);
+	assert.equal($('#abmm-contrast-warning').prop('hidden'), true, 'Faint older colours behind a look give no hint.');
+	await editColor(window, $, 'abmm-text-color', '#f4f4f4');
+	await wait(window, 20);
+	savedSettings($, requests);
+	await wait(window, 5);
+	assert.equal($('#abmm-contrast-warning').prop('hidden'), false, 'A faint look colour gets a hint.');
+	assert.match($('#abmm-contrast-warning li').first().text(), /Panel text on the panel/);
 
 	// Every fixed look colour the editor shows is a value looks.css uses.
 	const palettes = new window.Function('return this.ABMMLookPalettes')();

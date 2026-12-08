@@ -38,7 +38,9 @@ async function checkMenu(page, path) {
 		const header = page.locator('.abmm-header').first();
 		await expect(header).toHaveClass(/abmmk-ui/);
 		await contrast(page);
-		if (viewport.width < 600) {
+		// A narrow column (or a phone) shows the phone layout, whatever the window size.
+		const phone = await header.locator('.abmm-nav__toggle').isVisible();
+		if (phone) {
 			await header.locator('.abmm-nav__toggle').click();
 			await expect(header.locator('.abmm-nav__drawer')).toBeVisible();
 		}
@@ -47,6 +49,11 @@ async function checkMenu(page, path) {
 		await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 		await expect(page.locator('#' + (await trigger.getAttribute('aria-controls')))).toBeVisible();
 		await contrast(page);
+		if (!phone) {
+			// Hover text on the bar (on Bold the bar is the accent itself).
+			await header.locator('.abmm-nav__list > .abmm-nav__item > .abmm-nav__link').last().hover();
+			await contrast(page);
+		}
 	}
 	expect(errors).toEqual([]);
 }
@@ -78,8 +85,9 @@ test.describe('auto theme', () => {
 		await page.goto('/?pagename=e2e-look-minimal-auto');
 		const header = page.locator('.abmm-header').first();
 		expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(17, 17, 20)');
-		await expect(header.locator('.abmm-logo--dark')).toBeVisible();
-		await expect(header.locator('.abmm-logo--light')).toBeHidden();
+		await expect(header.locator('.abmm-nav__brand--bar .abmm-logo--dark')).toBeVisible();
+		await expect(header.locator('.abmm-nav__brand--bar .abmm-logo--light')).toBeHidden();
+		await expect(header.locator('.abmm-nav__brand--bar')).toHaveCount(1);
 	});
 
 	test('follows a light colour scheme, with only the normal logo', async ({ page }) => {
@@ -87,9 +95,35 @@ test.describe('auto theme', () => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await page.goto('/?pagename=e2e-look-minimal-auto');
 		const header = page.locator('.abmm-header').first();
-		await expect(header.locator('.abmm-logo--light')).toBeVisible();
-		await expect(header.locator('.abmm-logo--dark')).toBeHidden();
+		await expect(header.locator('.abmm-nav__brand--bar .abmm-logo--light')).toBeVisible();
+		await expect(header.locator('.abmm-nav__brand--bar .abmm-logo--dark')).toBeHidden();
+		await expect(header.locator('.abmm-nav__brand--bar')).toHaveCount(1);
 	});
+});
+
+for (const kind of ['dark', 'bold']) {
+	test(`a see-through bar (${kind}) keeps its colour so its light text stays readable`, async ({ page }) => {
+		await checkMenu(page, `/?pagename=e2e-transparent-${kind}`);
+		const header = page.locator('.abmm-header').first();
+		await expect(header).toHaveClass(/abmm-header--transparent/);
+		expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+	});
+}
+
+test('glass frosts the panel colours the owner picked', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto('/?pagename=e2e-glass-colors');
+	const header = page.locator('.abmm-header').first();
+	const trigger = header.locator('[data-abmm-mega-trigger]').first();
+	await trigger.click();
+	await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+	const tokens = await header.evaluate((el) => {
+		const inner = el.querySelector('.abmm-mega__inner');
+		const style = getComputedStyle(inner);
+		return { panel: style.getPropertyValue('--abmm-panel-bg'), sidebar: style.getPropertyValue('--abmm-sidebar-bg') };
+	});
+	expect(tokens.panel.toLowerCase()).toContain('#ffe4e6');
+	expect(tokens.sidebar.toLowerCase()).toContain('#fde68a');
 });
 
 test('a menu in an older style keeps its own colours', async ({ page }) => {

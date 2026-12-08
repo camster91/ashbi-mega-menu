@@ -243,6 +243,30 @@ $family_editorial = $render_menu( $family( 'minimal', 'light', array( 'preset' =
 verify_look( false === strpos( $family_editorial, 'abmm-look--' ), 'A family look never gets an older look class.' );
 verify_look( false === strpos( $family_editorial, 'abmm-shadow--medium' ) && false !== strpos( $family_editorial, 'abmm-shadow--look' ), 'A family look uses its own shadow, not the older shadow setting.' );
 
+// Accent as text: the accent itself when it reads on the surface, else darkened (light) or lightened (dark) until it does.
+$contrast = static function ( $a, $b ) {
+	$lum = static function ( $hex ) {
+		$hex = ltrim( $hex, '#' );
+		$l   = 0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $w ) {
+			$c  = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+			$l += $w * ( $c <= 0.03928 ? $c / 12.92 : ( ( $c + 0.055 ) / 1.055 ) ** 2.4 );
+		}
+		return $l;
+	};
+	$x = $lum( $a );
+	$y = $lum( $b );
+	return ( max( $x, $y ) + 0.05 ) / ( min( $x, $y ) + 0.05 );
+};
+verify_look( '#2457ff' === ABMM_Frontend::accent_text( '#2457ff', '#ffffff' ), 'Cobalt already reads on white, so it stays as it is.' );
+foreach ( array( '#ffd400', '#7fd1ff', '#2457ff', '#000000', '#ffffff' ) as $accent ) {
+	verify_look( $contrast( ABMM_Frontend::accent_text( $accent, '#ffffff' ), '#ffffff' ) >= 4.5, "Accent text for $accent reads on white." );
+	verify_look( $contrast( ABMM_Frontend::accent_text( $accent, '#111114' ), '#111114' ) >= 4.5, "Accent text for $accent reads on the dark bar." );
+	verify_look( $contrast( ABMM_Frontend::accent_text( $accent, '#16161a' ), '#16161a' ) >= 4.5, "Accent text for $accent reads on dark panels." );
+}
+$yellow_vars = $style_of( $render_menu( $family( 'minimal', 'light', array( 'look_accent' => '#ffd400' ) ) ) );
+verify_look( 1 === preg_match( '/--abmm-accent-text:#[0-9a-f]{6};/', $yellow_vars ) && 1 === preg_match( '/--abmm-accent-text-dark:#[0-9a-f]{6};/', $yellow_vars ), 'A family look prints the accent as readable text for light and dark surfaces.' );
+
 // Logos per theme.
 $dark_logo = $render_menu( $family( 'minimal', 'dark' ) );
 verify_look( false !== strpos( $dark_logo, '/logo-dark.png' ) && false === strpos( $dark_logo, 'src="/logo.png"' ), 'The dark theme shows only the dark logo.' );
@@ -250,6 +274,8 @@ $light_logo = $render_menu( $family( 'minimal', 'light' ) );
 verify_look( false !== strpos( $light_logo, 'src="/logo.png"' ) && false === strpos( $light_logo, '/logo-dark.png' ), 'The light theme shows only the normal logo.' );
 $auto_logo = $render_menu( $family( 'minimal', 'auto' ) );
 verify_look( false !== strpos( $auto_logo, 'abmm-logo--light' ) && false !== strpos( $auto_logo, 'abmm-logo--dark' ), 'The auto theme outputs both logos for CSS to pick.' );
+verify_look( substr_count( $auto_logo, 'class="abmm-nav__brand ' ) === substr_count( $light_logo, 'class="abmm-nav__brand ' ), 'The auto theme prints each brand link once, with both logos inside it.' );
+verify_look( 1 === substr_count( $auto_logo, 'abmm-logo--dark' ) / max( 1, substr_count( $light_logo, 'class="abmm-nav__brand ' ) ), 'One dark logo per brand link.' );
 $no_dark = $branded;
 $no_dark['brand']['logo_dark_url'] = '';
 $no_dark['settings'] = array_merge( ABMM_Data::new_menu_settings(), array( 'theme' => 'auto' ) );

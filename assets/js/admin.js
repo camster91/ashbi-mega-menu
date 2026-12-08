@@ -1458,7 +1458,11 @@
 			renderPreview();
 			$(LOOK_COLOR_FIELDS[key]).trigger('focus');
 		});
-		$('#abmm-render-mode').on('change', function () { applyFamilyToForm(); });
+		$('#abmm-render-mode').on('change', function () {
+			// Classic shows the older style, so put its stored values back before anything saves.
+			if (family().look && classicModeOn()) restoreOlderFields(getMenu().settings || {});
+			applyFamilyToForm();
+		});
 	}
 
 	function applyPreset(key, values) {
@@ -1543,6 +1547,15 @@
 	// A hint, not a checklist item: colors are the owner's call, and CSS can differ on the site.
 	function renderDesignWarnings() {
 		var s = getMenu().settings || {};
+		if (familyLookOn()) {
+			// On a look the site shows the look's colours (and any the owner changed), not the older ones.
+			var fam = family();
+			var shown = { accent: lookAccent(), header_transparent: s.header_transparent };
+			Object.keys(LOOK_COLOR_FIELDS).forEach(function (key) {
+				shown[key] = Object.prototype.hasOwnProperty.call(fam.colors, key) ? fam.colors[key] : lookColorValue(key);
+			});
+			s = shown;
+		}
 		var pairs = [
 			[__('Button text on the button', 'ashbi-mega-menu'), s.cta_text, s.accent],
 			[__('Panel text on the panel', 'ashbi-mega-menu'), s.text_color, s.panel_bg],

@@ -14,6 +14,8 @@ $reset    = static function () {
 	}
 };
 $ids = array();
+// On a real page the styles are registered on wp_enqueue_scripts, before any menu renders.
+$frontend->register_assets();
 try {
 	abmm_fl_assert( file_exists( ABMM_PLUGIN_DIR . 'assets/ashbi-ui/front.css' ), 'The kit stylesheet ships with the plugin.' );
 	abmm_fl_assert( file_exists( ABMM_PLUGIN_DIR . 'assets/css/looks.css' ), 'The looks stylesheet ships with the plugin.' );

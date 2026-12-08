@@ -590,14 +590,21 @@ class ABMM_Frontend {
 
 		$content = '';
 		if ( ! empty( $brand['auto_dark_logo'] ) && ! empty( $brand['logo_url'] ) && ! empty( $brand['logo_dark_url'] ) ) {
-			// Theme "auto": both logos, and CSS shows the one for the visitor's colour scheme.
-			$light = $brand;
+			// Theme "auto": one brand link holding both logos; CSS shows the one
+			// for the visitor's colour scheme.
+			$light                   = $brand;
 			$light['auto_dark_logo'] = false;
 			$light['logo_dark_url']  = '';
-			$dark                    = $light;
-			$dark['logo_url']        = $brand['logo_dark_url'];
-			return str_replace( 'class="abmm-nav__brand-logo"', 'class="abmm-nav__brand-logo abmm-logo--light"', $this->render_brand( $light, $location ) )
-				. str_replace( 'class="abmm-nav__brand-logo"', 'class="abmm-nav__brand-logo abmm-logo--dark"', $this->render_brand( $dark, $location ) );
+			$dark_url                = esc_url( $brand['logo_dark_url'] );
+			return (string) preg_replace_callback(
+				'/<img class="abmm-nav__brand-logo" ([^>]*)\/>/',
+				static function ( $match ) use ( $dark_url ) {
+					$dark = preg_replace( '/src="[^"]*"/', 'src="' . $dark_url . '"', $match[1], 1 );
+					return '<img class="abmm-nav__brand-logo abmm-logo--light" ' . $match[1] . '/><img class="abmm-nav__brand-logo abmm-logo--dark" ' . $dark . '/>';
+				},
+				$this->render_brand( $light, $location ),
+				1
+			);
 		}
 		$logo_url = ! empty( $brand['use_dark_logo'] ) && ! empty( $brand['logo_dark_url'] )
 			? $brand['logo_dark_url']
@@ -931,7 +938,7 @@ __( '%s navigation', 'ashbi-mega-menu' ), $profile['label'] );
 	private function family_css_vars( $settings, $family ) {
 		$s    = wp_parse_args( $settings, ABMM_Data::default_settings() );
 		$vars = sprintf(
-			'--abmm-accent:%1$s;--abmm-accent-ink:%2$s;--abmm-grid-cols:%3$d;--abmm-panel-width:%4$dpx;--abmm-sidebar-width:%5$dpx;--abmm-icon-default-size:%6$dpx;--abmm-icon-default-radius:%7$dpx;--abmm-z-index:%8$d;',
+			'--abmm-accent:%1$s;--abmm-accent-ink:%2$s;--abmm-accent-text:%9$s;--abmm-accent-text-dark:%10$s;--abmm-grid-cols:%3$d;--abmm-panel-width:%4$dpx;--abmm-sidebar-width:%5$dpx;--abmm-icon-default-size:%6$dpx;--abmm-icon-default-radius:%7$dpx;--abmm-z-index:%8$d;',
 			$family['accent'],
 			self::accent_ink( $family['accent'] ),
 			(int) $s['grid_columns'],
@@ -939,7 +946,10 @@ __( '%s navigation', 'ashbi-mega-menu' ), $profile['label'] );
 			(int) $s['sidebar_width'],
 			(int) $s['icon_size'],
 			(int) $s['icon_radius'],
-			(int) $s['header_z_index']
+			(int) $s['header_z_index'],
+			// Measured on the darkest light surface and the lightest dark one.
+			self::accent_text( $family['accent'], '#f0f3ff' ),
+			self::accent_text( $family['accent'], '#2a2a32' )
 		);
 		$map = array(
 			'sidebar_bg'        => '--abmm-sidebar-bg',
@@ -977,6 +987,69 @@ __( '%s navigation', 'ashbi-mega-menu' ), $profile['label'] );
 	 * @param string $hex Accent colour.
 	 * @return string
 	 */
+	/**
+	 * The accent as text on a surface: the accent itself when it reads (4.5:1),
+	 * otherwise darkened (light surface) or lightened (dark surface) until it does.
+	 *
+	 * @param string $hex        Accent.
+	 * @param string $background Surface colour.
+	 * @return string
+	 */
+	public static function accent_text( $hex, $background ) {
+		$rgb = self::hex_rgb( $hex );
+		$bg  = self::hex_rgb( $background );
+		if ( ! $rgb || ! $bg ) {
+			return '#2457ff';
+		}
+		// Towards black on a light surface, towards white on a dark one.
+		$target = self::luminance( $bg ) > 0.18 ? array( 0, 0, 0 ) : array( 255, 255, 255 );
+		for ( $step = 0; $step <= 50; $step++ ) {
+			$mix = array();
+			foreach ( $rgb as $i => $channel ) {
+				$mix[ $i ] = (int) round( $channel + ( $target[ $i ] - $channel ) * $step / 50 );
+			}
+			$lighter = max( self::luminance( $mix ), self::luminance( $bg ) );
+			$darker  = min( self::luminance( $mix ), self::luminance( $bg ) );
+			if ( ( $lighter + 0.05 ) / ( $darker + 0.05 ) >= 4.5 ) {
+				break;
+			}
+		}
+		return sprintf( '#%02x%02x%02x', $mix[0], $mix[1], $mix[2] );
+	}
+
+	/**
+	 * Channels of a #rgb or #rrggbb colour, or null.
+	 *
+	 * @param string $hex Colour.
+	 * @return int[]|null
+	 */
+	private static function hex_rgb( $hex ) {
+		$hex = ltrim( (string) $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( ! preg_match( '/^[0-9a-fA-F]{6}$/', $hex ) ) {
+			return null;
+		}
+		return array( hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) );
+	}
+
+	/**
+	 * WCAG relative luminance of RGB channels.
+	 *
+	 * @param int[] $rgb Channels.
+	 * @return float
+	 */
+	private static function luminance( $rgb ) {
+		$luminance = 0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $index => $weight ) {
+			$channel    = $rgb[ $index ] / 255;
+			$channel    = $channel <= 0.03928 ? $channel / 12.92 : ( ( $channel + 0.055 ) / 1.055 ) ** 2.4;
+			$luminance += $weight * $channel;
+		}
+		return $luminance;
+	}
+
 	public static function accent_ink( $hex ) {
 		$hex = ltrim( (string) $hex, '#' );
 		if ( 3 === strlen( $hex ) ) {
