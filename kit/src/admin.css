@@ -229,6 +229,8 @@
 	overflow: auto;
 	padding: 28px;
 	transition: background 0.2s, color 0.2s;
+	/* The kit's column steps follow the preview width (tablet, phone). */
+	container-type: inline-size;
 }
 
 .__P__-studio__host.is-dark {

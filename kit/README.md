@@ -59,3 +59,8 @@ Use the same names in every plugin: `layout`, `columns`, `limit`, `look`, `theme
 ```sh
 node --test kit/test/*.test.js
 ```
+
+## Versions
+
+- **1.0.1**: the focus ring uses the text colour (the old light orange was under 3:1 on white), and sits inside pills and buttons. Auto on a dark system keeps the Bold, Editorial and Glass cards. Editorial keeps its accent rule over cards. Glass tints from the text colour, so it reads on dark pages. The Studio's tablet and phone previews show those layouts (container queries), and the Studio says "Preview updated." instead of re-reading the whole preview. Pass an `updated` string in `i18n` to translate it.
+- **1.0.0**: first release.

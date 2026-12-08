@@ -7,7 +7,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const KIT_VERSION = '1.0.0';
+const KIT_VERSION = '1.0.1';
 const SOURCES = ['front.css', 'admin.css', 'studio.js'];
 
 function parseArgs(argv) {
