@@ -47,6 +47,11 @@
 	}
 }
 
+/* A narrow theme column shows the phone layout at any window size. */
+:where(.abmm-family.abmm-force-mobile) :where(.abmm-nav__drawer) {
+	color: var(--abmm-text);
+}
+
 :where(.abmm-family) :where(.abmm-mega__inner) {
 	box-shadow: var(--abmm-look-shadow);
 }
@@ -189,6 +194,11 @@
 	}
 }
 
+.abmm-family.abmm-force-mobile[data-abmmk-look="bold"] .abmm-nav__drawer {
+	--abmm-nav-link: var(--abmm-text);
+	--abmm-nav-hover: var(--abmm-surface-hover);
+}
+
 /* ---- Glass: translucent, blurred panels, 18px corners, layered shadow ---- */
 .abmm-family[data-abmmk-look="glass"] {
 	--abmm-radius: 18px;
@@ -263,4 +273,14 @@
 	.abmm-header.abmm-family.abmm-header--transparent[data-abmmk-theme="auto"] {
 		background: var(--abmm-header-bg);
 	}
+}
+
+/* Some themes paint a light background on any focused link (Twenty Twenty-One
+   does). Panel links keep the look's own surface, so their text stays readable. */
+.abmm-header.abmm-family a.abmm-mega__col-link:focus:not(:focus-visible) {
+	background: transparent !important;
+}
+
+.abmm-header.abmm-family a.abmm-mega__col-link:focus-visible {
+	background: color-mix(in srgb, var(--abmm-accent) 10%, var(--abmm-panel-bg)) !important;
 }

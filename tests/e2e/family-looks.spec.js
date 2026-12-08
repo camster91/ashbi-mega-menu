@@ -85,9 +85,10 @@ test.describe('auto theme', () => {
 		await page.goto('/?pagename=e2e-look-minimal-auto');
 		const header = page.locator('.abmm-header').first();
 		expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(17, 17, 20)');
-		await expect(header.locator('.abmm-nav__brand--bar .abmm-logo--dark')).toBeVisible();
-		await expect(header.locator('.abmm-nav__brand--bar .abmm-logo--light')).toBeHidden();
-		await expect(header.locator('.abmm-nav__brand--bar')).toHaveCount(1);
+		// One brand link shows (on desktop it sits with the links), with one logo.
+		await expect(header.locator('.abmm-nav__brand:visible')).toHaveCount(1);
+		await expect(header.locator('.abmm-nav__brand:visible .abmm-logo--dark')).toBeVisible();
+		await expect(header.locator('.abmm-nav__brand-logo.abmm-logo--light:visible')).toHaveCount(0);
 	});
 
 	test('follows a light colour scheme, with only the normal logo', async ({ page }) => {
@@ -95,9 +96,10 @@ test.describe('auto theme', () => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await page.goto('/?pagename=e2e-look-minimal-auto');
 		const header = page.locator('.abmm-header').first();
-		await expect(header.locator('.abmm-nav__brand--bar .abmm-logo--light')).toBeVisible();
-		await expect(header.locator('.abmm-nav__brand--bar .abmm-logo--dark')).toBeHidden();
-		await expect(header.locator('.abmm-nav__brand--bar')).toHaveCount(1);
+		// One brand link shows (on desktop it sits with the links), with one logo.
+		await expect(header.locator('.abmm-nav__brand:visible')).toHaveCount(1);
+		await expect(header.locator('.abmm-nav__brand:visible .abmm-logo--light')).toBeVisible();
+		await expect(header.locator('.abmm-nav__brand-logo.abmm-logo--dark:visible')).toHaveCount(0);
 	});
 });
 
@@ -114,6 +116,7 @@ test('glass frosts the panel colours the owner picked', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto('/?pagename=e2e-glass-colors');
 	const header = page.locator('.abmm-header').first();
+	if (await header.locator('.abmm-nav__toggle').isVisible()) await header.locator('.abmm-nav__toggle').click();
 	const trigger = header.locator('[data-abmm-mega-trigger]').first();
 	await trigger.click();
 	await expect(trigger).toHaveAttribute('aria-expanded', 'true');
