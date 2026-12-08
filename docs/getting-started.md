@@ -52,7 +52,8 @@ On desktop, the editor shows your settings on the left and the preview on the ri
 ## Step 4: Pick a look
 
 1. Click **Design**.
-2. Click a style: **Clean**, **Dark**, **Soft**, **Bold** or **Minimal**.
+2. Click a look: **Minimal**, **Editorial**, **Bold** or **Glass**.
+3. Pick **Light**, **Dark** or **Auto** (Auto follows each visitor's light or dark setting).
 
 That is all most people need. You can skip the rest of this screen.
 

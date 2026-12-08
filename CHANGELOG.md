@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Family looks**: four looks, Minimal, Editorial, Bold and Glass, each in Light, Dark or Auto, with an Accent color (cobalt #2457FF for new menus). They are the same looks as in every Ashbi plugin, built on the shared Ashbi UI kit. Auto follows each visitor's light or dark setting and shows the matching logo. Bold's button and bar text turn black or white, whichever reads better on the accent.
+- Existing menus keep their style, now under "Older styles" in the Design tab, and render exactly as before until a look is picked. Switching back to the older style restores its colors.
+- On a look, a changed color applies only to the look, with a "Reset to look" link. The look sets corner shape and shadow.
+- The block, the Elementor widget and the shortcode (`look` and `theme`) can use a different look on one page.
+- The kit and looks stylesheets load only on sites with a menu that uses a look.
+
 ## 1.4.0
 
 - **Use as my main menu**: one click on a menu's card shows it wherever the theme draws its main menu, on block themes (every header design) and classic themes. The theme's menu is hidden, nothing in the theme is changed, and Undo brings it back. "Preview on my site" shows it to the admin first. The menu fills the header row beside the theme's logo and leaves out its own logo there. If the menu is archived or the theme changes, the theme's menu shows again and the menu list says why. The setup guide offers the button as its first choice.

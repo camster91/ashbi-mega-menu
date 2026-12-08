@@ -3,20 +3,55 @@
 ## The simple way
 
 1. Open your menu and click **Design**.
-2. Click a style.
-3. Click **Save changes**.
+2. Click a **Look**: **Minimal**, **Editorial**, **Bold** or **Glass**.
+3. Pick a **Theme**: **Light**, **Dark** or **Auto**.
+4. Click **Save changes**.
 
-![Design with the style cards and the preview](images/15-design-presets.png)
+That is all most people need. The four looks are the same in every Ashbi plugin, so your menu, testimonials and portfolio match.
 
-That is all most people need. Each style sets colors that are made to work together.
-
-| Style | Good for |
+| Look | What it does |
 | --- | --- |
-| **Clean** | A light, neutral look. This is the default. |
+| **Minimal** | A quiet bar with a thin line under it, and a clean white or dark dropdown. New menus start here. |
+| **Editorial** | Square corners, a thin accent line over the dropdown and spaced-out column titles. |
+| **Bold** | The bar is filled with your accent color, with rounded, raised dropdowns. |
+| **Glass** | A frosted, see-through dropdown with rounded corners. It turns solid for visitors who ask for less transparency. |
+
+| Theme | What it does |
+| --- | --- |
+| **Light** | The bar takes your page's colors and the dropdown is white. |
+| **Dark** | The whole menu is dark, bar included. If you added a dark-version logo, it shows instead. |
+| **Auto** | Light or dark, following each visitor's own setting. The right logo shows for each. |
+
+**Accent** sets the color for links when you point at them, the active item and the button. New menus use cobalt blue (#2457FF). The button text turns black or white, whichever is easier to read.
+
+The look picks the corner shape and the shadow, so those settings hide while a look is on. Everything else, such as layout, widths and alignment, still works.
+
+### Change one color on a look
+
+Open **Advanced settings** and change a color as usual. The change only applies to the look. A **Reset to look** link appears next to it to undo it.
+
+### Older styles
+
+Menus made before version 1.5 keep their style. When you open one, **Older styles** is open with its style selected, and a note says the menu uses an older style. Pick a look to switch. To switch back, click the older style again: its colors come back exactly as they were.
+
+| Older style | Good for |
+| --- | --- |
+| **Clean** | A light, neutral look. |
 | **Dark** | Sites with a dark header. |
 | **Soft** | A gentle look with soft colors. |
 | **Bold** | A strong look that stands out. |
 | **Minimal** | A quiet look with little decoration. |
+| **Editorial** and **Glass** | Earlier versions of the Editorial and Glass looks. |
+
+Menus in Easy Mega Menu classic mode keep their own look; the four looks aren't offered for them.
+
+### A different look on one page
+
+The block and the Elementor widget each have a **Look** and a **Theme** setting. Leave them on **Use menu's setting** to follow the menu. With the shortcode, add `look` and `theme`:
+
+```
+[ashbi_mega_menu id="main" look="bold" theme="auto"]
+```
 
 The preview changes as soon as you click. Try them all. Nothing goes on your site until you save.
 

@@ -12,12 +12,12 @@ Build responsive navigation with a visual editor, local previews and portable me
 
 == Description ==
 
-Ashbi Mega Menu helps you build a clear menu for your site, with no code. Start from your pages, pick a style and save. Then add the menu to your site with a block, a widget or a shortcode.
+Ashbi Mega Menu helps you build a clear menu for your site, with no code. Start from your pages, pick a look and save. Then add the menu to your site with a block, a widget or a shortcode.
 
 **Simple to start**
 
 * Build your menu from pages you already have, from a template or from nothing.
-* Pick one of seven styles. Editorial and Glass match the looks in every Ashbi plugin.
+* Pick one of four looks (Minimal, Editorial, Bold or Glass) in light, dark or auto. They match every Ashbi plugin. Your current menus keep their style until you pick a look.
 * See your menu on a computer, tablet and phone as you work.
 * Follow a short guide that recommends the best way to add the menu to your theme.
 * Replace your theme's menu in one click with "Use as my main menu". Preview it first, and press Undo to switch back.
@@ -63,6 +63,9 @@ Detailed placement, backup recovery and troubleshooting: https://github.com/cams
 Verified coverage and pending interactive tests: https://github.com/camster91/ashbi-mega-menu/blob/main/docs/compatibility.md
 
 == Frequently Asked Questions ==
+
+= How do I change my menu's look? =
+Open the menu and click Design. Pick a look (Minimal, Editorial, Bold or Glass), then Light, Dark or Auto. Auto follows each visitor's light or dark setting. The Accent color sets links and buttons. Menus made before version 1.5 keep their style under "Older styles" until you pick a look, and you can switch back at any time. A block, an Elementor widget or a shortcode such as [ashbi_mega_menu id="main" look="glass" theme="dark"] can use a different look on one page.
 
 = Will this replace my theme's menu? =
 Only if you ask it to. You choose where your menu goes. Remove your theme's old menu only after the new one works.
