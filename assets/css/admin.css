@@ -421,7 +421,8 @@
 	display: none;
 }
 
-.abmm-field span {
+.abmm-field span,
+.abmm-field > label {
 	font-size: 12px;
 	font-weight: 600;
 	color: #50575e;

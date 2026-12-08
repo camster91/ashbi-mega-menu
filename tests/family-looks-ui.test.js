@@ -230,6 +230,19 @@ const hiddenField = ($, id) => $('#' + id).closest('.abmm-field').prop('hidden')
 	assert.equal($('#abmm-contrast-warning').prop('hidden'), false, 'A faint look colour gets a hint.');
 	assert.match($('#abmm-contrast-warning li').first().text(), /Panel text on the panel/);
 
+	// WordPress's colour picker hides a <label> that wraps its input (and anything else in it,
+	// such as "Reset to look"), so each colour field names its input with <label for>.
+	const colourIds = [...builder.matchAll(/<input type="text"(?: class="abmm-color")? id="(abmm-[a-z-]+)"[^>]*(?:class="abmm-color"|data-default-color)/g)].map((m) => m[1]);
+	const allColourIds = [...new Set([...colourIds, ...[...builder.matchAll(/class="abmm-color" id="(abmm-[a-z-]+)"/g)].map((m) => m[1]), 'abmm-look-accent'])];
+	assert.ok(allColourIds.length >= 16, `Found the colour fields (${allColourIds.length}).`);
+	for (const id of allColourIds) {
+		const at = builder.indexOf(`id="${id}"`);
+		const opening = builder.lastIndexOf('<label', at);
+		const closing = builder.lastIndexOf('</label>', at);
+		assert.ok(opening < closing, `#${id} is not wrapped in a <label>.`);
+		assert.ok(builder.includes(`<label for="${id}">`), `#${id} has a <label for>.`);
+	}
+
 	// Every fixed look colour the editor shows is a value looks.css uses.
 	const palettes = new window.Function('return this.ABMMLookPalettes')();
 	assert.ok(palettes && palettes.light && palettes.dark, 'The look palettes are exposed for this check.');
