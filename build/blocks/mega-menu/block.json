@@ -15,6 +15,14 @@
     "context": {
       "type": "string",
       "default": ""
+    },
+    "look": {
+      "type": "string",
+      "default": ""
+    },
+    "theme": {
+      "type": "string",
+      "default": ""
     }
   },
   "supports": {

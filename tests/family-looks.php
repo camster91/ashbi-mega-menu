@@ -51,6 +51,8 @@ function is_admin() { return $GLOBALS['abmm_test_is_admin']; }
 function get_post_status() { return 'publish'; }
 function current_user_can() { return $GLOBALS['abmm_test_admin']; }
 function add_action() {}
+if ( ! function_exists( 'add_shortcode' ) ) { function add_shortcode() {} }
+function shortcode_atts( $pairs, $atts ) { return array_merge( $pairs, array_intersect_key( (array) $atts, $pairs ) ); }
 function add_filter() {}
 function apply_filters( $tag, $value ) { return $value; }
 function wp_register_style( $handle, $src = '', $deps = array() ) { $GLOBALS['abmm_test_registered'][ $handle ] = $deps; }
@@ -75,6 +77,9 @@ require_once dirname( __DIR__ ) . '/includes/class-abmm-style.php';
 require_once dirname( __DIR__ ) . '/includes/class-abmm-frontend.php';
 require_once dirname( __DIR__ ) . '/includes/class-abmm-classic.php';
 require_once dirname( __DIR__ ) . '/includes/class-abmm-classic-icons.php';
+require_once dirname( __DIR__ ) . '/includes/class-abmm-shortcode.php';
+require_once dirname( __DIR__ ) . '/includes/class-abmm-block.php';
+require_once dirname( __DIR__ ) . '/includes/class-abmm-elementor.php';
 
 function verify_look( $condition, $message ) {
 	if ( ! $condition ) {
@@ -268,3 +273,76 @@ $frontend->register_assets();
 verify_look( ! empty( $GLOBALS['abmm_test_enqueued']['abmm-looks'] ) && ! empty( $GLOBALS['abmm_test_enqueued']['abmm-kit'] ), 'A site with a family-look menu loads the looks early, in the head.' );
 
 echo "Family looks: rendering passed.\n";
+
+// ---- Placement overrides ---------------------------------------------------------
+
+$store = static function ( $menu, $id = 'p' ) use ( $data, $frontend ) {
+	$GLOBALS['abmm_test_options'][ ABMM_OPTION_KEY ] = array( $id => $data->sanitize_menu( $menu ) );
+	$reset = new ReflectionProperty( 'ABMM_Frontend', 'render_sequence' );
+	$reset->setValue( $frontend, 0 );
+	return $id;
+};
+$soft = $older_menu( 'soft' );
+
+// Shortcode.
+$store( $soft );
+$html = ABMM_Shortcode::instance()->shortcode( array( 'id' => 'p', 'look' => 'glass' ) );
+verify_look( false !== strpos( $html, 'data-abmmk-look="glass"' ), 'The shortcode look= puts an older menu on a family look.' );
+verify_look( false === strpos( $style_of( $html ), '--abmm-sidebar-bg' ) && false === strpos( $style_of( $html ), '--abmm-panel-bg' ), 'The shortcode look= drops the older preset colours.' );
+$store( $soft );
+$html = ABMM_Shortcode::instance()->shortcode( array( 'id' => 'p', 'look' => 'glass', 'theme' => 'dark' ) );
+verify_look( false !== strpos( $html, 'data-abmmk-theme="dark"' ), 'The shortcode theme= picks the theme.' );
+$store( $soft );
+$html = ABMM_Shortcode::instance()->shortcode( array( 'id' => 'p', 'look' => 'neon' ) );
+verify_look( false === strpos( $html, 'abmmk-ui' ), 'An unknown shortcode look falls back to the menu setting.' );
+$store( $family( 'bold' ) );
+$html = ABMM_Shortcode::instance()->shortcode( array( 'id' => 'p', 'theme' => 'auto' ) );
+verify_look( false !== strpos( $html, 'data-abmmk-look="bold"' ) && false !== strpos( $html, 'data-abmmk-theme="auto"' ), 'theme= alone keeps the menu look and changes only the theme.' );
+
+// Block.
+$block_json = json_decode( file_get_contents( dirname( __DIR__ ) . '/src/blocks/mega-menu/block.json' ), true );
+$built_json = json_decode( file_get_contents( dirname( __DIR__ ) . '/build/blocks/mega-menu/block.json' ), true );
+foreach ( array( 'look', 'theme' ) as $attr ) {
+	verify_look( array( 'type' => 'string', 'default' => '' ) === ( $block_json['attributes'][ $attr ] ?? null ) && $block_json['attributes'][ $attr ] === ( $built_json['attributes'][ $attr ] ?? null ), "The block has a '$attr' attribute, empty by default, in source and build." );
+}
+$store( $soft );
+$html = ABMM_Block::instance()->render_block( array( 'menuId' => 'p', 'look' => 'editorial', 'theme' => 'dark' ), '', null );
+verify_look( false !== strpos( $html, 'data-abmmk-look="editorial"' ) && false !== strpos( $html, 'data-abmmk-theme="dark"' ), 'Block look and theme reach the menu.' );
+$store( $soft );
+verify_look( false === strpos( ABMM_Block::instance()->render_block( array( 'menuId' => 'p' ), '', null ), 'abmmk-ui' ), 'A block without look settings uses the menu setting.' );
+$edit_js = file_get_contents( dirname( __DIR__ ) . '/src/blocks/mega-menu/edit.js' );
+verify_look( false !== strpos( $edit_js, "Use menu's setting" ) && false !== strpos( $edit_js, 'setAttributes({ look:' ) && false !== strpos( $edit_js, 'setAttributes({ theme:' ), 'The block editor offers look and theme pickers.' );
+
+// Elementor widget, with a minimal stand-in for Elementor's classes.
+eval( '
+namespace Elementor;
+class Controls_Manager { const SELECT = "select"; const SWITCHER = "switcher"; const RAW_HTML = "raw_html"; const COLOR = "color"; const NUMBER = "number"; const TAB_STYLE = "style"; }
+class Group_Control_Typography { public static function get_type() { return "typography"; } }
+abstract class Widget_Base {
+	public $controls = array(); public $groups = array(); public $settings = array();
+	public function start_controls_section( $id, $args ) {} public function end_controls_section() {}
+	public function add_control( $id, $args ) { $this->controls[ $id ] = $args; }
+	public function add_group_control( $type, $args ) { $this->groups[ $args["name"] ] = $args; }
+	public function get_settings_for_display() { return $this->settings; }
+	public function get_id() { return "abc123"; }
+	public function test_register() { $this->register_controls(); }
+	public function test_render() { ob_start(); $this->render(); return ob_get_clean(); }
+}
+class Widgets_Manager { public $widgets = array(); public function register( $w ) { $this->widgets[] = $w; } }
+' );
+$store( $soft );
+$manager = new \Elementor\Widgets_Manager();
+ABMM_Elementor::register_widget( $manager );
+$widget = $manager->widgets[0];
+$widget->test_register();
+foreach ( array( 'abmm_look', 'abmm_theme' ) as $control ) {
+	verify_look( isset( $widget->controls[ $control ] ) && '' === $widget->controls[ $control ]['default'] && 'style' === ( $widget->controls[ $control ]['tab'] ?? '' ), "The Elementor widget has a '$control' control on the Style tab, empty by default." );
+}
+verify_look( array( '', 'minimal', 'editorial', 'bold', 'glass' ) === array_keys( $widget->controls['abmm_look']['options'] ?? array() ), 'The Elementor look list is the menu setting, then the four looks.' );
+verify_look( array( '', 'light', 'dark', 'auto' ) === array_keys( $widget->controls['abmm_theme']['options'] ?? array() ), 'The Elementor theme list is the menu setting, then the three themes.' );
+$widget->settings = array( 'menu_id' => 'p', 'abmm_look' => 'bold', 'abmm_theme' => 'auto' );
+$store( $soft );
+$html = $widget->test_render();
+verify_look( false !== strpos( $html, 'data-abmmk-look="bold"' ) && false !== strpos( $html, 'data-abmmk-theme="auto"' ), 'Elementor look and theme reach the menu.' );
+
+echo "Family looks: placement passed.\n";

@@ -21,7 +21,7 @@ import { megamenuIcon } from './icon';
 import './editor.css';
 
 export default function Edit({ attributes, setAttributes }) {
-	const { menuId, context } = attributes;
+	const { menuId, context, look, theme } = attributes;
 	const blockProps = useBlockProps({
 		className: 'wp-block-ashbi-mega-menu-mega-menu',
 	});
@@ -66,6 +66,34 @@ export default function Edit({ attributes, setAttributes }) {
 							onChange={(on) => setAttributes({ context: on ? 'page' : '' })}
 						/>
 					)}
+				</PanelBody>
+				<PanelBody title={__('Look', 'ashbi-mega-menu')} initialOpen={false}>
+					<SelectControl
+						__nextHasNoMarginBottom
+						label={__('Look', 'ashbi-mega-menu')}
+						help={__('Change the look for this block only.', 'ashbi-mega-menu')}
+						value={look}
+						options={[
+							{ value: '', label: __("Use menu's setting", 'ashbi-mega-menu') },
+							{ value: 'minimal', label: __('Minimal', 'ashbi-mega-menu') },
+							{ value: 'editorial', label: __('Editorial', 'ashbi-mega-menu') },
+							{ value: 'bold', label: __('Bold', 'ashbi-mega-menu') },
+							{ value: 'glass', label: __('Glass', 'ashbi-mega-menu') },
+						]}
+						onChange={(value) => setAttributes({ look: value })}
+					/>
+					<SelectControl
+						__nextHasNoMarginBottom
+						label={__('Theme', 'ashbi-mega-menu')}
+						value={theme}
+						options={[
+							{ value: '', label: __("Use menu's setting", 'ashbi-mega-menu') },
+							{ value: 'light', label: __('Light', 'ashbi-mega-menu') },
+							{ value: 'dark', label: __('Dark', 'ashbi-mega-menu') },
+							{ value: 'auto', label: __('Auto (match the visitor)', 'ashbi-mega-menu') },
+						]}
+						onChange={(value) => setAttributes({ theme: value })}
+					/>
 				</PanelBody>
 			</InspectorControls>
 

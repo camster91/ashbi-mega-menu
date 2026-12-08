@@ -93,6 +93,41 @@ class ABMM_Elementor_Widget extends Widget_Base {
 		$this->text_style_section( 'link', __( 'Links', 'ashbi-mega-menu' ), array( 'mega__col-label', 'mega__grid-label' ), true );
 		$this->text_style_section( 'desc', __( 'Descriptions', 'ashbi-mega-menu' ), array( 'mega__cat-desc', 'mega__col-description', 'mega__grid-description' ), false );
 
+		// Family look and theme for this widget only; empty uses the menu's own setting.
+		$this->start_controls_section( 'abmm_look_section', array( 'label' => __( 'Look', 'ashbi-mega-menu' ), 'tab' => Controls_Manager::TAB_STYLE ) );
+		$this->add_control(
+			'abmm_look',
+			array(
+				'label'   => __( 'Look', 'ashbi-mega-menu' ),
+				'type'    => Controls_Manager::SELECT,
+				'tab'     => Controls_Manager::TAB_STYLE,
+				'options' => array(
+					''          => __( "Use menu's setting", 'ashbi-mega-menu' ),
+					'minimal'   => __( 'Minimal', 'ashbi-mega-menu' ),
+					'editorial' => __( 'Editorial', 'ashbi-mega-menu' ),
+					'bold'      => __( 'Bold', 'ashbi-mega-menu' ),
+					'glass'     => __( 'Glass', 'ashbi-mega-menu' ),
+				),
+				'default' => '',
+			)
+		);
+		$this->add_control(
+			'abmm_theme',
+			array(
+				'label'   => __( 'Theme', 'ashbi-mega-menu' ),
+				'type'    => Controls_Manager::SELECT,
+				'tab'     => Controls_Manager::TAB_STYLE,
+				'options' => array(
+					''      => __( "Use menu's setting", 'ashbi-mega-menu' ),
+					'light' => __( 'Light', 'ashbi-mega-menu' ),
+					'dark'  => __( 'Dark', 'ashbi-mega-menu' ),
+					'auto'  => __( 'Auto (match the visitor)', 'ashbi-mega-menu' ),
+				),
+				'default' => '',
+			)
+		);
+		$this->end_controls_section();
+
 		$this->start_controls_section( 'abmm_dropdown', array( 'label' => __( 'Dropdown', 'ashbi-mega-menu' ), 'tab' => Controls_Manager::TAB_STYLE ) );
 		$this->add_control(
 			'panel_background',
@@ -200,6 +235,10 @@ class ABMM_Elementor_Widget extends Widget_Base {
 			}
 			echo '<style>' . wp_strip_all_tags( $css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS built from sanitized numbers and fixed selectors.
 		}
-		echo ABMM_Frontend::instance()->render( $menu_id, array( 'context' => $context ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the renderer.
+		$overrides = array( 'context' => $context );
+		foreach ( array( 'look' => 'abmm_look', 'theme' => 'abmm_theme' ) as $arg => $control ) {
+			$overrides[ $arg ] = is_scalar( $settings[ $control ] ?? '' ) ? sanitize_key( (string) ( $settings[ $control ] ?? '' ) ) : '';
+		}
+		echo ABMM_Frontend::instance()->render( $menu_id, $overrides ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the renderer.
 	}
 }
