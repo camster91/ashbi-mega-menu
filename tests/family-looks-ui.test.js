@@ -1,0 +1,213 @@
+// Design tab: family looks (Look cards, Theme, Accent), "Older styles", colour
+// fields that write to look_colors, and Classic menus. Shipped admin script,
+// real jQuery and a disposable DOM.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { JSDOM } = require('jsdom');
+const source = fs.readFileSync('assets/js/admin.js', 'utf8');
+const builder = fs.readFileSync('admin/views/builder.php', 'utf8');
+const looksCss = fs.readFileSync('assets/css/looks.css', 'utf8');
+
+const soft = { sidebar_bg: '#f6f3ee', active_bg: '#ffffff', panel_bg: '#fffdf9', header_bg: '#fffdf9', accent: '#b4532a', text_color: '#2c2420', nav_link_color: '#2c2420', nav_hover_color: '#b4532a', muted_color: '#6f625a', border_color: '#e9e1d7', cta_text: '#ffffff', shadow: 'soft', border_radius: 14 };
+const icons = { icon_color: '#444444', icon_hover_color: '#b4532a', icon_active_color: '#b4532a', icon_background: '', icon_border_color: '' };
+const COLOR_FIELDS = {
+	sidebar_bg: 'abmm-sidebar-bg', active_bg: 'abmm-active-bg', panel_bg: 'abmm-panel-bg', header_bg: 'abmm-header-bg',
+	text_color: 'abmm-text-color', nav_link_color: 'abmm-nav-link-color', nav_hover_color: 'abmm-nav-hover-color',
+	muted_color: 'abmm-muted-color', border_color: 'abmm-border-color', cta_text: 'abmm-cta-text',
+	icon_color: 'abmm-icon-color', icon_hover_color: 'abmm-icon-hover-color', icon_active_color: 'abmm-icon-active-color',
+	icon_background: 'abmm-icon-background', icon_border_color: 'abmm-icon-border-color',
+};
+
+function olderMenu(extra = {}) {
+	return { title: 'Demo', items: [{ id: 'home', label: 'Home', type: 'link', url: '/' }], cta: {}, settings: Object.assign({ preset: 'soft', look: '', theme: 'light', look_accent: '', look_colors: {} }, soft, icons, extra) };
+}
+
+// The Design-tab markup, as builder.php prints it for these settings.
+function designPanel(s, classic) {
+	const field = (key, id) => `<label class="abmm-field"><span>${key}</span><input type="text" class="abmm-color" id="${id}" value="${s[key] || ''}"><button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="${key}" hidden>Reset to look</button></label>`;
+	return `
+	<div class="notice inline abmm-looks-classic-notice"${classic ? '' : ' hidden'}><p>Family looks aren't available for menus in Classic mode.</p></div>
+	<div class="abmm-looks-controls"${classic ? ' hidden' : ''}>
+		<div class="abmm-field abmm-looks" id="abmm-looks"><span>Look</span>
+			${['minimal', 'editorial', 'bold', 'glass'].map((l) => `<button type="button" class="abmm-look-card" data-look="${l}" aria-pressed="${s.look === l}">${l}</button>`).join('')}
+			<input type="hidden" id="abmm-look" value="${s.look || ''}">
+		</div>
+		<fieldset class="abmm-field abmm-theme-field" id="abmm-theme"${s.look ? '' : ' hidden'}><legend>Theme</legend>
+			${['light', 'dark', 'auto'].map((t) => `<label><input type="radio" name="abmm-theme" value="${t}"${(s.theme || 'light') === t ? ' checked' : ''}>${t}</label>`).join('')}
+		</fieldset>
+		<label class="abmm-field abmm-look-accent-field"${s.look ? '' : ' hidden'}><span>Accent</span><input type="text" id="abmm-look-accent" value="${s.look_accent || ''}"></label>
+	</div>
+	<details class="abmm-design-more abmm-older-styles"${s.look ? '' : ' open'}><summary>Older styles</summary>
+		<p class="description abmm-older-notice"${s.look ? ' hidden' : ''}>Your menu uses an older style. Pick a look above to switch; you can switch back any time.</p>
+		<div class="abmm-preset-grid" id="abmm-preset-grid">
+			<button type="button" class="abmm-preset-card${s.preset === 'classic' ? ' is-active' : ''}" data-preset="classic" data-values='${JSON.stringify({ sidebar_bg: '#f8f9fa', active_bg: '#ffffff', panel_bg: '#ffffff', header_bg: '#ffffff', accent: '#1a73e8', text_color: '#1a1a1a', muted_color: '#5f6368', border_color: '#e8eaed', cta_text: '#ffffff', shadow: 'medium', border_radius: 12 })}'>Clean</button>
+			<button type="button" class="abmm-preset-card${s.preset === 'soft' ? ' is-active' : ''}" data-preset="soft" data-values='${JSON.stringify(soft)}'>Soft</button>
+			<button type="button" class="abmm-preset-card abmm-preset-card--custom" data-preset="custom">Custom</button>
+		</div>
+		<input type="hidden" id="abmm-preset" value="${s.preset}">
+	</details>
+	${Object.entries(COLOR_FIELDS).map(([key, id]) => field(key, id)).join('')}
+	<label class="abmm-field abmm-older-accent-field"><span>Accent color</span><input type="text" class="abmm-color" id="abmm-accent" value="${s.accent}"></label>
+	<label class="abmm-field"><span>Corner radius</span><input type="number" id="abmm-border-radius" value="${s.border_radius}"></label>
+	<label class="abmm-field"><span>Shadow</span><select id="abmm-shadow">${['none', 'soft', 'medium', 'strong'].map((v) => `<option value="${v}"${s.shadow === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+	${classic ? '<select id="abmm-render-mode"><option value="emm-classic" selected>Keep</option><option value="">Ashbi</option></select>' : ''}`;
+}
+
+async function fixture(menuData) {
+	const classic = menuData.settings.render_mode === 'emm-classic';
+	const dom = new JSDOM(`<body><div class="abmm-builder-topbar"><button class="abmm-save-menu">Save</button><span class="abmm-save-status"></span></div>
+	<div id="abmm-builder" data-menu-id="demo" data-menu-revision="revision-1"><aside id="abmm-builder-sidebar">
+	<nav class="abmm-workflow-nav"><button data-abmm-workflow="content">content</button><button data-abmm-workflow="design">design</button></nav>
+	<div class="abmm-builder-section-group" data-abmm-builder-section-panel="content"></div><div class="abmm-builder-section-group" data-abmm-builder-section-panel="design">${designPanel(menuData.settings, classic)}</div>
+	<input id="abmm-menu-title" value="Demo"><div id="abmm-nav-items"></div><ul class="abmm-readiness-issues"></ul><div class="abmm-readiness-summary"></div></aside>
+	<main class="abmm-builder__main"><div class="abmm-preview-shell" data-abmm-preview-viewport="desktop"><div id="abmm-preview"></div></div></main></div>
+	<script id="abmm-menu-data" type="application/json">${JSON.stringify(menuData)}</script></body>`, { url: 'http://localhost/', runScripts: 'outside-only' });
+	const { window } = dom;
+	const $ = require('jquery')(window);
+	window.jQuery = $;
+	window.matchMedia = () => ({ matches: false });
+	$.expr.pseudos.visible = (el) => !el.hidden && !el.closest('[hidden]');
+	// Like the real picker: setting a colour reports a change.
+	$.fn.wpColorPicker = function (arg) {
+		if (arg && typeof arg === 'object') this.data('picker', arg).addClass('wp-color-picker');
+		else if (arg === 'color') this.each(function () { const o = $(this).data('picker'); if (o && o.change) o.change(); });
+		return this;
+	};
+	$.fn.sortable = function () { return this; };
+	window.abmmAdmin = { ajaxUrl: '/ajax', nonce: 'test', strings: new Proxy({}, { get: (_, key) => String(key) }), icons: [] };
+	const requests = [];
+	$.post = (_, data) => { const d = $.Deferred(); requests.push({ data, d }); return d.promise(); };
+	window.eval(source);
+	window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+	await wait(window, 20);
+	return { window, $, requests };
+}
+
+function wait(window, ms) { return new Promise((resolve) => window.setTimeout(resolve, ms)); }
+
+function savedSettings($, requests) {
+	$('.abmm-save-menu').trigger('click');
+	const last = requests.filter((r) => r.data.action === 'abmm_save_menu').pop();
+	assert.ok(last, 'a save request is sent');
+	last.d.resolve({ success: true, data: { revision: 'r' + requests.length } });
+	return JSON.parse(last.data.menu_data).settings;
+}
+
+// A user edit in a colour picker.
+async function editColor(window, $, id, value) {
+	await wait(window, 5);
+	$('#' + id).val(value);
+	$('#' + id).data('picker').change();
+	await wait(window, 60);
+}
+
+const hiddenField = ($, id) => $('#' + id).closest('.abmm-field').prop('hidden') === true;
+
+(async () => {
+	// The builder view prints the controls and copy the script expects.
+	for (const needle of ['id="abmm-look"', 'class="abmm-look-card', 'data-look=', 'aria-pressed=', 'name="abmm-theme"', 'id="abmm-look-accent"', 'abmm-older-styles', 'data-abmm-reset-look-color=', 'abmm-looks-classic-notice']) {
+		assert.ok(builder.includes(needle), `builder.php prints ${needle}`);
+	}
+	for (const copy of ["'Look'", "'Theme'", "'Accent'", "'Older styles'", "'Light'", "'Dark'", "'Auto'", "'Your menu uses an older style. Pick a look above to switch; you can switch back any time.'", "'Family looks aren&#8217;t available for menus in Classic mode.'", "'Reset to look'"]) {
+		assert.ok(builder.includes(copy) || builder.includes(copy.replace('&#8217;', "\\'")), `builder.php has the copy ${copy}`);
+	}
+
+	// An older-style menu opens on Older styles, with nothing in Look pressed.
+	let { window, $, requests } = await fixture(olderMenu());
+	assert.equal($('.abmm-look-card[aria-pressed="true"]').length, 0, 'No look is pressed on an older-style menu.');
+	assert.equal($('.abmm-older-styles').prop('open'), true, 'Older styles is open.');
+	assert.ok($('.abmm-preset-card[data-preset="soft"]').hasClass('is-active'), 'Its preset is selected.');
+	assert.equal($('.abmm-older-notice').prop('hidden'), false, 'The older-style notice shows.');
+	let saved = savedSettings($, requests);
+	assert.equal(saved.look, '', 'Saving without changes keeps the older style.');
+	assert.equal(saved.preset, 'soft', 'The preset is unchanged.');
+	for (const key of Object.keys(COLOR_FIELDS)) assert.equal(saved[key] || '', olderMenu().settings[key] || '', `${key} is unchanged.`);
+
+	// Picking Bold.
+	$('.abmm-look-card[data-look="bold"]').trigger('click');
+	await wait(window, 5);
+	assert.equal($('#abmm-look').val(), 'bold', 'The look input holds bold.');
+	assert.equal($('.abmm-look-card[data-look="bold"]').attr('aria-pressed'), 'true', 'Bold is pressed.');
+	assert.equal($('.abmm-look-card[aria-pressed="true"]').length, 1, 'Only one look is pressed.');
+	assert.equal($('.abmm-older-styles').prop('open'), true, 'Older styles is not closed by picking a look.');
+	assert.equal($('#abmm-look-accent').val(), '#b4532a', 'The brand accent carries over to the look.');
+	assert.ok(hiddenField($, 'abmm-border-radius') && hiddenField($, 'abmm-shadow'), 'The look owns corner radius and shadow, so those fields hide.');
+	assert.equal($('#abmm-theme').prop('hidden'), false, 'Theme shows once a look is on.');
+	assert.equal($('.abmm-older-notice').prop('hidden'), true, 'The older-style notice hides.');
+	assert.equal($('#abmm-panel-bg').val(), '#ffffff', 'Colour fields show the look values.');
+	saved = savedSettings($, requests);
+	assert.equal(saved.look, 'bold');
+	assert.equal(saved.look_accent, '#b4532a');
+	assert.equal(saved.theme, 'light');
+	assert.equal(saved.panel_bg, soft.panel_bg, 'The older panel colour is kept in storage.');
+	assert.equal(saved.border_radius, soft.border_radius, 'The older corner radius is kept in storage.');
+	assert.equal(saved.shadow, soft.shadow, 'The older shadow is kept in storage.');
+	assert.deepEqual(saved.look_colors, {}, 'No look colours until one is changed.');
+
+	// Theme: dark shows the dark values.
+	$('input[name="abmm-theme"][value="dark"]').prop('checked', true).trigger('change');
+	await wait(window, 5);
+	assert.equal($('#abmm-panel-bg').val(), '#16161a', 'The dark theme shows dark panel colours.');
+	assert.equal(savedSettings($, requests).theme, 'dark');
+
+	// Editing a colour on a look writes look_colors and leaves the older value alone.
+	await editColor(window, $, 'abmm-panel-bg', '#202020');
+	saved = savedSettings($, requests);
+	assert.deepEqual(saved.look_colors, { panel_bg: '#202020' }, 'The changed colour goes into look_colors.');
+	assert.equal(saved.panel_bg, soft.panel_bg, 'The older panel colour is unchanged.');
+	assert.equal(saved.preset, 'soft', 'The preset does not switch to Custom.');
+	const $reset = $('[data-abmm-reset-look-color="panel_bg"]');
+	assert.equal($reset.prop('hidden'), false, 'A changed colour gets "Reset to look".');
+	$reset.trigger('click');
+	await wait(window, 5);
+	assert.equal($('#abmm-panel-bg').val(), '#16161a', 'Reset shows the look value again.');
+	assert.equal($reset.prop('hidden'), true, 'The reset link hides again.');
+	assert.deepEqual(savedSettings($, requests).look_colors, {}, 'Reset removes the colour from look_colors.');
+
+	// The accent picker writes look_accent and never the older accent.
+	await wait(window, 5);
+	$('#abmm-look-accent').val('#ffd400').trigger('change');
+	await wait(window, 5);
+	saved = savedSettings($, requests);
+	assert.equal(saved.look_accent, '#ffd400');
+	assert.equal(saved.accent, soft.accent, 'The older accent is unchanged.');
+
+	// Picking an older style switches back, with its colours exactly as before.
+	$('.abmm-preset-card[data-preset="soft"]').trigger('click');
+	await wait(window, 5);
+	saved = savedSettings($, requests);
+	assert.equal(saved.look, '', 'An older preset card turns the family look off.');
+	assert.equal($('.abmm-look-card[aria-pressed="true"]').length, 0, 'No look is pressed after switching back.');
+	assert.equal($('#abmm-panel-bg').val(), soft.panel_bg, 'The older colours show again.');
+	assert.ok(!hiddenField($, 'abmm-border-radius'), 'Corner radius shows again.');
+	for (const key of Object.keys(COLOR_FIELDS)) assert.equal(saved[key] || '', olderMenu().settings[key] || '', `${key} is back to the older value.`);
+
+	// A family-look menu with a changed colour opens with it in place.
+	({ window, $, requests } = await fixture(olderMenu({ look: 'glass', theme: 'light', look_accent: '#2457ff', look_colors: { text_color: '#111111' } })));
+	assert.equal($('.abmm-look-card[data-look="glass"]').attr('aria-pressed'), 'true', 'The stored look is pressed.');
+	assert.equal($('.abmm-older-styles').prop('open'), false, 'Older styles starts closed on a family-look menu.');
+	assert.equal($('#abmm-text-color').val(), '#111111', 'A changed look colour shows.');
+	assert.equal($('#abmm-panel-bg').val(), '#ffffff', 'Unchanged colours show the look values.');
+	assert.equal($('[data-abmm-reset-look-color="text_color"]').prop('hidden'), false, 'The changed colour has its reset link.');
+	assert.equal($('[data-abmm-reset-look-color="panel_bg"]').prop('hidden'), true, 'An unchanged colour has none.');
+	saved = savedSettings($, requests);
+	assert.deepEqual(saved.look_colors, { text_color: '#111111' }, 'Saving without changes keeps look_colors.');
+	assert.equal(saved.text_color, olderMenu().settings.text_color, 'Saving without changes keeps the older colours.');
+
+	// Classic menus: no family looks.
+	({ window, $, requests } = await fixture(olderMenu({ render_mode: 'emm-classic' })));
+	assert.equal($('.abmm-looks-controls').prop('hidden'), true, 'Look controls are hidden on a Classic menu.');
+	assert.equal($('.abmm-looks-classic-notice').prop('hidden'), false, 'The Classic notice shows instead.');
+	assert.equal(savedSettings($, requests).look, '', 'A Classic menu saves no look.');
+
+	// Every fixed look colour the editor shows is a value looks.css uses.
+	const palettes = new window.Function('return this.ABMMLookPalettes')();
+	assert.ok(palettes && palettes.light && palettes.dark, 'The look palettes are exposed for this check.');
+	for (const theme of ['light', 'dark']) {
+		for (const [key, value] of Object.entries(palettes[theme])) {
+			if (/^#/.test(value)) assert.ok(looksCss.toLowerCase().includes(value.toLowerCase()), `${theme} ${key} ${value} is in looks.css.`);
+		}
+	}
+
+	console.log('Design tab family looks: older styles, look cards, theme, accent, look colours, reset and Classic passed.');
+})().catch((error) => { console.error(error); process.exit(1); });

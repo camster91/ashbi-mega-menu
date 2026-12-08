@@ -216,7 +216,7 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 			<div class="abmm-builder-section-group" id="abmm-section-panel-design" data-abmm-builder-section-panel="design" role="region" aria-label="<?php esc_attr_e( 'Design', 'ashbi-mega-menu' ); ?>" hidden>
 			<section class="abmm-builder-panel abmm-design-panel">
 				<h2><?php esc_html_e( 'Design', 'ashbi-mega-menu' ); ?></h2>
-				<p class="description"><?php esc_html_e( 'Pick a preset. The preview updates as you go.', 'ashbi-mega-menu' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Pick a look. The preview updates as you go.', 'ashbi-mega-menu' ); ?></p>
 			<div class="notice notice-warning inline abmm-contrast-warning" id="abmm-contrast-warning" role="status" hidden>
 				<p><?php esc_html_e( 'Some colors may be hard to read:', 'ashbi-mega-menu' ); ?></p>
 				<ul class="ul-disc"></ul>
@@ -234,8 +234,59 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 				$abmm_classic_origin = $abmm_classic || ! empty( $abmm_settings['classic_origin'] ) || ( class_exists( 'ABMM_EMM_Migration' ) && ABMM_EMM_Migration::instance()->is_source_menu( $edit_id ) );
 				?>
 
-				<div class="abmm-field">
-					<span><?php esc_html_e( 'Style preset', 'ashbi-mega-menu' ); ?></span>
+				<?php
+				// Family looks: '' is an older style (a preset). Classic menus keep their own look.
+				$abmm_look        = in_array( $abmm_settings['look'] ?? '', ABMM_Data::LOOKS, true ) ? $abmm_settings['look'] : '';
+				$abmm_theme       = in_array( $abmm_settings['theme'] ?? '', ABMM_Data::THEMES, true ) ? $abmm_settings['theme'] : 'light';
+				$abmm_look_accent = '' !== (string) ( $abmm_settings['look_accent'] ?? '' ) ? $abmm_settings['look_accent'] : ( $abmm_look ? ABMM_Data::FAMILY_ACCENT : '' );
+				$abmm_look_labels = array(
+					'minimal'   => __( 'Minimal', 'ashbi-mega-menu' ),
+					'editorial' => __( 'Editorial', 'ashbi-mega-menu' ),
+					'bold'      => __( 'Bold', 'ashbi-mega-menu' ),
+					'glass'     => __( 'Glass', 'ashbi-mega-menu' ),
+				);
+				$abmm_theme_labels = array(
+					'light' => __( 'Light', 'ashbi-mega-menu' ),
+					'dark'  => __( 'Dark', 'ashbi-mega-menu' ),
+					'auto'  => __( 'Auto', 'ashbi-mega-menu' ),
+				);
+				?>
+				<div class="notice notice-info inline abmm-looks-classic-notice"<?php echo $abmm_classic ? '' : ' hidden'; ?>>
+					<p><?php esc_html_e( 'Family looks aren&#8217;t available for menus in Classic mode.', 'ashbi-mega-menu' ); ?></p>
+				</div>
+				<div class="abmm-looks-controls"<?php echo $abmm_classic ? ' hidden' : ''; ?>>
+					<div class="abmm-field abmm-looks" id="abmm-looks">
+						<span id="abmm-look-heading"><?php esc_html_e( 'Look', 'ashbi-mega-menu' ); ?></span>
+						<div class="abmm-look-grid" role="group" aria-labelledby="abmm-look-heading">
+							<?php foreach ( $abmm_look_labels as $abmm_look_key => $abmm_look_label ) : ?>
+								<button type="button" class="abmm-look-card abmm-look-card--<?php echo esc_attr( $abmm_look_key ); ?>" data-look="<?php echo esc_attr( $abmm_look_key ); ?>" aria-pressed="<?php echo $abmm_look === $abmm_look_key ? 'true' : 'false'; ?>">
+									<span class="abmm-look-card__sample" aria-hidden="true"><span class="abmm-look-card__bar"></span><span class="abmm-look-card__panel"><span></span><span></span></span></span>
+									<span class="abmm-look-card__label"><?php echo esc_html( $abmm_look_label ); ?></span>
+								</button>
+							<?php endforeach; ?>
+						</div>
+						<input type="hidden" id="abmm-look" value="<?php echo esc_attr( $abmm_look ); ?>" />
+					</div>
+					<fieldset class="abmm-field abmm-theme-field" id="abmm-theme"<?php echo $abmm_look ? '' : ' hidden'; ?>>
+						<legend><?php esc_html_e( 'Theme', 'ashbi-mega-menu' ); ?></legend>
+						<div class="abmm-segmented">
+							<?php foreach ( $abmm_theme_labels as $abmm_theme_key => $abmm_theme_label ) : ?>
+								<label class="abmm-segmented__option"><input type="radio" name="abmm-theme" value="<?php echo esc_attr( $abmm_theme_key ); ?>"<?php checked( $abmm_theme, $abmm_theme_key ); ?> /><span><?php echo esc_html( $abmm_theme_label ); ?></span></label>
+							<?php endforeach; ?>
+						</div>
+						<p class="description"><?php esc_html_e( 'Auto follows the visitor\'s light or dark setting.', 'ashbi-mega-menu' ); ?></p>
+					</fieldset>
+					<label class="abmm-field abmm-look-accent-field"<?php echo $abmm_look ? '' : ' hidden'; ?>>
+						<span><?php esc_html_e( 'Accent', 'ashbi-mega-menu' ); ?></span>
+						<input type="text" id="abmm-look-accent" value="<?php echo esc_attr( $abmm_look_accent ); ?>" data-default-color="<?php echo esc_attr( ABMM_Data::FAMILY_ACCENT ); ?>" />
+					</label>
+				</div>
+
+				<details class="abmm-design-more abmm-disclosure abmm-older-styles"<?php echo $abmm_look && ! $abmm_classic ? '' : ' open'; ?>>
+					<summary><?php esc_html_e( 'Older styles', 'ashbi-mega-menu' ); ?></summary>
+					<p class="description abmm-older-notice"<?php echo $abmm_look || $abmm_classic ? ' hidden' : ''; ?>><?php esc_html_e( 'Your menu uses an older style. Pick a look above to switch; you can switch back any time.', 'ashbi-mega-menu' ); ?></p>
+					<div class="abmm-field">
+					<span class="screen-reader-text"><?php esc_html_e( 'Style preset', 'ashbi-mega-menu' ); ?></span>
 					<div class="abmm-preset-grid" id="abmm-preset-grid">
 						<?php foreach ( $abmm_presets as $abmm_key => $abmm_preset ) : ?>
 							<?php $abmm_v = $abmm_preset['values']; ?>
@@ -267,6 +318,7 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 					</div>
 					<input type="hidden" id="abmm-preset" value="<?php echo esc_attr( $abmm_settings['preset'] ); ?>" />
 				</div>
+				</details>
 
 				<label class="abmm-field">
 					<span><?php esc_html_e( 'Nav link alignment', 'ashbi-mega-menu' ); ?></span>
@@ -305,10 +357,12 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Menu link color', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-nav-link-color" value="<?php echo esc_attr( $abmm_settings['nav_link_color'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="nav_link_color" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Menu hover / open color', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-nav-hover-color" value="<?php echo esc_attr( $abmm_settings['nav_hover_color'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="nav_hover_color" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 				</details>
 
@@ -321,14 +375,17 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 					<label class="abmm-field" id="abmm-icon-color-field">
 						<span><?php esc_html_e( 'Default icon color', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-icon-color" value="<?php echo esc_attr( $abmm_settings['icon_color'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="icon_color" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Hover / focus color', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-icon-hover-color" value="<?php echo esc_attr( $abmm_settings['icon_hover_color'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="icon_hover_color" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Current / active color', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-icon-active-color" value="<?php echo esc_attr( $abmm_settings['icon_active_color'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="icon_active_color" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Icon size (px)', 'ashbi-mega-menu' ); ?></span>
@@ -337,10 +394,12 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Icon background', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-icon-background" value="<?php echo esc_attr( $abmm_settings['icon_background'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="icon_background" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Icon border color', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-icon-border-color" value="<?php echo esc_attr( $abmm_settings['icon_border_color'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="icon_border_color" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Icon corner radius (px)', 'ashbi-mega-menu' ); ?></span>
@@ -354,38 +413,46 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Header background', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-header-bg" value="<?php echo esc_attr( $abmm_settings['header_bg'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="header_bg" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Category bar background', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-sidebar-bg" value="<?php echo esc_attr( $abmm_settings['sidebar_bg'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="sidebar_bg" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Active category background', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-active-bg" value="<?php echo esc_attr( $abmm_settings['active_bg'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="active_bg" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Panel background', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-panel-bg" value="<?php echo esc_attr( $abmm_settings['panel_bg'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="panel_bg" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
-					<label class="abmm-field">
+					<label class="abmm-field abmm-older-accent-field">
 						<span><?php esc_html_e( 'Accent / button color', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-accent" value="<?php echo esc_attr( $abmm_settings['accent'] ); ?>" />
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Button text color', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-cta-text" value="<?php echo esc_attr( $abmm_settings['cta_text'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="cta_text" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Panel text color', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-text-color" value="<?php echo esc_attr( $abmm_settings['text_color'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="text_color" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Muted / description color', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-muted-color" value="<?php echo esc_attr( $abmm_settings['muted_color'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="muted_color" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 					<label class="abmm-field">
 						<span><?php esc_html_e( 'Border color', 'ashbi-mega-menu' ); ?></span>
 						<input type="text" class="abmm-color" id="abmm-border-color" value="<?php echo esc_attr( $abmm_settings['border_color'] ); ?>" />
+						<button type="button" class="button-link abmm-reset-look-color" data-abmm-reset-look-color="border_color" hidden><?php esc_html_e( 'Reset to look', 'ashbi-mega-menu' ); ?></button>
 					</label>
 				</details>
 

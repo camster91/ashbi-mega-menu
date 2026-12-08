@@ -152,13 +152,28 @@
 		return !!(context.show || normalize(context.label) || normalize(context.url));
 	}
 
+	// On a family look these colours live in look_colors, and the look owns the rest.
+	var LOOK_COLOR_KEYS = ['sidebar_bg', 'active_bg', 'panel_bg', 'header_bg', 'text_color', 'nav_link_color', 'nav_hover_color', 'muted_color', 'border_color', 'cta_text', 'icon_color', 'icon_hover_color', 'icon_active_color', 'icon_background', 'icon_border_color'];
+	var LOOK_OWNED_KEYS = ['accent', 'border_radius', 'shadow'];
+
+	function hasFamilyLook(settings) {
+		return !!settings.look && settings.render_mode !== CLASSIC;
+	}
+
 	function keysDifferingFrom(menu, base) {
 		var settings = menu.settings || {};
 		var classic = settings.render_mode === CLASSIC;
+		var family = hasFamilyLook(settings);
+		var lookColors = settings.look_colors && typeof settings.look_colors === 'object' ? settings.look_colors : {};
 		var keys = Object.keys(SETTINGS).filter(function (key) {
 			var entry = SETTINGS[key];
 			if (entry.tier !== 'advanced') return false;
 			if (entry.classicUnused && classic) return false;
+			if (family && LOOK_OWNED_KEYS.indexOf(key) !== -1) return false;
+			if (family && LOOK_COLOR_KEYS.indexOf(key) !== -1) {
+				if (entry.when && !entry.when(settings)) return false;
+				return Object.prototype.hasOwnProperty.call(lookColors, key);
+			}
 			if (entry.when && !entry.when(settings)) return false;
 			if (isBrandKey(key) && !(menu.brand || {}).show) return false;
 			var value = valueOf(menu, key);
@@ -178,7 +193,7 @@
 	function activeKeys(menu, baselines, presets) {
 		var settings = menu.settings || {};
 		var known = presets || {};
-		if (known[settings.preset]) return keysDifferingFrom(menu, baselineFor(settings, baselines, known));
+		if (known[settings.preset] || hasFamilyLook(settings)) return keysDifferingFrom(menu, baselineFor(settings, baselines, known));
 		var closest = keysDifferingFrom(menu, baselineFor({ render_mode: settings.render_mode }, baselines, known));
 		Object.keys(known).forEach(function (name) {
 			var keys = keysDifferingFrom(menu, baselineFor({ render_mode: settings.render_mode, preset: name }, baselines, known));

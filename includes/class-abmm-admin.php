@@ -196,6 +196,9 @@ class ABMM_Admin {
 				// in a frame at the device width, so its media queries apply.
 				'previewAssets' => array(
 					'css'     => add_query_arg( 'ver', ABMM_VERSION, ABMM_PLUGIN_URL . 'assets/css/frontend.css' ),
+					// Family looks: the shared kit, then the looks (as on the site).
+					'kitCss'   => add_query_arg( 'ver', ABMM_VERSION, ABMM_PLUGIN_URL . 'assets/ashbi-ui/front.css' ),
+					'looksCss' => add_query_arg( 'ver', ABMM_VERSION, ABMM_PLUGIN_URL . 'assets/css/looks.css' ),
 					'js'      => add_query_arg( 'ver', ABMM_VERSION, ABMM_PLUGIN_URL . 'assets/js/frontend.js' ),
 					'runtime' => array( 'publicDistribution' => defined( 'ABMM_PUBLIC_DISTRIBUTION' ) && ABMM_PUBLIC_DISTRIBUTION, 'searchStrings' => abmm_menu_search_strings() ),
 				),
