@@ -62,10 +62,8 @@
 }
 
 :where(.abmmk-ui[data-abmmk-look="glass"]) {
-	/* Tinted from the text colour, so the card stays readable on light and
-	   dark pages alike (Canvas stayed white under light text). */
-	--abmmk-card-bg: color-mix(in srgb, currentColor 5%, transparent);
-	--abmmk-card-border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+	--abmmk-card-bg: color-mix(in srgb, Canvas 78%, transparent);
+	--abmmk-card-border: 1px solid color-mix(in srgb, Canvas 90%, transparent);
 	--abmmk-card-radius: 18px;
 	--abmmk-card-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px rgb(0 0 0 / 0.08);
 }

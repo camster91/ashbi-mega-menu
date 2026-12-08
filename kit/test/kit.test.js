@@ -109,3 +109,8 @@ test('Studio announces a short status, not the whole preview', () => {
 	assert.doesNotMatch(js, /aria-live/);
 	assert.match(js, /self\.status\.textContent = self\.i18n\.updated \|\| 'Preview updated\.'/);
 });
+
+test('Glass keeps its near-white Canvas card, so grey text on it stays readable', () => {
+	// A currentColor tint dropped Testimonials' muted text under 4.5:1 (caught by its axe test).
+	assert.match(src('front.css'), /:where\(\.__P__-ui\[data-__P__-look="glass"\]\) \{\s*--__P__-card-bg: color-mix\(in srgb, Canvas 78%, transparent\)/);
+});
