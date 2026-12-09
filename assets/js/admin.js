@@ -1274,6 +1274,18 @@
 		},
 	};
 	window.ABMMLookPalettes = LOOK_PALETTES;
+	// Corner radius per look and per Corners choice, matching assets/css/looks.css.
+	var LOOK_RADIUS = { minimal: 12, editorial: 0, bold: 18, glass: 18, glow: 16, brutal: 0, aura: 24 };
+	var CORNERS_RADIUS = { sharp: 0, soft: 8, round: 24 };
+	/** The radius the site shows: on a look, Corners or the look's own; otherwise the older field. */
+	function previewRadius(s) {
+		if (familyLookOn()) {
+			var fam = family();
+			if (Object.prototype.hasOwnProperty.call(CORNERS_RADIUS, fam.corners)) return CORNERS_RADIUS[fam.corners];
+			if (Object.prototype.hasOwnProperty.call(LOOK_RADIUS, fam.look)) return LOOK_RADIUS[fam.look];
+		}
+		return previewNumberValue(s.border_radius != null ? s.border_radius : 8, 8, 0, 24);
+	}
 
 	function readFamily(settings) {
 		var s = settings || {};
@@ -1653,7 +1665,7 @@
 			'px;--abmm-sidebar-width:' +
 			previewNumberValue(s.sidebar_width, 280, 180, 420) +
 			'px;--abmm-radius:' +
-			previewNumberValue(s.border_radius != null ? s.border_radius : 8, 8, 0, 24) +
+			previewRadius(s) +
 			'px;--abmm-z-index:' +
 			previewNumberValue(s.header_z_index != null ? s.header_z_index : 1000, 1000, 0, 99999) +
 			';'

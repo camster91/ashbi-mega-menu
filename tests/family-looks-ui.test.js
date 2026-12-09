@@ -3,6 +3,7 @@
 // real jQuery and a disposable DOM.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const source = fs.readFileSync('assets/js/admin.js', 'utf8');
 const builder = fs.readFileSync('admin/views/builder.php', 'utf8');
@@ -262,12 +263,31 @@ const hiddenField = ($, id) => $('#' + id).closest('.abmm-field').prop('hidden')
 	assert.ok(!/'editorial'\s*=>/.test(builder), 'builder.php has no hard-coded look list.');
 	assert.ok(!/\[\s*'minimal',\s*'editorial'/.test(source), 'admin.js has no hard-coded look list.');
 	{
+		// The preview's corner sizes match looks.css, so the builder shows what the site shows.
+		const looksCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'looks.css'), 'utf8');
+		const cssRadius = (sel) => Number((looksCss.match(new RegExp(sel.replace(/[[\]"=.]/g, '\\$&') + '\\s*\\{[^}]*--abmm-radius:\\s*(\\d+)px')) || [])[1]);
+		const jsMap = (name) => JSON.parse(source.match(new RegExp('var ' + name + ' = (\\{[^}]*\\})'))[1].replace(/(\w+):/g, '"$1":'));
+		const lookRadius = jsMap('LOOK_RADIUS');
+		assert.equal(lookRadius.minimal, cssRadius('.abmm-family'), 'Minimal radius matches looks.css.');
+		for (const look of LOOKS.filter((l) => l !== 'minimal')) assert.equal(lookRadius[look], cssRadius(`.abmm-family[data-abmmk-look="${look}"]`), `${look} radius matches looks.css.`);
+		const cornersRadius = jsMap('CORNERS_RADIUS');
+		for (const c of ['sharp', 'soft', 'round']) assert.equal(cornersRadius[c], cssRadius(`.abmm-family[data-abmmk-corners="${c}"]`), `${c} radius matches looks.css.`);
+	}
+	{
 		const { window: w2, $: $2, requests: r2 } = await fixture(olderMenu());
 		assert.equal($2('#abmm-corners').prop('hidden'), true, 'Corners hide on an older-style menu.');
 		$2('.abmm-look-card[data-look="glow"]').trigger('click');
 		await wait(w2, 20);
 		assert.equal($2('#abmm-look').val(), 'glow', 'A new look can be picked.');
 		assert.equal($2('#abmm-corners').prop('hidden'), false, 'Corners show once a look is on.');
+		const previewRadius = () => (w2.document.querySelector('#abmm-preview [style*="--abmm-radius"]') || { getAttribute: () => '' }).getAttribute('style').match(/--abmm-radius:\s*([^;]+)/)?.[1];
+		assert.equal(previewRadius(), '16px', 'The preview shows Glow\'s own corners, not the hidden older radius.');
+		$2('input[name="abmm-corners"][value="round"]').prop('checked', true).trigger('change');
+		await wait(w2, 20);
+		assert.equal(previewRadius(), '24px', 'The preview shows Round corners before saving.');
+		$2('input[name="abmm-corners"][value="sharp"]').prop('checked', true).trigger('change');
+		await wait(w2, 20);
+		assert.equal(previewRadius(), '0px', 'The preview shows Sharp corners before saving.');
 		$2('input[name="abmm-corners"][value="round"]').prop('checked', true).trigger('change');
 		await wait(w2, 20);
 		const saved2 = savedSettings($2, r2);
