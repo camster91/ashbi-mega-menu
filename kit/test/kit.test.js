@@ -122,7 +122,7 @@ const hasPhp = spawnSync('php', ['-v']).status === 0;
 function runPhp(files, code) {
 	const dir = fresh();
 	const runner = path.join(dir, 'run.php');
-	fs.writeFileSync(runner, "<?php\ndefine( 'ASHBI_KIT_TEST', true );\nfunction __( $t, $d = '' ) { return $t; }\n" +
+	fs.writeFileSync(runner, "<?php\ndefine( 'ABSPATH', __DIR__ );\nfunction __( $t, $d = '' ) { return $t; }\n" +
 		files.map((f) => 'require ' + JSON.stringify(f) + ";\n").join('') + code);
 	return execFileSync('php', [runner], { encoding: 'utf8' });
 }
@@ -259,4 +259,10 @@ test('Glow, Brutal and Aura paint Canvas-based cards, so their card text is Canv
 		assert.ok(block, look + ' has a light block');
 		assert.match(block[1], /--__P__-card-ink:\s*CanvasText/, look + ' card ink follows its Canvas card, not a dark theme\'s light text');
 	}
+});
+
+test('looks.php uses the plain ABSPATH guard Plugin Check recognises', () => {
+	const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'looks.php'), 'utf8');
+	assert.match(src, /\nif \( ! defined\( 'ABSPATH' \) \) \{\n\texit;\n\}/);
+	assert.doesNotMatch(src, /ASHBI_KIT_TEST/, 'a second condition hides the guard from Plugin Check');
 });
