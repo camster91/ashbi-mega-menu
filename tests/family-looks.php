@@ -431,3 +431,29 @@ $store( $family( 'brutal', 'light', array( 'corners' => 'soft' ) ) );
 verify_look( false !== strpos( $widget->test_render(), 'data-abmmk-corners="sharp"' ), 'Elementor corners reach the menu.' );
 
 echo "Family looks: corners passed.\n";
+
+// ---- looks.css: Glow, Brutal, Aura and Corners on the bar, panels and drawer ----------
+
+$looks_css = preg_replace( '#/\*.*?\*/#s', '', file_get_contents( dirname( __DIR__ ) . '/assets/css/looks.css' ) );
+foreach ( array( 'glow', 'brutal', 'aura' ) as $new_look ) {
+	verify_look( false !== strpos( $looks_css, '.abmm-family[data-abmmk-look="' . $new_look . '"]' ), "looks.css styles $new_look." );
+	verify_look( 1 === preg_match( '/\.abmm-family\[data-abmmk-look="' . $new_look . '"\]\[data-abmmk-theme="dark"\]/', $looks_css ), "looks.css has a dark $new_look rule." );
+	verify_look( 1 === preg_match( '/@media \(prefers-color-scheme: dark\)\s*\{[^@]*\[data-abmmk-look="' . $new_look . '"\]\[data-abmmk-theme="auto"\]/s', $looks_css ), "looks.css has an auto (dark system) $new_look rule." );
+	// Panels stay solid: no blur, and the panel colour is never see-through.
+	preg_match_all( '/[^{}]*data-abmmk-look="' . $new_look . '"[^{]*\{[^}]*\}/', $looks_css, $rules );
+	foreach ( $rules[0] as $rule ) {
+		verify_look( false === strpos( $rule, 'backdrop-filter' ), "$new_look panels are not blurred." );
+		verify_look( 1 !== preg_match( '/--abmm-(panel|sidebar)-bg:[^;]*(transparent|rgba?\([^)]*\/)/', $rule ), "$new_look panels stay opaque: $rule" );
+	}
+}
+foreach ( array( 'sharp' => '0px', 'soft' => '8px', 'round' => '24px' ) as $corner => $radius ) {
+	verify_look( 1 === preg_match( '/\.abmm-family\[data-abmmk-corners="' . $corner . '"\]\s*\{[^}]*--abmm-radius:\s*' . preg_quote( $radius, '/' ) . '/', $looks_css ), "Corners $corner set the menu radius to $radius." );
+	verify_look( 1 === preg_match( '/\[data-abmmk-corners="' . $corner . '"\][^{]*\.abmm-nav__drawer/', $looks_css ), "Corners $corner reach the drawer." );
+}
+// Corners come after every look rule, so they win.
+$after_corners = substr( $looks_css, (int) strpos( $looks_css, 'data-abmmk-corners' ) );
+verify_look( false !== strpos( $looks_css, 'data-abmmk-corners' ) && 0 === preg_match( '/\.abmm-family\[data-abmmk-look="[a-z]+"\](\[data-abmmk-theme="[a-z]+"\])?\s*\{[^}]*--abmm-radius/', $after_corners ), 'No look sets the radius after the Corners rules.' );
+// Brutal's hard shadow stays still for reduced motion and drops in forced colours.
+verify_look( 1 === preg_match( '/@media \(forced-colors: active\)[^@]*data-abmmk-look="(glow|brutal|aura)"[\s\S]*?box-shadow:\s*none/', $looks_css ), 'Forced colours drop the new looks\' shadows.' );
+
+echo "Family looks: looks.css passed.\n";
