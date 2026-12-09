@@ -266,3 +266,14 @@ test('looks.php uses the plain ABSPATH guard Plugin Check recognises', () => {
 	assert.match(src, /\nif \( ! defined\( 'ABSPATH' \) \) \{\n\texit;\n\}/);
 	assert.doesNotMatch(src, /ASHBI_KIT_TEST/, 'a second condition hides the guard from Plugin Check');
 });
+
+test('Brutal and Aura pills sit on Canvas, so their text is CanvasText (a dark page\'s light text would vanish)', () => {
+	const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'front.css'), 'utf8');
+	const pill = css.match(/\n:where\(\.__P__-pill\) \{([^}]*)\}/);
+	assert.ok(pill, 'the pill rule');
+	assert.match(pill[1], /color:\s*var\(--__P__-pill-ink, inherit\)/);
+	for (const look of ['brutal', 'aura']) {
+		const block = css.match(new RegExp(':where\\(\\.__P__-ui\\[data-__P__-look="' + look + '"\\]\\) \\{([^}]*)\\}'));
+		assert.match(block[1], /--__P__-pill-ink:\s*CanvasText/, look);
+	}
+});

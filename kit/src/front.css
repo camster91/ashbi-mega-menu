@@ -90,6 +90,7 @@
 	--__P__-card-shadow: 4px 4px 0 currentColor;
 	--__P__-pill: 0;
 	--__P__-pill-bg: Canvas;
+	--__P__-pill-ink: CanvasText;
 	--__P__-pill-border: 2px solid currentColor;
 }
 
@@ -103,6 +104,7 @@
 	--__P__-card-radius: 24px;
 	--__P__-card-shadow: 0 12px 40px -16px color-mix(in srgb, var(--__P__-accent) 35%, transparent);
 	--__P__-pill-bg: color-mix(in srgb, var(--__P__-accent) 8%, Canvas);
+	--__P__-pill-ink: CanvasText;
 	--__P__-pill-border: 1px solid transparent;
 }
 
@@ -363,7 +365,8 @@
 	background: var(--__P__-pill-bg);
 	border: var(--__P__-pill-border);
 	border-radius: var(--__P__-pill);
-	color: inherit;
+	/* Brutal and Aura fill pills with Canvas, so they set CanvasText here. */
+	color: var(--__P__-pill-ink, inherit);
 	cursor: pointer;
 	font: inherit;
 	font-size: 0.875em;
