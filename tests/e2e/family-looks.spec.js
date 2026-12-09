@@ -94,6 +94,10 @@ for (const [corners, radius] of [['round', '24px'], ['sharp', '0px']]) {
 		await page.goto(`/?pagename=e2e-corners-${corners}`);
 		const header = page.locator('.abmm-header').first();
 		await expect(header).toHaveAttribute('data-abmmk-corners', corners);
+		// A theme with a narrow content column (Twenty Twenty-One) shows the phone layout even on a wide
+		// window; Corners only rounds the desktop panel, so the radius is measured on the desktop bar.
+		const phone = await header.locator('.abmm-nav__toggle').isVisible();
+		test.skip(phone, 'This theme shows the phone layout here; the block-theme runs measure the desktop panel.');
 		const trigger = header.locator('[data-abmm-mega-trigger]').first();
 		await trigger.click();
 		const panel = page.locator('#' + (await trigger.getAttribute('aria-controls'))).locator('.abmm-mega__inner').first();
