@@ -117,7 +117,7 @@ verify_look( '' === ABMM_Data::default_settings()['look'], 'Defaults (which fill
 
 // Sanitising.
 $odd = $data->sanitize_menu( array_merge( $base, array( 'settings' => array( 'look' => 'neon', 'theme' => 'sepia', 'look_accent' => 'blue', 'look_colors' => array( 'panel_bg' => '#fff', 'accent' => '#000', 'bogus' => '#111', 'text_color' => 'red' ) ) ) ) );
-verify_look( '' === $odd['settings']['look'], 'An unknown look becomes the older style.' );
+verify_look( 'minimal' === $odd['settings']['look'], 'An unknown look stays a family look: Minimal (kit 1.1.0).' );
 verify_look( 'light' === $odd['settings']['theme'], 'An unknown theme becomes light.' );
 verify_look( '' === $odd['settings']['look_accent'], 'An invalid look accent is dropped.' );
 verify_look( array( 'panel_bg' => '#fff' ) === $odd['settings']['look_colors'], 'Look colours keep only known colour keys with valid values: ' . json_encode( $odd['settings']['look_colors'] ) );
@@ -396,7 +396,14 @@ $cornered = $data->sanitize_menu( $family( 'glow', 'light', array( 'corners' => 
 verify_look( 'round' === $cornered['settings']['corners'], 'Saved corners are kept.' );
 verify_look( '' === $data->sanitize_menu( $family( 'glow', 'light', array( 'corners' => 'swiss' ) ) )['settings']['corners'], 'Unknown corners are dropped.' );
 verify_look( '' === $data->sanitize_menu( $family( 'glow', 'light', array( 'corners' => array( 'round' ) ) ) )['settings']['corners'], 'Non-scalar corners are dropped.' );
-verify_look( 'minimal' === $data->sanitize_menu( $family( 'swiss' ) )['settings']['look'] || '' === $data->sanitize_menu( $family( 'swiss' ) )['settings']['look'], 'An unknown look never errors.' );
+// A look this version doesn't know (say, saved by a later version, then downgraded) stays a family look: Minimal.
+verify_look( 'minimal' === $data->sanitize_menu( $family( 'swiss' ) )['settings']['look'], 'An unknown saved look becomes Minimal.' );
+verify_look( 'round' === $data->sanitize_menu( $family( 'swiss', 'light', array( 'corners' => 'round' ) ) )['settings']['corners'], 'An unknown saved look keeps its corners.' );
+verify_look( '' === $data->sanitize_menu( $family( '' ) )['settings']['look'], 'An older-style menu stays an older style.' );
+$swiss = ABMM_Data::resolve_look( array( 'look' => 'swiss', 'corners' => 'round' ) );
+verify_look( 'minimal' === $swiss['look'] && 'round' === $swiss['corners'], 'Rendering an unknown saved look uses Minimal and its corners.' );
+verify_look( 'glow' === ABMM_Data::resolve_look( array( 'look' => 'glow' ), array( 'look' => 'swiss' ) )['look'], 'An unknown placement look uses the menu look.' );
+verify_look( '' === ABMM_Data::resolve_look( array( 'look' => 'swiss', 'render_mode' => 'emm-classic' ) )['look'], 'Classic menus still ignore an unknown look.' );
 
 $soft_corners = array( 'look' => 'glow', 'corners' => 'soft' );
 verify_look( 'soft' === ABMM_Data::resolve_look( $soft_corners )['corners'], 'The menu corners are used.' );

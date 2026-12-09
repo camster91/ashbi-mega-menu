@@ -166,6 +166,20 @@ class ABMM_Data {
 	 *
 	 * @return string[]
 	 */
+	/**
+	 * A saved look: '' stays an older style; a look this version doesn't know
+	 * (for example one saved by a later version) stays a family look, Minimal.
+	 *
+	 * @param mixed $value Saved look.
+	 * @return string
+	 */
+	public static function saved_look( $value ) {
+		if ( ! is_string( $value ) || '' === $value ) {
+			return '';
+		}
+		return abmmk_kit_sanitize_look( $value, 'minimal' );
+	}
+
 	public static function looks() {
 		return array_keys( abmmk_kit_looks() );
 	}
@@ -851,7 +865,7 @@ class ABMM_Data {
 			return is_string( $value ) && in_array( $value, $allowed, true ) ? $value : '';
 		};
 		$looks = self::looks();
-		$look  = $pick( $overrides['look'] ?? '', $looks ) ?: $pick( $settings['look'] ?? '', $looks );
+		$look  = $pick( $overrides['look'] ?? '', $looks ) ?: self::saved_look( $settings['look'] ?? '' );
 		$theme = $pick( $overrides['theme'] ?? '', self::THEMES ) ?: ( $pick( $settings['theme'] ?? '', self::THEMES ) ?: 'light' );
 		if ( 'emm-classic' === ( $settings['render_mode'] ?? '' ) ) {
 			$look = '';
@@ -1390,7 +1404,7 @@ class ABMM_Data {
 				'uppercase_cats'    => ! empty( $s['uppercase_cats'] ),
 				'show_cat_desc'     => ! empty( $s['show_cat_desc'] ),
 				'panel_title_align' => $title_align,
-				'look'              => abmmk_kit_sanitize_look( $this->scalar_string( $s['look'] ?? '' ), '' ),
+				'look'              => self::saved_look( $this->scalar_string( $s['look'] ?? '' ) ),
 				'theme'             => in_array( $this->scalar_string( $s['theme'] ?? '' ), self::THEMES, true ) ? $this->scalar_string( $s['theme'] ) : 'light',
 				'look_accent'       => $this->sanitize_color( $s['look_accent'] ?? '' ) ?: '',
 				'look_colors'       => $this->sanitize_look_colors( $s['look_colors'] ?? array() ),

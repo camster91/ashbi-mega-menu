@@ -1296,7 +1296,8 @@
 			});
 		}
 		return {
-			look: FAMILY_LOOKS.indexOf(s.look) !== -1 ? s.look : '',
+			// '' is an older style; a look this version doesn't know is shown as Minimal, as on the site.
+			look: FAMILY_LOOKS.indexOf(s.look) !== -1 ? s.look : (typeof s.look === 'string' && s.look && FAMILY_LOOKS.indexOf('minimal') !== -1 ? 'minimal' : ''),
 			theme: FAMILY_THEMES.indexOf(s.theme) !== -1 ? s.theme : 'light',
 			corners: s.corners && FAMILY_CORNERS.indexOf(s.corners) !== -1 ? s.corners : '',
 			accent: typeof s.look_accent === 'string' ? s.look_accent : '',

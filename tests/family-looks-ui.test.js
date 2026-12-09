@@ -293,6 +293,11 @@ const hiddenField = ($, id) => $('#' + id).closest('.abmm-field').prop('hidden')
 		const saved2 = savedSettings($2, r2);
 		assert.equal(saved2.look, 'glow', 'The new look is saved.');
 		assert.equal(saved2.corners, 'round', 'Corners are saved.');
+		const { $: $5, requests: r5 } = await fixture(olderMenu({ look: 'swiss', corners: 'round' }));
+		assert.equal($5('#abmm-look').val(), 'minimal', 'A look this version does not know opens as Minimal, like the site shows it.');
+		const saved5 = savedSettings($5, r5);
+		assert.equal(saved5.look, 'minimal', 'Saving keeps it a family look.');
+		assert.equal(saved5.corners, 'round', 'And keeps its corners.');
 		const { $: $3, requests: r3 } = await fixture(olderMenu({ look: 'brutal', corners: 'soft' }));
 		assert.equal($3('input[name="abmm-corners"]:checked').val(), 'soft', 'Saved corners are shown.');
 		assert.equal(savedSettings($3, r3).corners, 'soft', 'Saving without changes keeps the corners.');

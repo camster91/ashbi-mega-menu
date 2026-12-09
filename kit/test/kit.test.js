@@ -241,3 +241,22 @@ test('Studio falls back to all seven looks', () => {
 	const js = src('studio.js');
 	for (const look of ['minimal', 'editorial', 'bold', 'glass', 'glow', 'brutal', 'aura']) assert.match(js, new RegExp("\\['" + look + "', '"));
 });
+
+test('Brutal\'s chosen pill keeps a visible outline and shadow on the accent fill', () => {
+	const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'front.css'), 'utf8');
+	const rule = css.match(/:where\(\.__P__-ui\[data-__P__-look="brutal"\]\) :where\(\.__P__-pill\[aria-pressed="true"\], \.__P__-pill\.is-active\) \{([^}]*)\}/);
+	assert.ok(rule, 'Brutal has a chosen-pill rule');
+	// currentColor there is the accent ink (white on cobalt), which vanishes on a light page.
+	assert.doesNotMatch(rule[1], /currentColor/);
+	assert.match(rule[1], /border-color:\s*CanvasText/);
+	assert.match(rule[1], /box-shadow:\s*2px 2px 0 CanvasText/);
+});
+
+test('Glow, Brutal and Aura paint Canvas-based cards, so their card text is CanvasText', () => {
+	const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'front.css'), 'utf8');
+	for (const look of ['glow', 'brutal', 'aura']) {
+		const block = css.match(new RegExp(':where\\(\\.__P__-ui\\[data-__P__-look="' + look + '"\\]\\) \\{([^}]*)\\}'));
+		assert.ok(block, look + ' has a light block');
+		assert.match(block[1], /--__P__-card-ink:\s*CanvasText/, look + ' card ink follows its Canvas card, not a dark theme\'s light text');
+	}
+});

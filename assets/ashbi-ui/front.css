@@ -72,6 +72,8 @@
 /* Glow: the "AI product" look. A soft accent light around each card. */
 :where(.abmmk-ui[data-abmmk-look="glow"]) {
 	--abmmk-card-bg: Canvas;
+	/* The card is Canvas-based, so its text follows Canvas, not a dark page's light text. */
+	--abmmk-card-ink: CanvasText;
 	--abmmk-card-border: 1px solid color-mix(in srgb, var(--abmmk-accent) 35%, transparent);
 	--abmmk-card-radius: 16px;
 	--abmmk-card-shadow: 0 0 0 1px color-mix(in srgb, var(--abmmk-accent) 12%, transparent), 0 18px 50px -18px color-mix(in srgb, var(--abmmk-accent) 55%, transparent);
@@ -81,6 +83,8 @@
 /* Brutal: thick ink outlines, a hard offset shadow, flat tinted fills. */
 :where(.abmmk-ui[data-abmmk-look="brutal"]) {
 	--abmmk-card-bg: color-mix(in srgb, var(--abmmk-accent) 14%, Canvas);
+	/* The card is Canvas-based, so its text follows Canvas, not a dark page's light text. */
+	--abmmk-card-ink: CanvasText;
 	--abmmk-card-border: 2px solid currentColor;
 	--abmmk-card-radius: 0;
 	--abmmk-card-shadow: 4px 4px 0 currentColor;
@@ -92,6 +96,8 @@
 /* Aura: soft pastel accent light behind airy, round cards. */
 :where(.abmmk-ui[data-abmmk-look="aura"]) {
 	--abmmk-card-bg: color-mix(in srgb, var(--abmmk-accent) 8%, Canvas);
+	/* The card is Canvas-based, so its text follows Canvas, not a dark page's light text. */
+	--abmmk-card-ink: CanvasText;
 	--abmmk-card-image: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--abmmk-accent) 16%, Canvas), color-mix(in srgb, var(--abmmk-accent) 5%, Canvas) 70%);
 	--abmmk-card-border: 0;
 	--abmmk-card-radius: 24px;
@@ -397,7 +403,9 @@
 }
 
 :where(.abmmk-ui[data-abmmk-look="brutal"]) :where(.abmmk-pill[aria-pressed="true"], .abmmk-pill.is-active) {
-	border-color: currentColor;
+	/* Page ink, not the text colour: on the accent fill that is the accent ink, which can vanish on the page. */
+	border-color: CanvasText;
+	box-shadow: 2px 2px 0 CanvasText;
 }
 
 :where(.abmmk-button) {
