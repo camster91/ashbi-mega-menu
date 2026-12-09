@@ -163,7 +163,8 @@ foreach ( array( 'glow', 'brutal', 'aura' ) as $look ) {
 		$abmm_e2e_page( "e2e-look-{$look}-yellow-{$theme}", '[ashbi_mega_menu id="' . $yellow_id . '" look="' . $look . '" theme="' . $theme . '"]' );
 	}
 }
-$corners_id = $abmm_family_menu( 'E2E corners menu', array( 'look' => 'brutal', 'theme' => 'light', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'corners' => 'round' ) );
+// Not full width: a full-width panel runs edge to edge and is always square.
+$corners_id = $abmm_family_menu( 'E2E corners menu', array( 'look' => 'brutal', 'theme' => 'light', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'corners' => 'round', 'full_width' => false ) );
 $abmm_e2e_page( 'e2e-corners-round', '[ashbi_mega_menu id="' . $corners_id . '"]' );
 $abmm_e2e_page( 'e2e-corners-sharp', '[ashbi_mega_menu id="' . $corners_id . '" look="aura" corners="sharp"]' );
 $transparent_dark_id = $abmm_family_menu( 'E2E transparent dark menu', array( 'look' => 'minimal', 'theme' => 'dark', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'header_transparent' => true ) );
