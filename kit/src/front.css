@@ -24,6 +24,7 @@
 	/* The text colour always contrasts with what is behind it. */
 	--__P__-focus: currentColor;
 	--__P__-card-bg: transparent;
+	--__P__-card-image: none;
 	--__P__-card-ink: inherit;
 	--__P__-card-border: 1px solid var(--__P__-border);
 	--__P__-card-radius: var(--__P__-radius);
@@ -68,6 +69,37 @@
 	--__P__-card-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px rgb(0 0 0 / 0.08);
 }
 
+/* Glow: the "AI product" look. A soft accent light around each card. */
+:where(.__P__-ui[data-__P__-look="glow"]) {
+	--__P__-card-bg: Canvas;
+	--__P__-card-border: 1px solid color-mix(in srgb, var(--__P__-accent) 35%, transparent);
+	--__P__-card-radius: 16px;
+	--__P__-card-shadow: 0 0 0 1px color-mix(in srgb, var(--__P__-accent) 12%, transparent), 0 18px 50px -18px color-mix(in srgb, var(--__P__-accent) 55%, transparent);
+	--__P__-pill-border: 1px solid color-mix(in srgb, var(--__P__-accent) 35%, transparent);
+}
+
+/* Brutal: thick ink outlines, a hard offset shadow, flat tinted fills. */
+:where(.__P__-ui[data-__P__-look="brutal"]) {
+	--__P__-card-bg: color-mix(in srgb, var(--__P__-accent) 14%, Canvas);
+	--__P__-card-border: 2px solid currentColor;
+	--__P__-card-radius: 0;
+	--__P__-card-shadow: 4px 4px 0 currentColor;
+	--__P__-pill: 0;
+	--__P__-pill-bg: Canvas;
+	--__P__-pill-border: 2px solid currentColor;
+}
+
+/* Aura: soft pastel accent light behind airy, round cards. */
+:where(.__P__-ui[data-__P__-look="aura"]) {
+	--__P__-card-bg: color-mix(in srgb, var(--__P__-accent) 8%, Canvas);
+	--__P__-card-image: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--__P__-accent) 16%, Canvas), color-mix(in srgb, var(--__P__-accent) 5%, Canvas) 70%);
+	--__P__-card-border: 0;
+	--__P__-card-radius: 24px;
+	--__P__-card-shadow: 0 12px 40px -16px color-mix(in srgb, var(--__P__-accent) 35%, transparent);
+	--__P__-pill-bg: color-mix(in srgb, var(--__P__-accent) 8%, Canvas);
+	--__P__-pill-border: 1px solid transparent;
+}
+
 /* ---- Theme: light inherits the page; dark and auto paint their own ---- */
 :where(.__P__-ui[data-__P__-theme="dark"]) {
 	color-scheme: dark;
@@ -90,6 +122,23 @@
 	--__P__-card-bg: var(--__P__-accent);
 }
 
+:where(.__P__-ui[data-__P__-theme="dark"][data-__P__-look="glow"]) {
+	--__P__-card-bg: color-mix(in srgb, Canvas 8%, #0e0f14);
+	--__P__-card-border: 1px solid color-mix(in srgb, var(--__P__-accent) 45%, transparent);
+	--__P__-card-shadow: 0 0 0 1px color-mix(in srgb, var(--__P__-accent) 20%, transparent), 0 18px 60px -12px color-mix(in srgb, var(--__P__-accent) 65%, transparent);
+}
+
+:where(.__P__-ui[data-__P__-theme="dark"][data-__P__-look="brutal"]) {
+	--__P__-card-bg: color-mix(in srgb, var(--__P__-accent) 22%, Canvas);
+}
+
+:where(.__P__-ui[data-__P__-theme="dark"][data-__P__-look="aura"]) {
+	--__P__-card-bg: color-mix(in srgb, var(--__P__-accent) 14%, #14151b);
+	--__P__-card-image: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--__P__-accent) 22%, #14151b), #14151b 70%);
+	--__P__-card-shadow: 0 12px 40px -16px rgb(0 0 0 / 0.6);
+	--__P__-pill-bg: color-mix(in srgb, var(--__P__-accent) 14%, #14151b);
+}
+
 /* Auto on a dark system: the same cards as Dark, look by look. */
 @media (prefers-color-scheme: dark) {
 	:where(.__P__-ui[data-__P__-theme="auto"]) {
@@ -109,6 +158,23 @@
 
 	:where(.__P__-ui[data-__P__-theme="auto"][data-__P__-look="bold"]) {
 		--__P__-card-bg: var(--__P__-accent);
+	}
+
+	:where(.__P__-ui[data-__P__-theme="auto"][data-__P__-look="glow"]) {
+		--__P__-card-bg: color-mix(in srgb, Canvas 8%, #0e0f14);
+		--__P__-card-border: 1px solid color-mix(in srgb, var(--__P__-accent) 45%, transparent);
+		--__P__-card-shadow: 0 0 0 1px color-mix(in srgb, var(--__P__-accent) 20%, transparent), 0 18px 60px -12px color-mix(in srgb, var(--__P__-accent) 65%, transparent);
+	}
+
+	:where(.__P__-ui[data-__P__-theme="auto"][data-__P__-look="brutal"]) {
+		--__P__-card-bg: color-mix(in srgb, var(--__P__-accent) 22%, Canvas);
+	}
+
+	:where(.__P__-ui[data-__P__-theme="auto"][data-__P__-look="aura"]) {
+		--__P__-card-bg: color-mix(in srgb, var(--__P__-accent) 14%, #14151b);
+		--__P__-card-image: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--__P__-accent) 22%, #14151b), #14151b 70%);
+		--__P__-card-shadow: 0 12px 40px -16px rgb(0 0 0 / 0.6);
+		--__P__-pill-bg: color-mix(in srgb, var(--__P__-accent) 14%, #14151b);
 	}
 }
 
@@ -222,6 +288,7 @@
 /* ---- Components -------------------------------------------------------- */
 :where(.__P__-card) {
 	background: var(--__P__-card-bg);
+	background-image: var(--__P__-card-image);
 	border: var(--__P__-card-border);
 	border-radius: var(--__P__-card-radius);
 	box-shadow: var(--__P__-card-shadow);
@@ -313,6 +380,26 @@
 	font-weight: 600;
 }
 
+/* Glow: the chosen pill glows in the accent. */
+:where(.__P__-ui[data-__P__-look="glow"]) :where(.__P__-pill[aria-pressed="true"], .__P__-pill.is-active) {
+	box-shadow: 0 0 18px -4px color-mix(in srgb, var(--__P__-accent) 70%, transparent);
+}
+
+/* Brutal: pills carry the hard shadow and lift a little on hover and focus. */
+:where(.__P__-ui[data-__P__-look="brutal"]) :where(.__P__-pill) {
+	box-shadow: 2px 2px 0 currentColor;
+	transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+:where(.__P__-ui[data-__P__-look="brutal"]) :where(.__P__-pill:hover, .__P__-pill:focus-visible) {
+	box-shadow: 4px 4px 0 currentColor;
+	transform: translate(-2px, -2px);
+}
+
+:where(.__P__-ui[data-__P__-look="brutal"]) :where(.__P__-pill[aria-pressed="true"], .__P__-pill.is-active) {
+	border-color: currentColor;
+}
+
 :where(.__P__-button) {
 	align-items: center;
 	background: var(--__P__-accent);
@@ -372,6 +459,28 @@
 	margin-block-end: 4px;
 }
 
+/* ---- Corners: overrides the look's corners. Must stay after every look rule. */
+:where(.__P__-ui[data-__P__-corners="sharp"]) {
+	--__P__-card-radius: 0;
+	--__P__-radius: 0px;
+	--__P__-radius-lg: 0;
+	--__P__-pill: 0;
+}
+
+:where(.__P__-ui[data-__P__-corners="soft"]) {
+	--__P__-card-radius: 8px;
+	--__P__-radius: 8px;
+	--__P__-radius-lg: 8px;
+	--__P__-pill: 8px;
+}
+
+:where(.__P__-ui[data-__P__-corners="round"]) {
+	--__P__-card-radius: 24px;
+	--__P__-radius: 16px;
+	--__P__-radius-lg: 24px;
+	--__P__-pill: 999px;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	:where(.__P__-ui) *,
 	:where(.__P__-ui) *::before,
@@ -380,10 +489,19 @@
 		scroll-behavior: auto !important;
 		transition-duration: 0.01ms !important;
 	}
+
+	:where(.__P__-ui[data-__P__-look="brutal"]) :where(.__P__-pill:hover, .__P__-pill:focus-visible) {
+		transform: none;
+	}
 }
 
 @media (forced-colors: active) {
 	:where(.__P__-card, .__P__-pill, .__P__-button) {
 		border: 1px solid CanvasText;
+	}
+
+	:where(.__P__-ui[data-__P__-look="glow"], .__P__-ui[data-__P__-look="brutal"], .__P__-ui[data-__P__-look="aura"]) :where(.__P__-card, .__P__-pill, .__P__-button) {
+		background-image: none;
+		box-shadow: none;
 	}
 }

@@ -169,3 +169,75 @@ test('two plugins\' looks.php load side by side', { skip: !hasPhp }, () => {
 	const result = runPhp([path.join(a, 'looks.php'), path.join(b, 'looks.php')], 'echo count( ashbpg_kit_looks() ) . "," . count( ashbte_kit_looks() );');
 	assert.strictEqual(result, '7,7');
 });
+
+// ---- 1.1.0: Glow, Brutal, Aura and Corners ------------------------------
+const NEW_LOOKS = ['glow', 'brutal', 'aura'];
+const block = (css, head) => {
+	const start = css.indexOf(head);
+	if (start < 0) return '';
+	let depth = 0;
+	for (let i = css.indexOf('{', start); i < css.length; i++) {
+		if (css[i] === '{') depth++;
+		else if (css[i] === '}' && --depth === 0) return css.slice(start, i + 1);
+	}
+	return css.slice(start);
+};
+
+test('each new look has light, dark and auto rules', () => {
+	const css = src('front.css');
+	const dark = block(css, '@media (prefers-color-scheme: dark)');
+	for (const look of NEW_LOOKS) {
+		assert.ok(css.includes(':where(.__P__-ui[data-__P__-look="' + look + '"])'), look + ' light');
+		assert.ok(css.includes(':where(.__P__-ui[data-__P__-theme="dark"][data-__P__-look="' + look + '"])'), look + ' dark');
+		assert.ok(dark.includes(':where(.__P__-ui[data-__P__-theme="auto"][data-__P__-look="' + look + '"])'), look + ' auto');
+	}
+});
+
+test('corners rules come after every look rule', () => {
+	const css = src('front.css');
+	const body = css.slice(0, css.indexOf('@media (prefers-reduced-motion: reduce)'));
+	const firstCorners = body.indexOf('data-__P__-corners');
+	assert.ok(firstCorners > 0, 'no corners rules before the guards');
+	assert.ok(firstCorners > body.lastIndexOf('data-__P__-look='), 'a look rule follows the corners rules');
+	for (const value of ['sharp', 'soft', 'round']) {
+		assert.match(body, new RegExp(':where\\(\\.__P__-ui\\[data-__P__-corners="' + value + '"\\]\\)\\s*\\{[^}]*--__P__-card-radius'), value);
+	}
+	assert.match(body, /\[data-__P__-corners="sharp"\]\)\s*\{[^}]*--__P__-pill:\s*0/);
+	assert.match(body, /\[data-__P__-corners="round"\]\)\s*\{[^}]*--__P__-card-radius:\s*24px[^}]*--__P__-pill:\s*999px/);
+});
+
+test('Brutal nudge is off under reduced motion', () => {
+	const reduce = block(src('front.css'), '@media (prefers-reduced-motion: reduce)');
+	assert.match(reduce, /data-__P__-look="brutal"[^{]*\{[^}]*transform:\s*none/);
+});
+
+test('forced colours drop the new looks\' shadows and gradients', () => {
+	const forced = block(src('front.css'), '@media (forced-colors: active)');
+	for (const look of NEW_LOOKS) assert.ok(forced.includes('data-__P__-look="' + look + '"'), look);
+	assert.match(forced, /box-shadow:\s*none/);
+	assert.match(forced, /background-image:\s*none/);
+});
+
+test('new looks never set fonts or text colour (except accent-ink on a fill)', () => {
+	const css = src('front.css');
+	const rules = css.match(/[^{}]*data-__P__-look="(glow|brutal|aura)"[^{]*\{[^}]*\}/g) || [];
+	assert.ok(rules.length >= 9);
+	for (const rule of rules) {
+		assert.doesNotMatch(rule, /font-(family|size)/, rule);
+		for (const m of rule.match(/(^|[;{\s])color:\s*[^;]+/g) || []) assert.match(m, /var\(--__P__-accent-ink\)/, rule);
+	}
+});
+
+test('Aura\'s gradient lives in its own token, so card-bg stays a colour plugins can use', () => {
+	const css = src('front.css');
+	assert.match(css, /:where\(\.__P__-card\) \{[^}]*background-image:\s*var\(--__P__-card-image\)/);
+	assert.match(css, /:where\(\.__P__-ui\) \{[^}]*--__P__-card-image:\s*none/);
+	const aura = css.match(/:where\(\.__P__-ui\[data-__P__-look="aura"\]\) \{[^}]*\}/)[0];
+	assert.doesNotMatch(aura.match(/--__P__-card-bg:[^;]*/)[0], /gradient/);
+	assert.match(aura, /--__P__-card-image:\s*radial-gradient/);
+});
+
+test('Studio falls back to all seven looks', () => {
+	const js = src('studio.js');
+	for (const look of ['minimal', 'editorial', 'bold', 'glass', 'glow', 'brutal', 'aura']) assert.match(js, new RegExp("\\['" + look + "', '"));
+});
