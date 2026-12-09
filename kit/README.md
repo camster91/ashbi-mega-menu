@@ -16,7 +16,7 @@ This folder is source only. It is not part of the Mega Menu ZIP.
 ## Add it to a plugin
 
 ```sh
-node kit/build.js --prefix ashbpg --out ../ashbi-portfolio-grid/assets/ashbi-ui
+node kit/build.js --prefix ashbpg --domain ashbi-portfolio-grid --out ../ashbi-portfolio-grid/assets/ashbi-ui
 ```
 
 Each plugin ships its own prefixed copy. With two Ashbi plugins active, `.ashbpg-card` and `.ashbte-card` never clash, and each plugin can update on its own schedule.
