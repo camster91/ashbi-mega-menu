@@ -192,6 +192,9 @@ class ABMM_Admin {
 				'restUrl'   => rest_url( ABMM_Import_Export::REST_NAMESPACE ),
 				'restNonce' => wp_create_nonce( 'wp_rest' ),
 				'userId'    => get_current_user_id(),
+				// The shared kit list of looks and corners, as [ value, label, hint ] rows.
+				'looks'     => abmmk_kit_options( 'looks' ),
+				'corners'   => abmmk_kit_options( 'corners' ),
 				// The phone and tablet previews load the live stylesheet and script
 				// in a frame at the device width, so its media queries apply.
 				'previewAssets' => array(

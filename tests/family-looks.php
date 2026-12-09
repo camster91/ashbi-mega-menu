@@ -93,7 +93,7 @@ $base = array( 'title' => 'Main', 'items' => array( array( 'id' => 'products', '
 
 // ---- Settings ----------------------------------------------------------------
 
-verify_look( array( 'minimal', 'editorial', 'bold', 'glass' ) === ABMM_Data::LOOKS, 'The four family looks, in order.' );
+verify_look( array( 'minimal', 'editorial', 'bold', 'glass', 'glow', 'brutal', 'aura' ) === ABMM_Data::looks(), 'The seven family looks, in order, from the kit list.' );
 verify_look( array( 'light', 'dark', 'auto' ) === ABMM_Data::THEMES, 'The three themes, in order.' );
 verify_look( '#2457ff' === ABMM_Data::FAMILY_ACCENT, 'Cobalt is the family accent.' );
 
@@ -150,9 +150,9 @@ verify_look( $expect === $compare, 'Switching back restores the older style exac
 
 // resolve_look().
 $menu_bold = array( 'look' => 'bold', 'theme' => 'dark', 'look_accent' => '#123456', 'accent' => '#1a73e8' );
-verify_look( array( 'look' => 'bold', 'theme' => 'dark', 'accent' => '#123456' ) === ABMM_Data::resolve_look( $menu_bold ), 'The menu decides when nothing overrides it.' );
-verify_look( array( 'look' => 'glass', 'theme' => 'auto', 'accent' => '#123456' ) === ABMM_Data::resolve_look( $menu_bold, array( 'look' => 'glass', 'theme' => 'auto' ) ), 'A placement override wins.' );
-verify_look( array( 'look' => 'bold', 'theme' => 'dark', 'accent' => '#123456' ) === ABMM_Data::resolve_look( $menu_bold, array( 'look' => '', 'theme' => 'sepia' ) ), 'Empty or unknown overrides use the menu.' );
+verify_look( array( 'look' => 'bold', 'theme' => 'dark', 'accent' => '#123456', 'corners' => '' ) === ABMM_Data::resolve_look( $menu_bold ), 'The menu decides when nothing overrides it.' );
+verify_look( array( 'look' => 'glass', 'theme' => 'auto', 'accent' => '#123456', 'corners' => '' ) === ABMM_Data::resolve_look( $menu_bold, array( 'look' => 'glass', 'theme' => 'auto' ) ), 'A placement override wins.' );
+verify_look( array( 'look' => 'bold', 'theme' => 'dark', 'accent' => '#123456', 'corners' => '' ) === ABMM_Data::resolve_look( $menu_bold, array( 'look' => '', 'theme' => 'sepia' ) ), 'Empty or unknown overrides use the menu.' );
 verify_look( 'glass' === ABMM_Data::resolve_look( array( 'look' => '', 'accent' => '#c2410c' ), array( 'look' => 'glass' ) )['look'], 'An override can put an older-style menu in a family look.' );
 verify_look( '#c2410c' === ABMM_Data::resolve_look( array( 'look' => '', 'accent' => '#c2410c' ), array( 'look' => 'glass' ) )['accent'], 'Without a look accent, the menu accent is used.' );
 verify_look( '#2457ff' === ABMM_Data::resolve_look( array( 'look' => 'minimal' ) )['accent'], 'Without any accent, cobalt is used.' );
@@ -220,6 +220,20 @@ $style_of = static function ( $html ) {
 $classes_of = static function ( $html ) {
 	return preg_match( '/<div class="(abmm-header[^"]*)"/', $html, $m ) ? $m[1] : '';
 };
+
+// A family-look menu with no corners renders exactly as before Corners (fixture captured from main).
+foreach ( array( 'glass' => 'dark', 'minimal' => 'light' ) as $fixture_look => $fixture_theme ) {
+	$html = preg_replace( '/abmm-col-title-[0-9a-f]+/', 'abmm-col-title-ID', $render_menu( $family( $fixture_look, $fixture_theme ) ) );
+	if ( getenv( 'ABMM_CAPTURE_FAMILY' ) ) {
+		file_put_contents( "$fixtures/family-$fixture_look.html", $html );
+		continue;
+	}
+	verify_look( file_get_contents( "$fixtures/family-$fixture_look.html" ) === $html, "A $fixture_look menu without corners renders exactly as before." );
+}
+if ( getenv( 'ABMM_CAPTURE_FAMILY' ) ) {
+	echo "Captured family fixtures.\n";
+	exit( 0 );
+}
 
 $bold = $render_menu( $family( 'bold', 'dark', array( 'look_accent' => '#ffd400' ) ) );
 verify_look( false !== strpos( $classes_of( $bold ), 'abmmk-ui' ) && false !== strpos( $classes_of( $bold ), 'abmm-family' ), 'A family look adds the kit wrapper classes.' );
@@ -364,7 +378,6 @@ $widget->test_register();
 foreach ( array( 'abmm_look', 'abmm_theme' ) as $control ) {
 	verify_look( isset( $widget->controls[ $control ] ) && '' === $widget->controls[ $control ]['default'] && 'style' === ( $widget->controls[ $control ]['tab'] ?? '' ), "The Elementor widget has a '$control' control on the Style tab, empty by default." );
 }
-verify_look( array( '', 'minimal', 'editorial', 'bold', 'glass' ) === array_keys( $widget->controls['abmm_look']['options'] ?? array() ), 'The Elementor look list is the menu setting, then the four looks.' );
 verify_look( array( '', 'light', 'dark', 'auto' ) === array_keys( $widget->controls['abmm_theme']['options'] ?? array() ), 'The Elementor theme list is the menu setting, then the three themes.' );
 $widget->settings = array( 'menu_id' => 'p', 'abmm_look' => 'bold', 'abmm_theme' => 'auto' );
 $store( $soft );
@@ -372,3 +385,49 @@ $html = $widget->test_render();
 verify_look( false !== strpos( $html, 'data-abmmk-look="bold"' ) && false !== strpos( $html, 'data-abmmk-theme="auto"' ), 'Elementor look and theme reach the menu.' );
 
 echo "Family looks: placement passed.\n";
+
+// ---- Corners and the new looks -----------------------------------------------------
+
+foreach ( array( 'glow', 'brutal', 'aura' ) as $new_look ) {
+	verify_look( $new_look === $data->sanitize_menu( $family( $new_look ) )['settings']['look'], "The $new_look look is saved." );
+}
+verify_look( '' === ABMM_Data::default_settings()['corners'], 'Corners default to the look default.' );
+$cornered = $data->sanitize_menu( $family( 'glow', 'light', array( 'corners' => 'round' ) ) );
+verify_look( 'round' === $cornered['settings']['corners'], 'Saved corners are kept.' );
+verify_look( '' === $data->sanitize_menu( $family( 'glow', 'light', array( 'corners' => 'swiss' ) ) )['settings']['corners'], 'Unknown corners are dropped.' );
+verify_look( '' === $data->sanitize_menu( $family( 'glow', 'light', array( 'corners' => array( 'round' ) ) ) )['settings']['corners'], 'Non-scalar corners are dropped.' );
+verify_look( 'minimal' === $data->sanitize_menu( $family( 'swiss' ) )['settings']['look'] || '' === $data->sanitize_menu( $family( 'swiss' ) )['settings']['look'], 'An unknown look never errors.' );
+
+$soft_corners = array( 'look' => 'glow', 'corners' => 'soft' );
+verify_look( 'soft' === ABMM_Data::resolve_look( $soft_corners )['corners'], 'The menu corners are used.' );
+verify_look( 'soft' === ABMM_Data::resolve_look( $soft_corners, array( 'corners' => '' ) )['corners'], 'An empty placement corners uses the menu setting.' );
+verify_look( 'round' === ABMM_Data::resolve_look( $soft_corners, array( 'corners' => 'round' ) )['corners'], 'A placement corners wins.' );
+verify_look( 'soft' === ABMM_Data::resolve_look( $soft_corners, array( 'corners' => 'swiss' ) )['corners'], 'An unknown placement corners uses the menu setting.' );
+verify_look( '' === ABMM_Data::resolve_look( array( 'look' => 'glow', 'corners' => 'swiss' ) )['corners'], 'Unknown saved corners are ignored.' );
+verify_look( '' === ABMM_Data::resolve_look( array( 'look' => '', 'corners' => 'round' ) )['corners'], 'An older-style menu ignores corners.' );
+verify_look( '' === ABMM_Data::resolve_look( array( 'look' => 'glow', 'corners' => 'round', 'render_mode' => 'emm-classic' ), array( 'corners' => 'round' ) )['corners'], 'A Classic menu ignores corners.' );
+
+verify_look( false !== strpos( $render_menu( $family( 'aura', 'light', array( 'corners' => 'round' ) ) ), 'data-abmmk-corners="round"' ), 'Saved corners are on the wrapper.' );
+verify_look( false === strpos( $render_menu( $family( 'aura' ) ), 'data-abmmk-corners' ), 'No corners, no attribute.' );
+$older_round = $older_menu( 'soft' );
+$older_round['settings']['corners'] = 'round';
+verify_look( false === strpos( $render_menu( $older_round ), 'corners' ), 'An older-style menu never prints corners.' );
+
+$store( $family( 'brutal', 'light', array( 'corners' => 'soft' ) ) );
+verify_look( false !== strpos( ABMM_Shortcode::instance()->shortcode( array( 'id' => 'p' ) ), 'data-abmmk-corners="soft"' ), 'A shortcode without corners= uses the menu corners.' );
+$store( $family( 'brutal', 'light', array( 'corners' => 'soft' ) ) );
+verify_look( false !== strpos( ABMM_Shortcode::instance()->shortcode( array( 'id' => 'p', 'corners' => 'sharp' ) ), 'data-abmmk-corners="sharp"' ), 'The shortcode corners= wins.' );
+$store( $family( 'brutal', 'light', array( 'corners' => 'soft' ) ) );
+verify_look( false !== strpos( ABMM_Block::instance()->render_block( array( 'menuId' => 'p', 'corners' => 'round' ), '', null ), 'data-abmmk-corners="round"' ), 'Block corners reach the menu.' );
+verify_look( array( 'type' => 'string', 'default' => '' ) === ( $block_json['attributes']['corners'] ?? null ) && $block_json['attributes']['corners'] === ( $built_json['attributes']['corners'] ?? null ), 'The block has a corners attribute, empty by default, in source and build.' );
+verify_look( false !== strpos( $edit_js, 'setAttributes({ corners:' ), 'The block editor offers a corners picker.' );
+verify_look( false === strpos( $edit_js, "value: 'editorial'" ), 'The block editor reads looks from the kit list.' );
+$widget = new ABMM_Elementor_Widget();
+$widget->test_register();
+verify_look( array( '', 'minimal', 'editorial', 'bold', 'glass', 'glow', 'brutal', 'aura' ) === array_keys( $widget->controls['abmm_look']['options'] ?? array() ), 'The Elementor look list is the menu setting, then the seven looks.' );
+verify_look( array( '', 'sharp', 'soft', 'round' ) === array_keys( $widget->controls['abmm_corners']['options'] ?? array() ) && '' === $widget->controls['abmm_corners']['default'], 'The Elementor corners list is the menu setting, then sharp, soft, round.' );
+$widget->settings = array( 'menu_id' => 'p', 'abmm_corners' => 'sharp' );
+$store( $family( 'brutal', 'light', array( 'corners' => 'soft' ) ) );
+verify_look( false !== strpos( $widget->test_render(), 'data-abmmk-corners="sharp"' ), 'Elementor corners reach the menu.' );
+
+echo "Family looks: corners passed.\n";

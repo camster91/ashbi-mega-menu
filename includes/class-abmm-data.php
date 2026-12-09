@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// The shared Ashbi look list (kit 1.1.0): every look and corner option the menu offers.
+require_once dirname( __DIR__ ) . '/assets/ashbi-ui/looks.php';
+
 class ABMM_Data {
 
 	/**
@@ -151,18 +154,25 @@ class ABMM_Data {
 		);
 	}
 
-	/**
-	 * Name of the options row that serializes collection writes on this site.
-	 */
-	/** The four Ashbi family looks (kit/DESIGN-SYSTEM.md). An empty look is a menu's older style. */
-	const LOOKS = array( 'minimal', 'editorial', 'bold', 'glass' );
-
 	/** Family-look themes. Light inherits the page; auto follows the visitor's colour scheme. */
 	const THEMES = array( 'light', 'dark', 'auto' );
 
 	/** Default accent for new menus: Ashbi cobalt. */
 	const FAMILY_ACCENT = '#2457ff';
 
+	/**
+	 * The Ashbi family looks, from the shared kit list (assets/ashbi-ui/looks.php).
+	 * An empty look is a menu's older style.
+	 *
+	 * @return string[]
+	 */
+	public static function looks() {
+		return array_keys( abmmk_kit_looks() );
+	}
+
+	/**
+	 * Name of the options row that serializes collection writes on this site.
+	 */
 	const LOCK_OPTION = 'abmm_collection_lock';
 
 	/**
@@ -813,6 +823,7 @@ class ABMM_Data {
 			'theme'           => 'light',
 			'look_accent'     => '',
 			'look_colors'     => array(),
+			'corners'         => '',
 		);
 	}
 
@@ -830,8 +841,8 @@ class ABMM_Data {
 	 * The look, theme and accent one placement of a menu renders with.
 	 *
 	 * @param array $settings  Menu settings.
-	 * @param array $overrides Placement choices: 'look' and 'theme'; empty or unknown values use the menu's own.
-	 * @return array{look:string,theme:string,accent:string}
+	 * @param array $overrides Placement choices: 'look', 'theme' and 'corners'; empty or unknown values use the menu's own.
+	 * @return array{look:string,theme:string,accent:string,corners:string}
 	 */
 	public static function resolve_look( $settings, $overrides = array() ) {
 		$settings  = is_array( $settings ) ? $settings : array();
@@ -839,7 +850,8 @@ class ABMM_Data {
 		$pick      = static function ( $value, $allowed ) {
 			return is_string( $value ) && in_array( $value, $allowed, true ) ? $value : '';
 		};
-		$look  = $pick( $overrides['look'] ?? '', self::LOOKS ) ?: $pick( $settings['look'] ?? '', self::LOOKS );
+		$looks = self::looks();
+		$look  = $pick( $overrides['look'] ?? '', $looks ) ?: $pick( $settings['look'] ?? '', $looks );
 		$theme = $pick( $overrides['theme'] ?? '', self::THEMES ) ?: ( $pick( $settings['theme'] ?? '', self::THEMES ) ?: 'light' );
 		if ( 'emm-classic' === ( $settings['render_mode'] ?? '' ) ) {
 			$look = '';
@@ -848,7 +860,9 @@ class ABMM_Data {
 			return is_string( $value ) && preg_match( '/^#([A-Fa-f0-9]{3}){1,2}$/', $value ) ? $value : '';
 		};
 		$accent = $hex( $settings['look_accent'] ?? '' ) ?: ( $hex( $settings['accent'] ?? '' ) ?: self::FAMILY_ACCENT );
-		return array( 'look' => $look, 'theme' => $theme, 'accent' => $accent );
+		// Corners belong to family looks: an older style or a Classic menu never gets them.
+		$corners = '' === $look ? '' : ( abmmk_kit_sanitize_corners( $overrides['corners'] ?? '' ) ?: abmmk_kit_sanitize_corners( $settings['corners'] ?? '' ) );
+		return array( 'look' => $look, 'theme' => $theme, 'accent' => $accent, 'corners' => $corners );
 	}
 
 	/**
@@ -1376,10 +1390,11 @@ class ABMM_Data {
 				'uppercase_cats'    => ! empty( $s['uppercase_cats'] ),
 				'show_cat_desc'     => ! empty( $s['show_cat_desc'] ),
 				'panel_title_align' => $title_align,
-				'look'              => in_array( $this->scalar_string( $s['look'] ?? '' ), self::LOOKS, true ) ? $this->scalar_string( $s['look'] ) : '',
+				'look'              => abmmk_kit_sanitize_look( $this->scalar_string( $s['look'] ?? '' ), '' ),
 				'theme'             => in_array( $this->scalar_string( $s['theme'] ?? '' ), self::THEMES, true ) ? $this->scalar_string( $s['theme'] ) : 'light',
 				'look_accent'       => $this->sanitize_color( $s['look_accent'] ?? '' ) ?: '',
 				'look_colors'       => $this->sanitize_look_colors( $s['look_colors'] ?? array() ),
+				'corners'           => abmmk_kit_sanitize_corners( $s['corners'] ?? '' ),
 			),
 		);
 		$menu['cta']   = array_merge( $menu['cta'], $this->sanitize_link_meta( $cta ) );

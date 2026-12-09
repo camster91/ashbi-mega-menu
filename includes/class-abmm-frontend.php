@@ -396,7 +396,7 @@ class ABMM_Frontend {
 		// product profile so mobile sizing and context suppression remain
 		// consistent for shortcode/widget placements that do not pass context=page.
 		$has_product_identity = $profile || ( ! empty( $brand['product_text'] ) && ! empty( $brand['show'] ) );
-		$family = ABMM_Data::resolve_look( $settings, array( 'look' => $args['look'] ?? '', 'theme' => $args['theme'] ?? '' ) );
+		$family = ABMM_Data::resolve_look( $settings, array( 'look' => $args['look'] ?? '', 'theme' => $args['theme'] ?? '', 'corners' => $args['corners'] ?? '' ) );
 		if ( '' === $family['look'] ) {
 			$brand['use_dark_logo'] = 'dark' === ( $settings['preset'] ?? '' );
 		} else {
@@ -459,6 +459,9 @@ class ABMM_Frontend {
 			$classes[]    = 'abmmk-ui';
 			$classes[]    = 'abmm-family';
 			$family_attrs = sprintf( ' data-abmmk-look="%1$s" data-abmmk-theme="%2$s"', esc_attr( $family['look'] ), esc_attr( $family['theme'] ) );
+			if ( '' !== $family['corners'] ) {
+				$family_attrs .= sprintf( ' data-abmmk-corners="%s"', esc_attr( $family['corners'] ) );
+			}
 		}
 
 		ob_start();

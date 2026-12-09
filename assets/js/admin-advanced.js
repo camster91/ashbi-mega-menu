@@ -36,11 +36,12 @@
 
 		// Which look a menu uses is a choice, not a change from a default, so it never counts as active.
 		render_mode: { tier: 'internal', field: '#abmm-render-mode' },
-		// The family look, its theme and accent are choices too; look_colors are counted on their own.
+		// The family look, its theme, accent and corners are choices too; look_colors are counted on their own.
 		look: { tier: 'internal' },
 		theme: { tier: 'internal' },
 		look_accent: { tier: 'internal' },
 		look_colors: { tier: 'internal' },
+		corners: { tier: 'internal' },
 		presentation: { tier: 'internal' },
 		classic_origin: { tier: 'internal' },
 		// The phone scroll fix now applies to every Classic menu, so this does nothing.
