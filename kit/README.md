@@ -8,15 +8,16 @@ This folder is source only. It is not part of the Mega Menu ZIP.
 
 | File | What it does |
 | --- | --- |
-| `src/front.css` | Front-end tokens, the four presets (Minimal, Editorial, Bold, Glass), light, dark and auto themes, layouts (grid, masonry, bento, slider, list) and shared parts (card, pill, button, badge, avatar, placeholder). Every selector is inside `:where()`, so any theme can override it. |
+| `src/front.css` | Front-end tokens, the seven looks (Minimal, Editorial, Bold, Glass, Glow, Brutal, Aura), Corners (sharp, soft, round), light, dark and auto themes, layouts (grid, masonry, bento, slider, list) and shared parts (card, pill, button, badge, avatar, placeholder). Every selector is inside `:where()`, so any theme can override it. |
 | `src/admin.css` | The Studio admin screen: header, tabs, cards, steps, live preview, inspector, presets, swatches and the "Add to your site" box. |
 | `src/studio.js` | The builder. Give it a list of fields and it draws the controls, writes the shortcode as you change them, and loads a live preview from your plugin. It has no dependencies. |
-| `build.js` | Copies the kit into a plugin and swaps `__P__` for that plugin's prefix. |
+| `src/looks.php` | The one list of looks and corner options, with translatable labels. Defines `<prefix>_kit_looks()`, `_kit_corners()`, `_kit_sanitize_look()`, `_kit_sanitize_corners()` and `_kit_options()`. Every setting, block, widget, shortcode and Studio reads it: never copy the list into a plugin. |
+| `build.js` | Copies the kit into a plugin and swaps `__P__` for that plugin's prefix and `__DOMAIN__` for its text domain. |
 
 ## Add it to a plugin
 
 ```sh
-node kit/build.js --prefix ashbpg --out ../ashbi-portfolio-grid/assets/ashbi-ui
+node kit/build.js --prefix ashbpg --domain ashbi-portfolio-grid --out ../ashbi-portfolio-grid/assets/ashbi-ui
 ```
 
 Each plugin ships its own prefixed copy. With two Ashbi plugins active, `.ashbpg-card` and `.ashbte-card` never clash, and each plugin can update on its own schedule.
@@ -50,9 +51,22 @@ window.ashbpgStudio.init(document.getElementById('ashbpg-studio'), {
 
 The preview endpoint must check a nonce and the user's capability, sanitize every attribute, and return `wp_send_json_success( array( 'html' => do_shortcode( … ) ) )`.
 
+Include `assets/ashbi-ui/looks.php` once when the plugin loads. Pass `<prefix>_kit_options( 'looks' )` and `<prefix>_kit_options( 'corners' )` to JavaScript (blocks, Studio) instead of writing the list again.
+
+### Corners
+
+Print `data-<prefix>-corners="sharp|soft|round"` on the same wrapper as the look, only when it is set. Empty means the look's own corners.
+
+## Add a look
+
+1. Add it to `src/looks.php` (label and a short hint).
+2. Add its light, dark and auto rules to `src/front.css`, before the Corners rules, plus reduced-motion and forced-colours guards.
+3. Add it to the Studio fallback list in `src/studio.js` and to `test/kit.test.js`.
+4. Rebuild every plugin's kit and run each plugin's look and contrast tests.
+
 ## Shared shortcode attributes
 
-Use the same names in every plugin: `layout`, `columns`, `limit`, `look`, `theme`, `accent`, `filters`, `heading`, `class`. Keep older names working as aliases.
+Use the same names in every plugin: `layout`, `columns`, `limit`, `look`, `corners`, `theme`, `accent`, `filters`, `heading`, `class`. Keep older names working as aliases.
 
 ## Test
 
@@ -62,5 +76,6 @@ node --test kit/test/*.test.js
 
 ## Versions
 
+- **1.1.0**: three new looks: Glow (deep surfaces, soft accent light), Brutal (thick outlines, hard shadow) and Aura (soft pastel gradients, round corners). A Corners option (sharp, soft, round). `looks.php`: one shared, translatable list of looks for every plugin. `build.js` now needs `--domain`. Aura's gradient uses the new `--<prefix>-card-image` token, so `--<prefix>-card-bg` stays a plain colour.
 - **1.0.1**: the focus ring uses the text colour (the old light orange was under 3:1 on white), and sits inside pills and buttons. Auto on a dark system keeps the Bold, Editorial and Glass cards. Editorial keeps its accent rule over cards. The Studio's tablet and phone previews show those layouts (container queries), and the Studio says "Preview updated." instead of re-reading the whole preview. Pass an `updated` string in `i18n` to translate it.
 - **1.0.0**: first release.

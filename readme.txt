@@ -17,7 +17,7 @@ Ashbi Mega Menu helps you build a clear menu for your site, with no code. Start 
 **Simple to start**
 
 * Build your menu from pages you already have, from a template or from nothing.
-* Pick one of four looks (Minimal, Editorial, Bold or Glass) in light, dark or auto. They match every Ashbi plugin. Your current menus keep their style until you pick a look.
+* Pick one of seven looks (Minimal, Editorial, Bold, Glass, Glow, Brutal or Aura) in light, dark or auto, and choose sharp, soft or round corners. They match every Ashbi plugin. Your current menus keep their style until you pick a look.
 * See your menu on a computer, tablet and phone as you work.
 * Follow a short guide that recommends the best way to add the menu to your theme.
 * Replace your theme's menu in one click with "Use as my main menu". Preview it first, and press Undo to switch back.
@@ -65,7 +65,7 @@ Verified coverage and pending interactive tests: https://github.com/camster91/as
 == Frequently Asked Questions ==
 
 = How do I change my menu's look? =
-Open the menu and click Design. Pick a look (Minimal, Editorial, Bold or Glass), then Light, Dark or Auto. Auto follows each visitor's light or dark setting. The Accent color sets links and buttons. Menus made before version 1.5 keep their style under "Older styles" until you pick a look, and you can switch back at any time. A block, an Elementor widget or a shortcode such as [ashbi_mega_menu id="main" look="glass" theme="dark"] can use a different look on one page.
+Open the menu and click Design. Pick a look (Minimal, Editorial, Bold, Glass, Glow, Brutal or Aura), then Light, Dark or Auto. Corners can stay as the look has them, or be sharp, soft or round. Auto follows each visitor's light or dark setting. The Accent color sets links and buttons. Menus made before version 1.5 keep their style under "Older styles" until you pick a look, and you can switch back at any time. A block, an Elementor widget or a shortcode such as [ashbi_mega_menu id="main" look="glass" theme="dark"] can use a different look on one page, and corners="round" (or sharp or soft) changes its corners.
 
 = Will this replace my theme's menu? =
 Only if you ask it to. You choose where your menu goes. Remove your theme's old menu only after the new one works.
@@ -113,6 +113,11 @@ Your menus and settings stay, and they come back if you install it again. To rem
 6. Responsive mobile navigation open in Chrome, inside the Product section.
 
 == Changelog ==
+
+= Unreleased =
+* Three new looks: Glow (deep surfaces with a soft accent light), Brutal (thick outlines and a hard shadow) and Aura (soft colour and round corners).
+* New Corners option: keep the look's corners, or pick sharp, soft or round. Blocks, Elementor widgets and shortcodes can change it for one page.
+* Menus you already have look exactly the same until you pick a new look or corners.
 
 = 1.4.0 =
 * New "Use as my main menu" button on each menu's card. One click shows your menu where your theme shows its main menu, on block themes and classic themes. Your theme's menu is hidden, nothing in your theme is changed, and Undo brings it back.

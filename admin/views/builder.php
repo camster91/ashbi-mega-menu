@@ -236,15 +236,18 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 
 				<?php
 				// Family looks: '' is an older style (a preset). Classic menus keep their own look.
-				$abmm_look        = in_array( $abmm_settings['look'] ?? '', ABMM_Data::LOOKS, true ) ? $abmm_settings['look'] : '';
+				$abmm_look        = abmmk_kit_sanitize_look( $abmm_settings['look'] ?? '', '' );
+				$abmm_corners     = abmmk_kit_sanitize_corners( $abmm_settings['corners'] ?? '' );
 				$abmm_theme       = in_array( $abmm_settings['theme'] ?? '', ABMM_Data::THEMES, true ) ? $abmm_settings['theme'] : 'light';
 				$abmm_look_accent = '' !== (string) ( $abmm_settings['look_accent'] ?? '' ) ? $abmm_settings['look_accent'] : ( $abmm_look ? ABMM_Data::FAMILY_ACCENT : '' );
-				$abmm_look_labels = array(
-					'minimal'   => __( 'Minimal', 'ashbi-mega-menu' ),
-					'editorial' => __( 'Editorial', 'ashbi-mega-menu' ),
-					'bold'      => __( 'Bold', 'ashbi-mega-menu' ),
-					'glass'     => __( 'Glass', 'ashbi-mega-menu' ),
+				// The shared kit list (assets/ashbi-ui/looks.php).
+				$abmm_look_labels = array_map(
+					static function ( $abmm_kit_look ) {
+						return $abmm_kit_look['label'];
+					},
+					abmmk_kit_looks()
 				);
+				$abmm_corner_labels = abmmk_kit_corners();
 				$abmm_theme_labels = array(
 					'light' => __( 'Light', 'ashbi-mega-menu' ),
 					'dark'  => __( 'Dark', 'ashbi-mega-menu' ),
@@ -275,6 +278,14 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 							<?php endforeach; ?>
 						</div>
 						<p class="description"><?php esc_html_e( 'Auto follows the visitor\'s light or dark setting.', 'ashbi-mega-menu' ); ?></p>
+					</fieldset>
+					<fieldset class="abmm-field abmm-corners-field" id="abmm-corners"<?php echo $abmm_look ? '' : ' hidden'; ?>>
+						<legend><?php esc_html_e( 'Corners', 'ashbi-mega-menu' ); ?></legend>
+						<div class="abmm-segmented">
+							<?php foreach ( $abmm_corner_labels as $abmm_corner_key => $abmm_corner_label ) : ?>
+								<label class="abmm-segmented__option"><input type="radio" name="abmm-corners" value="<?php echo esc_attr( $abmm_corner_key ); ?>"<?php checked( $abmm_corners, (string) $abmm_corner_key ); ?> /><span><?php echo esc_html( $abmm_corner_label ); ?></span></label>
+							<?php endforeach; ?>
+						</div>
 					</fieldset>
 					<div class="abmm-field abmm-look-accent-field"<?php echo $abmm_look ? '' : ' hidden'; ?>>
 						<label for="abmm-look-accent"><?php esc_html_e( 'Accent', 'ashbi-mega-menu' ); ?></label>

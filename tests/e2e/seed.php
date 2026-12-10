@@ -148,7 +148,7 @@ $abmm_family_menu = static function ( $title, $settings ) use ( $data ) {
 	return $id;
 };
 $family_id = $abmm_family_menu( 'E2E family menu', array( 'look' => 'minimal', 'theme' => 'light', 'look_accent' => ABMM_Data::FAMILY_ACCENT ) );
-foreach ( ABMM_Data::LOOKS as $look ) {
+foreach ( ABMM_Data::looks() as $look ) {
 	foreach ( ABMM_Data::THEMES as $theme ) {
 		$abmm_e2e_page( "e2e-look-{$look}-{$theme}", '[ashbi_mega_menu id="' . $family_id . '" look="' . $look . '" theme="' . $theme . '"]' );
 	}
@@ -157,6 +157,16 @@ $yellow_id = $abmm_family_menu( 'E2E yellow menu', array( 'look' => 'bold', 'the
 foreach ( array( 'light', 'dark' ) as $theme ) {
 	$abmm_e2e_page( "e2e-look-bold-yellow-{$theme}", '[ashbi_mega_menu id="' . $yellow_id . '" theme="' . $theme . '"]' );
 }
+// Kit 1.1.0: each new look with a light yellow accent, and Corners.
+foreach ( array( 'glow', 'brutal', 'aura' ) as $look ) {
+	foreach ( array( 'light', 'dark' ) as $theme ) {
+		$abmm_e2e_page( "e2e-look-{$look}-yellow-{$theme}", '[ashbi_mega_menu id="' . $yellow_id . '" look="' . $look . '" theme="' . $theme . '"]' );
+	}
+}
+// Not full width: a full-width panel runs edge to edge and is always square.
+$corners_id = $abmm_family_menu( 'E2E corners menu', array( 'look' => 'brutal', 'theme' => 'light', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'corners' => 'round', 'full_width' => false ) );
+$abmm_e2e_page( 'e2e-corners-round', '[ashbi_mega_menu id="' . $corners_id . '"]' );
+$abmm_e2e_page( 'e2e-corners-sharp', '[ashbi_mega_menu id="' . $corners_id . '" look="aura" corners="sharp"]' );
 $transparent_dark_id = $abmm_family_menu( 'E2E transparent dark menu', array( 'look' => 'minimal', 'theme' => 'dark', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'header_transparent' => true ) );
 $abmm_e2e_page( 'e2e-transparent-dark', '[ashbi_mega_menu id="' . $transparent_dark_id . '"]' );
 $transparent_bold_id = $abmm_family_menu( 'E2E transparent bold menu', array( 'look' => 'bold', 'theme' => 'light', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'header_transparent' => true ) );

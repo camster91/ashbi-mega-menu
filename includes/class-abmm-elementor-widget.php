@@ -101,12 +101,11 @@ class ABMM_Elementor_Widget extends Widget_Base {
 				'label'   => __( 'Look', 'ashbi-mega-menu' ),
 				'type'    => Controls_Manager::SELECT,
 				'tab'     => Controls_Manager::TAB_STYLE,
-				'options' => array(
-					''          => __( "Use menu's setting", 'ashbi-mega-menu' ),
-					'minimal'   => __( 'Minimal', 'ashbi-mega-menu' ),
-					'editorial' => __( 'Editorial', 'ashbi-mega-menu' ),
-					'bold'      => __( 'Bold', 'ashbi-mega-menu' ),
-					'glass'     => __( 'Glass', 'ashbi-mega-menu' ),
+				'options' => array( '' => __( "Use menu's setting", 'ashbi-mega-menu' ) ) + array_map(
+					static function ( $look ) {
+						return $look['label'];
+					},
+					abmmk_kit_looks()
 				),
 				'default' => '',
 			)
@@ -123,6 +122,19 @@ class ABMM_Elementor_Widget extends Widget_Base {
 					'dark'  => __( 'Dark', 'ashbi-mega-menu' ),
 					'auto'  => __( 'Auto (match the visitor)', 'ashbi-mega-menu' ),
 				),
+				'default' => '',
+			)
+		);
+		// Corners for this widget only; empty uses the menu's own setting (kit list, minus its "Look default").
+		$abmm_corners = abmmk_kit_corners();
+		unset( $abmm_corners[''] );
+		$this->add_control(
+			'abmm_corners',
+			array(
+				'label'   => __( 'Corners', 'ashbi-mega-menu' ),
+				'type'    => Controls_Manager::SELECT,
+				'tab'     => Controls_Manager::TAB_STYLE,
+				'options' => array( '' => __( "Use menu's setting", 'ashbi-mega-menu' ) ) + $abmm_corners,
 				'default' => '',
 			)
 		);
@@ -236,7 +248,7 @@ class ABMM_Elementor_Widget extends Widget_Base {
 			echo '<style>' . wp_strip_all_tags( $css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS built from sanitized numbers and fixed selectors.
 		}
 		$overrides = array( 'context' => $context );
-		foreach ( array( 'look' => 'abmm_look', 'theme' => 'abmm_theme' ) as $arg => $control ) {
+		foreach ( array( 'look' => 'abmm_look', 'theme' => 'abmm_theme', 'corners' => 'abmm_corners' ) as $arg => $control ) {
 			$overrides[ $arg ] = is_scalar( $settings[ $control ] ?? '' ) ? sanitize_key( (string) ( $settings[ $control ] ?? '' ) ) : '';
 		}
 		echo ABMM_Frontend::instance()->render( $menu_id, $overrides ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the renderer.

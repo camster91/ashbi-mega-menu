@@ -21,12 +21,14 @@ import { megamenuIcon } from './icon';
 import './editor.css';
 
 export default function Edit({ attributes, setAttributes }) {
-	const { menuId, context, look, theme } = attributes;
+	const { menuId, context, look, theme, corners } = attributes;
 	const blockProps = useBlockProps({
 		className: 'wp-block-ashbi-mega-menu-mega-menu',
 	});
 
 	const blockData = window.abmmBlockData;
+	// Looks and corners come from the shared kit list (assets/ashbi-ui/looks.php).
+	const kitOptions = (rows) => (Array.isArray(rows) ? rows : []).map((row) => ({ value: row[0], label: row[1] }));
 	const menus = blockData?.menus || {};
 	const isReady = blockData?.status === 'ready';
 	const hasMenus = Object.keys(menus).length > 0;
@@ -75,10 +77,7 @@ export default function Edit({ attributes, setAttributes }) {
 						value={look}
 						options={[
 							{ value: '', label: __("Use menu's setting", 'ashbi-mega-menu') },
-							{ value: 'minimal', label: __('Minimal', 'ashbi-mega-menu') },
-							{ value: 'editorial', label: __('Editorial', 'ashbi-mega-menu') },
-							{ value: 'bold', label: __('Bold', 'ashbi-mega-menu') },
-							{ value: 'glass', label: __('Glass', 'ashbi-mega-menu') },
+							...kitOptions(blockData?.looks),
 						]}
 						onChange={(value) => setAttributes({ look: value })}
 					/>
@@ -93,6 +92,16 @@ export default function Edit({ attributes, setAttributes }) {
 							{ value: 'auto', label: __('Auto (match the visitor)', 'ashbi-mega-menu') },
 						]}
 						onChange={(value) => setAttributes({ theme: value })}
+					/>
+					<SelectControl
+						__nextHasNoMarginBottom
+						label={__('Corners', 'ashbi-mega-menu')}
+						value={corners}
+						options={[
+							{ value: '', label: __("Use menu's setting", 'ashbi-mega-menu') },
+							...kitOptions(blockData?.corners),
+						]}
+						onChange={(value) => setAttributes({ corners: value })}
 					/>
 				</PanelBody>
 			</InspectorControls>

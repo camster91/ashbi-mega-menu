@@ -3,11 +3,13 @@
 // real jQuery and a disposable DOM.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const source = fs.readFileSync('assets/js/admin.js', 'utf8');
 const builder = fs.readFileSync('admin/views/builder.php', 'utf8');
 const looksCss = fs.readFileSync('assets/css/looks.css', 'utf8');
 
+const LOOKS = ['minimal', 'editorial', 'bold', 'glass', 'glow', 'brutal', 'aura'];
 const soft = { sidebar_bg: '#f6f3ee', active_bg: '#ffffff', panel_bg: '#fffdf9', header_bg: '#fffdf9', accent: '#b4532a', text_color: '#2c2420', nav_link_color: '#2c2420', nav_hover_color: '#b4532a', muted_color: '#6f625a', border_color: '#e9e1d7', cta_text: '#ffffff', shadow: 'soft', border_radius: 14 };
 const icons = { icon_color: '#444444', icon_hover_color: '#b4532a', icon_active_color: '#b4532a', icon_background: '', icon_border_color: '' };
 const COLOR_FIELDS = {
@@ -29,11 +31,14 @@ function designPanel(s, classic) {
 	<div class="notice inline abmm-looks-classic-notice"${classic ? '' : ' hidden'}><p>Family looks aren't available for menus in Classic mode.</p></div>
 	<div class="abmm-looks-controls"${classic ? ' hidden' : ''}>
 		<div class="abmm-field abmm-looks" id="abmm-looks"><span>Look</span>
-			${['minimal', 'editorial', 'bold', 'glass'].map((l) => `<button type="button" class="abmm-look-card" data-look="${l}" aria-pressed="${s.look === l}">${l}</button>`).join('')}
+			${LOOKS.map((l) => `<button type="button" class="abmm-look-card" data-look="${l}" aria-pressed="${s.look === l}">${l}</button>`).join('')}
 			<input type="hidden" id="abmm-look" value="${s.look || ''}">
 		</div>
 		<fieldset class="abmm-field abmm-theme-field" id="abmm-theme"${s.look ? '' : ' hidden'}><legend>Theme</legend>
 			${['light', 'dark', 'auto'].map((t) => `<label><input type="radio" name="abmm-theme" value="${t}"${(s.theme || 'light') === t ? ' checked' : ''}>${t}</label>`).join('')}
+		</fieldset>
+		<fieldset class="abmm-field abmm-corners-field" id="abmm-corners"${s.look ? '' : ' hidden'}><legend>Corners</legend>
+			${['', 'sharp', 'soft', 'round'].map((c) => `<label><input type="radio" name="abmm-corners" value="${c}"${(s.corners || '') === c ? ' checked' : ''}>${c || 'Look default'}</label>`).join('')}
 		</fieldset>
 		<label class="abmm-field abmm-look-accent-field"${s.look ? '' : ' hidden'}><span>Accent</span><input type="text" id="abmm-look-accent" value="${s.look_accent || ''}"></label>
 	</div>
@@ -75,7 +80,7 @@ async function fixture(menuData) {
 		return this;
 	};
 	$.fn.sortable = function () { return this; };
-	window.abmmAdmin = { ajaxUrl: '/ajax', nonce: 'test', strings: new Proxy({}, { get: (_, key) => String(key) }), icons: [] };
+	window.abmmAdmin = { ajaxUrl: '/ajax', nonce: 'test', strings: new Proxy({}, { get: (_, key) => String(key) }), icons: [], looks: LOOKS.map((l) => [l, l, '']), corners: [['', 'Look default', ''], ['sharp', 'Sharp', ''], ['soft', 'Soft', ''], ['round', 'Round', '']] };
 	const requests = [];
 	$.post = (_, data) => { const d = $.Deferred(); requests.push({ data, d }); return d.promise(); };
 	window.eval(source);
@@ -250,6 +255,54 @@ const hiddenField = ($, id) => $('#' + id).closest('.abmm-field').prop('hidden')
 		for (const [key, value] of Object.entries(palettes[theme])) {
 			if (/^#/.test(value)) assert.ok(looksCss.toLowerCase().includes(value.toLowerCase()), `${theme} ${key} ${value} is in looks.css.`);
 		}
+	}
+
+	// ---- Kit 1.1.0: the shared look list and Corners ----
+	assert.ok(builder.includes('abmmk_kit_looks()') && builder.includes('abmmk_kit_corners()'), 'builder.php reads the kit lists.');
+	assert.ok(builder.includes('name="abmm-corners"') && builder.includes('id="abmm-corners"'), 'builder.php prints the Corners field.');
+	assert.ok(!/'editorial'\s*=>/.test(builder), 'builder.php has no hard-coded look list.');
+	assert.ok(!/\[\s*'minimal',\s*'editorial'/.test(source), 'admin.js has no hard-coded look list.');
+	{
+		// The preview's corner sizes match looks.css, so the builder shows what the site shows.
+		const looksCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'looks.css'), 'utf8');
+		const cssRadius = (sel) => Number((looksCss.match(new RegExp(sel.replace(/[[\]"=.]/g, '\\$&') + '\\s*\\{[^}]*--abmm-radius:\\s*(\\d+)px')) || [])[1]);
+		const jsMap = (name) => JSON.parse(source.match(new RegExp('var ' + name + ' = (\\{[^}]*\\})'))[1].replace(/(\w+):/g, '"$1":'));
+		const lookRadius = jsMap('LOOK_RADIUS');
+		assert.equal(lookRadius.minimal, cssRadius('.abmm-family'), 'Minimal radius matches looks.css.');
+		for (const look of LOOKS.filter((l) => l !== 'minimal')) assert.equal(lookRadius[look], cssRadius(`.abmm-family[data-abmmk-look="${look}"]`), `${look} radius matches looks.css.`);
+		const cornersRadius = jsMap('CORNERS_RADIUS');
+		for (const c of ['sharp', 'soft', 'round']) assert.equal(cornersRadius[c], cssRadius(`.abmm-family[data-abmmk-corners="${c}"]`), `${c} radius matches looks.css.`);
+	}
+	{
+		const { window: w2, $: $2, requests: r2 } = await fixture(olderMenu());
+		assert.equal($2('#abmm-corners').prop('hidden'), true, 'Corners hide on an older-style menu.');
+		$2('.abmm-look-card[data-look="glow"]').trigger('click');
+		await wait(w2, 20);
+		assert.equal($2('#abmm-look').val(), 'glow', 'A new look can be picked.');
+		assert.equal($2('#abmm-corners').prop('hidden'), false, 'Corners show once a look is on.');
+		const previewRadius = () => (w2.document.querySelector('#abmm-preview [style*="--abmm-radius"]') || { getAttribute: () => '' }).getAttribute('style').match(/--abmm-radius:\s*([^;]+)/)?.[1];
+		assert.equal(previewRadius(), '16px', 'The preview shows Glow\'s own corners, not the hidden older radius.');
+		$2('input[name="abmm-corners"][value="round"]').prop('checked', true).trigger('change');
+		await wait(w2, 20);
+		assert.equal(previewRadius(), '24px', 'The preview shows Round corners before saving.');
+		$2('input[name="abmm-corners"][value="sharp"]').prop('checked', true).trigger('change');
+		await wait(w2, 20);
+		assert.equal(previewRadius(), '0px', 'The preview shows Sharp corners before saving.');
+		$2('input[name="abmm-corners"][value="round"]').prop('checked', true).trigger('change');
+		await wait(w2, 20);
+		const saved2 = savedSettings($2, r2);
+		assert.equal(saved2.look, 'glow', 'The new look is saved.');
+		assert.equal(saved2.corners, 'round', 'Corners are saved.');
+		const { $: $5, requests: r5 } = await fixture(olderMenu({ look: 'swiss', corners: 'round' }));
+		assert.equal($5('#abmm-look').val(), 'minimal', 'A look this version does not know opens as Minimal, like the site shows it.');
+		const saved5 = savedSettings($5, r5);
+		assert.equal(saved5.look, 'minimal', 'Saving keeps it a family look.');
+		assert.equal(saved5.corners, 'round', 'And keeps its corners.');
+		const { $: $3, requests: r3 } = await fixture(olderMenu({ look: 'brutal', corners: 'soft' }));
+		assert.equal($3('input[name="abmm-corners"]:checked').val(), 'soft', 'Saved corners are shown.');
+		assert.equal(savedSettings($3, r3).corners, 'soft', 'Saving without changes keeps the corners.');
+		const { $: $4, requests: r4 } = await fixture(olderMenu());
+		assert.ok(!savedSettings($4, r4).corners, 'An older-style menu saves no corners.');
 	}
 
 	console.log('Design tab family looks: older styles, look cards, theme, accent, look colours, reset and Classic passed.');

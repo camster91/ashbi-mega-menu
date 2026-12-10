@@ -1173,6 +1173,7 @@
 			m.settings.theme = fam.theme;
 			m.settings.look_accent = fam.accent;
 			m.settings.look_colors = $.extend({}, fam.colors);
+			m.settings.corners = fam.corners || '';
 		}
 		if (fam.look && renderMode !== 'emm-classic') {
 			// The fields show the look; the older style stays exactly as stored.
@@ -1241,12 +1242,13 @@
 
 	/* ---- Family looks (Design tab) -------------------------------------
 	 * A menu's look is '' (an older style, from its preset and colour fields)
-	 * or one of the four family looks. While a look is on, the colour fields
+	 * or one of the family looks from the shared kit list (abmmAdmin.looks). While a look is on, the colour fields
 	 * show the look's colours and write only to look_colors; the older
 	 * preset, accent, colours, corner radius and shadow stay as stored, so
 	 * picking an older style again brings the menu back exactly.
 	 * ------------------------------------------------------------------- */
-	var FAMILY_LOOKS = ['minimal', 'editorial', 'bold', 'glass'];
+	var FAMILY_LOOKS = ((window.abmmAdmin && window.abmmAdmin.looks) || []).map(function (row) { return String(row[0]); });
+	var FAMILY_CORNERS = ((window.abmmAdmin && window.abmmAdmin.corners) || []).map(function (row) { return String(row[0]); });
 	var FAMILY_THEMES = ['light', 'dark', 'auto'];
 	var FAMILY_ACCENT = '#2457ff';
 	var LOOK_COLOR_FIELDS = {
@@ -1272,6 +1274,18 @@
 		},
 	};
 	window.ABMMLookPalettes = LOOK_PALETTES;
+	// Corner radius per look and per Corners choice, matching assets/css/looks.css.
+	var LOOK_RADIUS = { minimal: 12, editorial: 0, bold: 18, glass: 18, glow: 16, brutal: 0, aura: 24 };
+	var CORNERS_RADIUS = { sharp: 0, soft: 8, round: 24 };
+	/** The radius the site shows: on a look, Corners or the look's own; otherwise the older field. */
+	function previewRadius(s) {
+		if (familyLookOn()) {
+			var fam = family();
+			if (Object.prototype.hasOwnProperty.call(CORNERS_RADIUS, fam.corners)) return CORNERS_RADIUS[fam.corners];
+			if (Object.prototype.hasOwnProperty.call(LOOK_RADIUS, fam.look)) return LOOK_RADIUS[fam.look];
+		}
+		return previewNumberValue(s.border_radius != null ? s.border_radius : 8, 8, 0, 24);
+	}
 
 	function readFamily(settings) {
 		var s = settings || {};
@@ -1282,8 +1296,10 @@
 			});
 		}
 		return {
-			look: FAMILY_LOOKS.indexOf(s.look) !== -1 ? s.look : '',
+			// '' is an older style; a look this version doesn't know is shown as Minimal, as on the site.
+			look: FAMILY_LOOKS.indexOf(s.look) !== -1 ? s.look : (typeof s.look === 'string' && s.look && FAMILY_LOOKS.indexOf('minimal') !== -1 ? 'minimal' : ''),
 			theme: FAMILY_THEMES.indexOf(s.theme) !== -1 ? s.theme : 'light',
+			corners: s.corners && FAMILY_CORNERS.indexOf(s.corners) !== -1 ? s.corners : '',
 			accent: typeof s.look_accent === 'string' ? s.look_accent : '',
 			colors: colors,
 		};
@@ -1370,6 +1386,8 @@
 		$('#abmm-theme').prop('hidden', !on);
 		$('.abmm-look-accent-field').prop('hidden', !on);
 		$('input[name="abmm-theme"]').each(function () { this.checked = this.value === fam.theme; });
+		$('#abmm-corners').prop('hidden', !on);
+		$('input[name="abmm-corners"]').each(function () { this.checked = this.value === (fam.corners || ''); });
 		$('.abmm-older-notice').prop('hidden', on || classic);
 		Object.keys(LOOK_OWNED_FIELDS).forEach(function (key) {
 			$(LOOK_OWNED_FIELDS[key]).closest('.abmm-field').prop('hidden', on);
@@ -1435,6 +1453,13 @@
 		$('input[name="abmm-theme"]').on('change', function () {
 			if (!this.checked) return;
 			family().theme = FAMILY_THEMES.indexOf(this.value) !== -1 ? this.value : 'light';
+			applyFamilyToForm();
+			syncSettingsFromForm();
+			renderPreview();
+		});
+		$('input[name="abmm-corners"]').on('change', function () {
+			if (!this.checked) return;
+			family().corners = FAMILY_CORNERS.indexOf(this.value) !== -1 ? this.value : '';
 			applyFamilyToForm();
 			syncSettingsFromForm();
 			renderPreview();
@@ -1641,7 +1666,7 @@
 			'px;--abmm-sidebar-width:' +
 			previewNumberValue(s.sidebar_width, 280, 180, 420) +
 			'px;--abmm-radius:' +
-			previewNumberValue(s.border_radius != null ? s.border_radius : 8, 8, 0, 24) +
+			previewRadius(s) +
 			'px;--abmm-z-index:' +
 			previewNumberValue(s.header_z_index != null ? s.header_z_index : 1000, 1000, 0, 99999) +
 			';'

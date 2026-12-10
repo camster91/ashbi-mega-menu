@@ -100,7 +100,8 @@ Use the same attribute names in every plugin:
 | `layout` | `grid`, `masonry`, `slider`, `list` (plugin picks a subset) |
 | `columns` | `1`–`6` |
 | `limit` | number (`-1` = all) |
-| `look` | `minimal`, `editorial`, `bold`, `glass` (the four presets; plugins may add `classic` as the empty default) |
+| `look` | `minimal`, `editorial`, `bold`, `glass`, `glow`, `brutal`, `aura` (from the kit's `looks.php`; plugins may add `classic` as the empty default) |
+| `corners` | empty (look default), `sharp`, `soft`, `round` |
 | `theme` | `light`, `dark`, `auto` |
 | `accent` | hex color |
 | `filters` | `show`, `hide` |

@@ -13,7 +13,7 @@ function fresh() {
 
 test('build replaces every token with the plugin prefix', () => {
 	const out = fresh();
-	build('ashbpg', out);
+	build('ashbpg', out, 'ashbi-portfolio-grid');
 	for (const file of ['front.css', 'admin.css', 'studio.js']) {
 		const text = fs.readFileSync(path.join(out, file), 'utf8');
 		assert.ok(!text.includes('__P__'), file + ' still has __P__');
@@ -25,8 +25,8 @@ test('build replaces every token with the plugin prefix', () => {
 test('two prefixes produce copies that share no class names', () => {
 	const a = fresh();
 	const b = fresh();
-	build('ashbpg', a);
-	build('ashbte', b);
+	build('ashbpg', a, 'ashbi-portfolio-grid');
+	build('ashbte', b, 'ashbi-testimonials');
 	const classes = (dir) => new Set((fs.readFileSync(path.join(dir, 'front.css'), 'utf8').match(/\.[a-z][a-z0-9_-]*/g) || []).filter((c) => c.startsWith('.ash')));
 	const overlap = [...classes(a)].filter((c) => classes(b).has(c));
 	assert.deepStrictEqual(overlap, []);
@@ -48,13 +48,13 @@ test('front-end CSS never styles html, body or theme elements', () => {
 });
 
 test('bad prefixes are refused', () => {
-	assert.throws(() => build('A', fresh()));
-	assert.throws(() => build('has-dash', fresh()));
+	assert.throws(() => build('A', fresh(), 'x'));
+	assert.throws(() => build('has-dash', fresh(), 'x'));
 });
 
 test('shortcode builder leaves out defaults and strips brackets and quotes', () => {
 	const out = fresh();
-	build('ashbpg', out);
+	build('ashbpg', out, 'ashbi-portfolio-grid');
 	const sandbox = { window: {}, document: {}, globalThis: {} };
 	vm.runInNewContext(fs.readFileSync(path.join(out, 'studio.js'), 'utf8'), sandbox);
 	const api = sandbox.window.ashbpgStudio;
@@ -113,4 +113,167 @@ test('Studio announces a short status, not the whole preview', () => {
 test('Glass keeps its near-white Canvas card, so grey text on it stays readable', () => {
 	// A currentColor tint dropped Testimonials' muted text under 4.5:1 (caught by its axe test).
 	assert.match(src('front.css'), /:where\(\.__P__-ui\[data-__P__-look="glass"\]\) \{\s*--__P__-card-bg: color-mix\(in srgb, Canvas 78%, transparent\)/);
+});
+
+// ---- 1.1.0: shared look list --------------------------------------------
+const { execFileSync, spawnSync } = require('node:child_process');
+const hasPhp = spawnSync('php', ['-v']).status === 0;
+
+function runPhp(files, code) {
+	const dir = fresh();
+	const runner = path.join(dir, 'run.php');
+	fs.writeFileSync(runner, "<?php\ndefine( 'ABSPATH', __DIR__ );\nfunction __( $t, $d = '' ) { return $t; }\n" +
+		files.map((f) => 'require ' + JSON.stringify(f) + ";\n").join('') + code);
+	return execFileSync('php', [runner], { encoding: 'utf8' });
+}
+
+test('build refuses to run without --domain', () => {
+	assert.throws(() => build('ashbpg', fresh()), /--domain/);
+	assert.throws(() => build('ashbpg', fresh(), 'Bad Domain'), /domain/i);
+});
+
+test('build writes VERSION 1.1.0', () => {
+	const out = fresh();
+	build('ashbpg', out, 'ashbi-portfolio-grid');
+	assert.strictEqual(fs.readFileSync(path.join(out, 'VERSION'), 'utf8').trim(), '1.1.0');
+});
+
+test('looks.php lists seven looks and four corners in order, in the plugin text domain', () => {
+	const out = fresh();
+	build('ashbpg', out, 'ashbi-portfolio-grid');
+	const php = fs.readFileSync(path.join(out, 'looks.php'), 'utf8');
+	const keys = (php.match(/'([a-z]+)'\s*=>\s*array\(\s*'label'/g) || []).map((k) => k.match(/'([a-z]+)'/)[1]);
+	assert.deepStrictEqual(keys, ['minimal', 'editorial', 'bold', 'glass', 'glow', 'brutal', 'aura']);
+	for (const corner of ['sharp', 'soft', 'round']) assert.match(php, new RegExp("'" + corner + "'\\s*=>"), corner + ' missing');
+	assert.doesNotMatch(php, /__P__|__VERSION__|__DOMAIN__/);
+	const calls = php.match(/__\(\s*'[^']*',\s*'[^']*'\s*\)/g) || [];
+	assert.ok(calls.length >= 18, 'expected translatable labels');
+	for (const call of calls) assert.match(call, /'ashbi-portfolio-grid'\s*\)$/);
+});
+
+test('looks.php is valid PHP and sanitizes', { skip: !hasPhp }, () => {
+	const out = fresh();
+	build('ashbpg', out, 'ashbi-portfolio-grid');
+	const file = path.join(out, 'looks.php');
+	const result = runPhp([file, file], "echo json_encode( array( ashbpg_kit_sanitize_look( 'swiss' ), ashbpg_kit_sanitize_look( 'glow' ), ashbpg_kit_sanitize_look( 'x', '' ), ashbpg_kit_sanitize_look( array() ), ashbpg_kit_sanitize_corners( 'round' ), ashbpg_kit_sanitize_corners( array() ), ashbpg_kit_sanitize_corners( 'swiss' ), count( ashbpg_kit_options( 'looks' ) ), ashbpg_kit_options( 'corners' ), ashbpg_kit_options( 'looks' )[4] ) );");
+	assert.deepStrictEqual(JSON.parse(result), ['minimal', 'glow', '', 'minimal', 'round', '', '', 7,
+		[['', 'Look default', ''], ['sharp', 'Sharp', ''], ['soft', 'Soft', ''], ['round', 'Round', '']],
+		['glow', 'Glow', 'Deep surfaces, soft light']]);
+});
+
+test('two plugins\' looks.php load side by side', { skip: !hasPhp }, () => {
+	const a = fresh();
+	const b = fresh();
+	build('ashbpg', a, 'ashbi-portfolio-grid');
+	build('ashbte', b, 'ashbi-testimonials');
+	const result = runPhp([path.join(a, 'looks.php'), path.join(b, 'looks.php')], 'echo count( ashbpg_kit_looks() ) . "," . count( ashbte_kit_looks() );');
+	assert.strictEqual(result, '7,7');
+});
+
+// ---- 1.1.0: Glow, Brutal, Aura and Corners ------------------------------
+const NEW_LOOKS = ['glow', 'brutal', 'aura'];
+const block = (css, head) => {
+	const start = css.indexOf(head);
+	if (start < 0) return '';
+	let depth = 0;
+	for (let i = css.indexOf('{', start); i < css.length; i++) {
+		if (css[i] === '{') depth++;
+		else if (css[i] === '}' && --depth === 0) return css.slice(start, i + 1);
+	}
+	return css.slice(start);
+};
+
+test('each new look has light, dark and auto rules', () => {
+	const css = src('front.css');
+	const dark = block(css, '@media (prefers-color-scheme: dark)');
+	for (const look of NEW_LOOKS) {
+		assert.ok(css.includes(':where(.__P__-ui[data-__P__-look="' + look + '"])'), look + ' light');
+		assert.ok(css.includes(':where(.__P__-ui[data-__P__-theme="dark"][data-__P__-look="' + look + '"])'), look + ' dark');
+		assert.ok(dark.includes(':where(.__P__-ui[data-__P__-theme="auto"][data-__P__-look="' + look + '"])'), look + ' auto');
+	}
+});
+
+test('corners rules come after every look rule', () => {
+	const css = src('front.css');
+	const body = css.slice(0, css.indexOf('@media (prefers-reduced-motion: reduce)'));
+	const firstCorners = body.indexOf('data-__P__-corners');
+	assert.ok(firstCorners > 0, 'no corners rules before the guards');
+	assert.ok(firstCorners > body.lastIndexOf('data-__P__-look='), 'a look rule follows the corners rules');
+	for (const value of ['sharp', 'soft', 'round']) {
+		assert.match(body, new RegExp(':where\\(\\.__P__-ui\\[data-__P__-corners="' + value + '"\\]\\)\\s*\\{[^}]*--__P__-card-radius'), value);
+	}
+	assert.match(body, /\[data-__P__-corners="sharp"\]\)\s*\{[^}]*--__P__-pill:\s*0/);
+	assert.match(body, /\[data-__P__-corners="round"\]\)\s*\{[^}]*--__P__-card-radius:\s*24px[^}]*--__P__-pill:\s*999px/);
+});
+
+test('Brutal nudge is off under reduced motion', () => {
+	const reduce = block(src('front.css'), '@media (prefers-reduced-motion: reduce)');
+	assert.match(reduce, /data-__P__-look="brutal"[^{]*\{[^}]*transform:\s*none/);
+});
+
+test('forced colours drop the new looks\' shadows and gradients', () => {
+	const forced = block(src('front.css'), '@media (forced-colors: active)');
+	for (const look of NEW_LOOKS) assert.ok(forced.includes('data-__P__-look="' + look + '"'), look);
+	assert.match(forced, /box-shadow:\s*none/);
+	assert.match(forced, /background-image:\s*none/);
+});
+
+test('new looks never set fonts or text colour (except accent-ink on a fill)', () => {
+	const css = src('front.css');
+	const rules = css.match(/[^{}]*data-__P__-look="(glow|brutal|aura)"[^{]*\{[^}]*\}/g) || [];
+	assert.ok(rules.length >= 9);
+	for (const rule of rules) {
+		assert.doesNotMatch(rule, /font-(family|size)/, rule);
+		for (const m of rule.match(/(^|[;{\s])color:\s*[^;]+/g) || []) assert.match(m, /var\(--__P__-accent-ink\)/, rule);
+	}
+});
+
+test('Aura\'s gradient lives in its own token, so card-bg stays a colour plugins can use', () => {
+	const css = src('front.css');
+	assert.match(css, /:where\(\.__P__-card\) \{[^}]*background-image:\s*var\(--__P__-card-image\)/);
+	assert.match(css, /:where\(\.__P__-ui\) \{[^}]*--__P__-card-image:\s*none/);
+	const aura = css.match(/:where\(\.__P__-ui\[data-__P__-look="aura"\]\) \{[^}]*\}/)[0];
+	assert.doesNotMatch(aura.match(/--__P__-card-bg:[^;]*/)[0], /gradient/);
+	assert.match(aura, /--__P__-card-image:\s*radial-gradient/);
+});
+
+test('Studio falls back to all seven looks', () => {
+	const js = src('studio.js');
+	for (const look of ['minimal', 'editorial', 'bold', 'glass', 'glow', 'brutal', 'aura']) assert.match(js, new RegExp("\\['" + look + "', '"));
+});
+
+test('Brutal\'s chosen pill keeps a visible outline and shadow on the accent fill', () => {
+	const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'front.css'), 'utf8');
+	const rule = css.match(/:where\(\.__P__-ui\[data-__P__-look="brutal"\]\) :where\(\.__P__-pill\[aria-pressed="true"\], \.__P__-pill\.is-active\) \{([^}]*)\}/);
+	assert.ok(rule, 'Brutal has a chosen-pill rule');
+	// currentColor there is the accent ink (white on cobalt), which vanishes on a light page.
+	assert.doesNotMatch(rule[1], /currentColor/);
+	assert.match(rule[1], /border-color:\s*CanvasText/);
+	assert.match(rule[1], /box-shadow:\s*2px 2px 0 CanvasText/);
+});
+
+test('Glow, Brutal and Aura paint Canvas-based cards, so their card text is CanvasText', () => {
+	const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'front.css'), 'utf8');
+	for (const look of ['glow', 'brutal', 'aura']) {
+		const block = css.match(new RegExp(':where\\(\\.__P__-ui\\[data-__P__-look="' + look + '"\\]\\) \\{([^}]*)\\}'));
+		assert.ok(block, look + ' has a light block');
+		assert.match(block[1], /--__P__-card-ink:\s*CanvasText/, look + ' card ink follows its Canvas card, not a dark theme\'s light text');
+	}
+});
+
+test('looks.php uses the plain ABSPATH guard Plugin Check recognises', () => {
+	const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'looks.php'), 'utf8');
+	assert.match(src, /\nif \( ! defined\( 'ABSPATH' \) \) \{\n\texit;\n\}/);
+	assert.doesNotMatch(src, /ASHBI_KIT_TEST/, 'a second condition hides the guard from Plugin Check');
+});
+
+test('Brutal and Aura pills sit on Canvas, so their text is CanvasText (a dark page\'s light text would vanish)', () => {
+	const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'front.css'), 'utf8');
+	const pill = css.match(/\n:where\(\.__P__-pill\) \{([^}]*)\}/);
+	assert.ok(pill, 'the pill rule');
+	assert.match(pill[1], /color:\s*var\(--__P__-pill-ink, inherit\)/);
+	for (const look of ['brutal', 'aura']) {
+		const block = css.match(new RegExp(':where\\(\\.__P__-ui\\[data-__P__-look="' + look + '"\\]\\) \\{([^}]*)\\}'));
+		assert.match(block[1], /--__P__-pill-ink:\s*CanvasText/, look);
+	}
 });

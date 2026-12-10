@@ -1,5 +1,6 @@
 /*
- * Ashbi family looks for Mega Menu: Minimal, Editorial, Bold and Glass, in a
+ * Ashbi family looks for Mega Menu: Minimal, Editorial, Bold, Glass, Glow,
+ * Brutal and Aura, with optional Corners, in a
  * light, dark or auto theme. Loaded after frontend.css and the shared kit
  * (assets/ashbi-ui/front.css, prefix "abmmk") only when a menu uses a family
  * look. Menus in an older style never get these rules.
@@ -262,6 +263,107 @@
 	}
 }
 
+/* ---- Glow: deep surfaces, a soft accent light around the panel ----------- */
+.abmm-family[data-abmmk-look="glow"] {
+	--abmm-radius: 16px;
+	--abmm-look-shadow: 0 0 0 1px color-mix(in srgb, var(--abmm-accent) 12%, transparent), 0 18px 50px -18px color-mix(in srgb, var(--abmm-accent) 55%, transparent);
+}
+
+.abmm-family[data-abmmk-look="glow"] .abmm-mega__inner {
+	border-color: color-mix(in srgb, var(--abmm-accent) 35%, var(--abmm-panel-bg));
+}
+
+.abmm-family[data-abmmk-look="glow"][data-abmmk-theme="dark"] {
+	--abmm-header-bg: #0b0c10;
+	--abmm-panel-bg: #0e0f14;
+	--abmm-sidebar-bg: #15161d;
+	--abmm-active-bg: #20222c;
+	--abmm-look-shadow: 0 0 0 1px color-mix(in srgb, var(--abmm-accent) 20%, transparent), 0 18px 60px -12px color-mix(in srgb, var(--abmm-accent) 65%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+	.abmm-family[data-abmmk-look="glow"][data-abmmk-theme="auto"] {
+		--abmm-header-bg: #0b0c10;
+		--abmm-panel-bg: #0e0f14;
+		--abmm-sidebar-bg: #15161d;
+		--abmm-active-bg: #20222c;
+		--abmm-look-shadow: 0 0 0 1px color-mix(in srgb, var(--abmm-accent) 20%, transparent), 0 18px 60px -12px color-mix(in srgb, var(--abmm-accent) 65%, transparent);
+	}
+}
+
+/* ---- Brutal: thick ink outlines, a hard offset shadow, flat tints ------- */
+.abmm-family[data-abmmk-look="brutal"] {
+	--abmm-radius: 0px;
+	--abmm-sidebar-bg: color-mix(in srgb, var(--abmm-accent) 8%, #ffffff);
+	--abmm-active-bg: color-mix(in srgb, var(--abmm-accent) 14%, #ffffff);
+	--abmm-look-shadow: 4px 4px 0 var(--abmm-text);
+}
+
+.abmm-header.abmm-family[data-abmmk-look="brutal"] {
+	border-bottom: 2px solid currentColor;
+}
+
+.abmm-family[data-abmmk-look="brutal"] .abmm-mega__inner {
+	border: 2px solid var(--abmm-text);
+}
+
+.abmm-family[data-abmmk-look="brutal"][data-abmmk-theme="dark"] {
+	--abmm-sidebar-bg: color-mix(in srgb, var(--abmm-accent) 22%, #16161a);
+	--abmm-active-bg: color-mix(in srgb, var(--abmm-accent) 30%, #16161a);
+}
+
+@media (prefers-color-scheme: dark) {
+	.abmm-family[data-abmmk-look="brutal"][data-abmmk-theme="auto"] {
+		--abmm-sidebar-bg: color-mix(in srgb, var(--abmm-accent) 22%, #16161a);
+		--abmm-active-bg: color-mix(in srgb, var(--abmm-accent) 30%, #16161a);
+	}
+}
+
+/* ---- Aura: soft accent tints, large round corners, a soft coloured shadow.
+   Panels stay solid so accent text on them stays readable. ---------------- */
+.abmm-family[data-abmmk-look="aura"] {
+	--abmm-radius: 24px;
+	--abmm-sidebar-bg: color-mix(in srgb, var(--abmm-accent) 8%, #ffffff);
+	--abmm-active-bg: color-mix(in srgb, var(--abmm-accent) 14%, #ffffff);
+	--abmm-look-shadow: 0 12px 40px -16px color-mix(in srgb, var(--abmm-accent) 35%, transparent);
+}
+
+.abmm-family[data-abmmk-look="aura"] .abmm-mega__inner {
+	border-color: transparent;
+}
+
+.abmm-family[data-abmmk-look="aura"][data-abmmk-theme="dark"] {
+	--abmm-panel-bg: #14151b;
+	--abmm-sidebar-bg: color-mix(in srgb, var(--abmm-accent) 12%, #14151b);
+	--abmm-active-bg: color-mix(in srgb, var(--abmm-accent) 20%, #14151b);
+	--abmm-look-shadow: 0 12px 40px -16px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+	.abmm-family[data-abmmk-look="aura"][data-abmmk-theme="auto"] {
+		--abmm-panel-bg: #14151b;
+		--abmm-sidebar-bg: color-mix(in srgb, var(--abmm-accent) 12%, #14151b);
+		--abmm-active-bg: color-mix(in srgb, var(--abmm-accent) 20%, #14151b);
+		--abmm-look-shadow: 0 12px 40px -16px rgb(0 0 0 / 0.6);
+	}
+}
+
+/* Forced colours: outlines in the system colour, no coloured shadows. */
+@media (forced-colors: active) {
+	.abmm-family[data-abmmk-look="glow"],
+	.abmm-family[data-abmmk-look="brutal"],
+	.abmm-family[data-abmmk-look="aura"] {
+		--abmm-look-shadow: none;
+	}
+
+	.abmm-family[data-abmmk-look="glow"] .abmm-mega__inner,
+	.abmm-family[data-abmmk-look="brutal"] .abmm-mega__inner,
+	.abmm-family[data-abmmk-look="aura"] .abmm-mega__inner {
+		border-color: CanvasText;
+		box-shadow: none;
+	}
+}
+
 /* A see-through bar only works with dark ink on a light page. The dark theme
    and Bold carry light ink, so their bar keeps its colour. */
 .abmm-header.abmm-family.abmm-header--transparent[data-abmmk-theme="dark"],
@@ -283,4 +385,32 @@
 
 .abmm-header.abmm-family a.abmm-mega__col-link:focus-visible {
 	background: color-mix(in srgb, var(--abmm-accent) 10%, var(--abmm-panel-bg)) !important;
+}
+
+/* ---- Corners: override the look's corners (kit 1.1.0). Must stay after every
+   look rule. The tablet drawer's lower corners follow too. ----------------- */
+.abmm-family[data-abmmk-corners="sharp"] {
+	--abmm-radius: 0px;
+}
+
+.abmm-family[data-abmmk-corners="soft"] {
+	--abmm-radius: 8px;
+}
+
+.abmm-family[data-abmmk-corners="round"] {
+	--abmm-radius: 24px;
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+	.abmm-header.abmm-family[data-abmmk-corners="sharp"] .abmm-nav__drawer {
+		border-radius: 0;
+	}
+
+	.abmm-header.abmm-family[data-abmmk-corners="soft"] .abmm-nav__drawer {
+		border-radius: 0 0 8px 8px;
+	}
+
+	.abmm-header.abmm-family[data-abmmk-corners="round"] .abmm-nav__drawer {
+		border-radius: 0 0 24px 24px;
+	}
 }

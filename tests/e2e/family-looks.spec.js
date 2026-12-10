@@ -1,4 +1,4 @@
-// Family looks on the site: every look in every theme opens without errors and
+// Family looks on the site: every look (seven, kit 1.1.0) in every theme opens without errors and
 // passes axe's colour-contrast rule on the bar, an open panel, its active item
 // and the button, at desktop and phone sizes. Bold with a light yellow accent
 // gets dark text; Auto follows the visitor's colour scheme, logo included; and
@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const { test, expect } = require('@playwright/test');
 
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const LOOKS = ['minimal', 'editorial', 'bold', 'glass'];
+const LOOKS = ['minimal', 'editorial', 'bold', 'glass', 'glow', 'brutal', 'aura'];
 const THEMES = ['light', 'dark', 'auto'];
 
 function watchErrors(page) {
@@ -75,6 +75,33 @@ for (const theme of ['light', 'dark']) {
 		await page.goto(`/?pagename=e2e-look-bold-yellow-${theme}`);
 		const header = page.locator('.abmm-header').first();
 		expect(await header.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(0, 0, 0)');
+	});
+}
+
+for (const look of ['glow', 'brutal', 'aura']) {
+	for (const theme of ['light', 'dark']) {
+		test(`${look} with a light yellow accent (${theme}) passes colour contrast`, async ({ page }) => {
+			await checkMenu(page, `/?pagename=e2e-look-${look}-yellow-${theme}`);
+			await expect(page.locator('.abmm-header').first()).toHaveAttribute('data-abmmk-look', look);
+		});
+	}
+}
+
+for (const [corners, radius] of [['round', '24px'], ['sharp', '0px']]) {
+	test(`corners ${corners} round the open panel to ${radius} and pass colour contrast`, async ({ page }) => {
+		await checkMenu(page, `/?pagename=e2e-corners-${corners}`);
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.goto(`/?pagename=e2e-corners-${corners}`);
+		const header = page.locator('.abmm-header').first();
+		await expect(header).toHaveAttribute('data-abmmk-corners', corners);
+		// A theme with a narrow content column (Twenty Twenty-One) shows the phone layout even on a wide
+		// window; Corners only rounds the desktop panel, so the radius is measured on the desktop bar.
+		const phone = await header.locator('.abmm-nav__toggle').isVisible();
+		test.skip(phone, 'This theme shows the phone layout here; the block-theme runs measure the desktop panel.');
+		const trigger = header.locator('[data-abmm-mega-trigger]').first();
+		await trigger.click();
+		const panel = page.locator('#' + (await trigger.getAttribute('aria-controls'))).locator('.abmm-mega__inner').first();
+		expect(await panel.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(radius);
 	});
 }
 

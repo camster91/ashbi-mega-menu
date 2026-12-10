@@ -17,11 +17,15 @@
 (function (root) {
 	'use strict';
 
+	// Fallback only: plugins pass the kit list from looks.php as field.options.
 	var PRESETS = [
 		['minimal', 'Minimal', 'Hairlines, no shadow'],
 		['editorial', 'Editorial', 'Big type, rules'],
 		['bold', 'Bold', 'Accent cards'],
-		['glass', 'Glass', 'Soft, layered']
+		['glass', 'Glass', 'Soft, layered'],
+		['glow', 'Glow', 'Deep surfaces, soft light'],
+		['brutal', 'Brutal', 'Thick lines, hard shadow'],
+		['aura', 'Aura', 'Soft colour, round corners']
 	];
 
 	var SWATCHES = ['#2457ff', '#e4572e', '#0f8a4b', '#7c3aed', '#192238'];
