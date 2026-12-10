@@ -105,6 +105,44 @@ for (const [corners, radius] of [['round', '24px'], ['sharp', '0px']]) {
 	});
 }
 
+// Kit 1.2.0: every Shadow and Font on every look. One browser is enough: these only set a shadow and a font.
+for (const look of LOOKS) {
+	for (const theme of ['light', 'dark']) {
+		for (const [shadow, font] of [['none', 'serif'], ['soft', 'grotesk'], ['hard', 'mono']]) {
+			test(`${look} ${theme} with shadow ${shadow} and font ${font} passes colour contrast`, async ({ page }, info) => {
+				test.skip(info.project.name !== 'chromium', 'Chromium only.');
+				await checkMenu(page, `/?pagename=e2e-style-${look}-${theme}-${shadow}`);
+				const header = page.locator('.abmm-header').first();
+				await expect(header).toHaveAttribute('data-abmmk-shadow', shadow);
+				await expect(header).toHaveAttribute('data-abmm-font', font);
+			});
+		}
+	}
+}
+
+test('a placement font beats the menu font, and the page keeps its own', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto('/?pagename=e2e-font-twice');
+	await page.addStyleTag({ content: 'body, h2 { font-family: Papyrus !important; }' });
+	const fonts = await page.evaluate(() => {
+		const heading = document.body.appendChild(document.createElement('h2'));
+		const font = (el) => getComputedStyle(el).fontFamily;
+		return [...document.querySelectorAll('.abmm-header')].map((el) => font(el.querySelector('.abmm-nav__link'))).concat(font(heading));
+	});
+	expect(fonts).toHaveLength(3);
+	expect(fonts[0]).toMatch(/^ui-monospace/);
+	expect(fonts[1]).toBe('Papyrus');
+	expect(fonts[2]).toBe('Papyrus');
+});
+
+test('a see-through bar gets no shadow', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto('/?pagename=e2e-shadow-transparent');
+	const header = page.locator('.abmm-header').first();
+	await expect(header).toHaveAttribute('data-abmmk-shadow', 'hard');
+	expect(await header.evaluate((el) => getComputedStyle(el).boxShadow)).toBe('none');
+});
+
 test.describe('auto theme', () => {
 	test('follows a dark colour scheme, with only the dark logo', async ({ page }) => {
 		await page.emulateMedia({ colorScheme: 'dark' });
