@@ -210,3 +210,145 @@ if ( ! function_exists( '__P___kit_placement_options' ) ) {
 		return $rows;
 	}
 }
+
+if ( ! function_exists( '__P___kit_site_match_from' ) ) {
+	/**
+	 * "Match my site": what the theme's own data says about its accent, corners
+	 * and light or dark background. Only what is really there is returned.
+	 *
+	 * @param mixed $settings Theme settings, as from wp_get_global_settings().
+	 * @param mixed $styles   Theme styles, as from wp_get_global_styles().
+	 * @return array{accent?: string, corners?: string, theme?: string, font: string, found: string[]}
+	 */
+	function __P___kit_site_match_from( $settings, $styles ) {
+		$get = static function ( $data, $path ) {
+			foreach ( explode( '.', $path ) as $key ) {
+				if ( ! is_array( $data ) || ! isset( $data[ $key ] ) ) {
+					return null;
+				}
+				$data = $data[ $key ];
+			}
+			return $data;
+		};
+
+		// The theme's and the person's own colours. WordPress's built-in ones ("default") say nothing about the site.
+		$palette = array();
+		foreach ( array( 'theme', 'custom' ) as $origin ) {
+			foreach ( (array) $get( $settings, 'color.palette.' . $origin ) as $row ) {
+				if ( is_array( $row ) && is_string( $row['slug'] ?? null ) && is_string( $row['color'] ?? null ) ) {
+					$palette[ $row['slug'] ] = $row['color'];
+				}
+			}
+		}
+
+		// A plain hex colour as #rrggbb, following one palette reference; anything else is ''.
+		$hex = static function ( $value ) use ( $palette ) {
+			if ( is_string( $value ) && preg_match( '/^var(?::preset\|color\||\(--wp--preset--color--)([a-z0-9_-]+)\)?$/i', trim( $value ), $ref ) ) {
+				$value = $palette[ $ref[1] ] ?? '';
+			}
+			if ( ! is_string( $value ) || ! preg_match( '/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', trim( $value ) ) ) {
+				return '';
+			}
+			$value = strtolower( trim( $value ) );
+			return 4 === strlen( $value ) ? '#' . $value[1] . $value[1] . $value[2] . $value[2] . $value[3] . $value[3] : $value;
+		};
+
+		$match = array( 'font' => '', 'found' => array() );
+
+		// Accent: the buttons, then the links, then a palette colour with a telling name.
+		$button  = $hex( $get( $styles, 'elements.button.color.background' ) );
+		$sources = array( '#32373c' === $button ? '' : $button ); // #32373c is WordPress's own button, not the theme's.
+		$sources[] = $hex( $get( $styles, 'elements.link.color.text' ) );
+		foreach ( array( 'primary', 'accent', 'secondary' ) as $slug ) {
+			$sources[] = $hex( $palette[ $slug ] ?? '' );
+		}
+		foreach ( $palette as $slug => $color ) {
+			if ( 0 === strpos( (string) $slug, 'vivid-' ) ) {
+				$sources[] = $hex( $color );
+			}
+		}
+		$sources = array_values( array_filter( $sources ) );
+		if ( $sources ) {
+			$match['accent']  = $sources[0];
+			$match['found'][] = 'accent';
+		}
+
+		// Corners: the buttons' radius.
+		$radius = $get( $styles, 'elements.button.border.radius' );
+		if ( is_array( $radius ) ) {
+			$radius = $radius['topLeft'] ?? null;
+		}
+		if ( ( is_string( $radius ) || is_int( $radius ) || is_float( $radius ) ) && preg_match( '/^(\d*\.?\d+)([a-z%]*)$/i', trim( (string) $radius ), $size ) ) {
+			$number  = (float) $size[1];
+			$unit    = strtolower( $size[2] );
+			$corners = '';
+			if ( 0.0 === $number ) {
+				$corners = 'sharp';
+			} elseif ( '%' === $unit ) {
+				$corners = 'round';
+			} elseif ( 'px' === $unit || '' === $unit ) {
+				$corners = $number <= 10 ? 'soft' : ( $number >= 14 ? 'round' : '' );
+			}
+			if ( '' !== $corners ) {
+				$match['corners'] = $corners;
+				$match['found'][] = 'corners';
+			}
+		}
+
+		// Light or dark: the page background's luminance.
+		$background = $hex( $get( $styles, 'color.background' ) );
+		if ( '' !== $background ) {
+			$luminance = 0.0;
+			foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $weight ) {
+				$channel    = hexdec( substr( $background, 1 + $i * 2, 2 ) ) / 255;
+				$luminance += $weight * ( $channel <= 0.04045 ? $channel / 12.92 : ( ( $channel + 0.055 ) / 1.055 ) ** 2.4 );
+			}
+			$match['theme']   = $luminance < 0.2 ? 'dark' : 'light';
+			$match['found'][] = 'theme';
+		}
+
+		return $match;
+	}
+}
+
+if ( ! function_exists( '__P___kit_site_match' ) ) {
+	/**
+	 * "Match my site" for the active theme. Reads WordPress's own theme data; no
+	 * remote calls, and nothing is saved.
+	 *
+	 * @return array{accent?: string, corners?: string, theme?: string, font: string, found: string[]}
+	 */
+	function __P___kit_site_match() {
+		return __P___kit_site_match_from( wp_get_global_settings(), wp_get_global_styles() );
+	}
+}
+
+if ( ! function_exists( '__P___kit_site_match_notice' ) ) {
+	/**
+	 * What "Match my site" tells the person after a click.
+	 *
+	 * @param array    $match  From __P___kit_site_match().
+	 * @param string[] $fields Which of accent, corners and theme this screen has.
+	 * @param string   $next   'save', or 'copy' where the result is a shortcode.
+	 * @return string
+	 */
+	function __P___kit_site_match_notice( $match, $fields, $next = 'save' ) {
+		$names = array_intersect_key(
+			array(
+				'accent'  => __( 'accent', '__DOMAIN__' ),
+				'corners' => __( 'corners', '__DOMAIN__' ),
+				'theme'   => __( 'light or dark', '__DOMAIN__' ),
+			),
+			array_flip( array_intersect( $match['found'], $fields ) )
+		);
+		if ( ! $names ) {
+			return __( "Your theme doesn't share its colours with WordPress, so nothing was filled in.", '__DOMAIN__' );
+		}
+		$text = 'copy' === $next
+			/* translators: %l: list of settings, such as "accent and corners". */
+			? __( 'Filled in %l from your theme. Copy the shortcode to use them.', '__DOMAIN__' )
+			/* translators: %l: list of settings, such as "accent and corners". */
+			: __( 'Filled in %l from your theme. Save to keep them.', '__DOMAIN__' );
+		return wp_sprintf( $text, array_values( $names ) );
+	}
+}

@@ -315,3 +315,91 @@ test('font stacks are system fonts, and unknown fonts have none', { skip: !hasPh
 		'"Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif',
 		'ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace', '', '']);
 });
+
+test('site match reads the theme, and only the theme', { skip: !hasPhp }, () => {
+	const pal = (colors, origin = 'theme') => ({ color: { palette: { [origin]: colors } } });
+	const brand = [{ slug: 'brand', color: '#C0392B' }];
+	const button = (background, radius) => ({ elements: { button: { color: background === undefined ? {} : { background }, border: radius === undefined ? {} : { radius } } } });
+	const withLink = (background, link) => { const s = button(background); s.elements.link = { color: { text: link } }; return s; };
+	const run = (settings, styles) => {
+		const arg = (v) => "json_decode( '" + JSON.stringify(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "', true )";
+		return kitPhp('abmmk_kit_site_match_from( ' + arg(settings) + ', ' + arg(styles) + ' )');
+	};
+	const base = { font: '' };
+	const full = button('var:preset|color|brand', '6px');
+	full.color = { background: '#111111' };
+	assert.deepStrictEqual(run(pal(brand), full), { ...base, found: ['accent', 'corners', 'theme'], accent: '#c0392b', corners: 'soft', theme: 'dark' });
+	assert.strictEqual(run(pal(brand), button('var(--wp--preset--color--brand)')).accent, '#c0392b');
+	assert.strictEqual(run({ color: { palette: { theme: brand, custom: [{ slug: 'brand', color: '#00aa00' }] } } }, button('var:preset|color|brand')).accent, '#00aa00', 'the person\'s own palette wins');
+	assert.deepStrictEqual(run(pal([{ slug: 'primary', color: '#abc' }]), {}), { ...base, found: ['accent'], accent: '#aabbcc' }, 'classic theme palette');
+	assert.strictEqual(run(pal([{ slug: 'secondary', color: '#111122' }, { slug: 'accent', color: '#333344' }]), {}).accent, '#333344', 'accent before secondary');
+	assert.strictEqual(run(pal([{ slug: 'vivid-teal', color: '#008080' }]), {}).accent, '#008080');
+
+	// WordPress's own button grey and palette are not the theme's.
+	assert.deepStrictEqual(run(pal([{ slug: 'vivid-red', color: '#cf2e2e' }], 'default'), button('#32373c')), { ...base, found: [] });
+	assert.strictEqual(run({}, withLink('#32373C', '#0055aa')).accent, '#0055aa');
+	assert.strictEqual(run({}, withLink('linear-gradient(red,blue)', '#0055aa')).accent, '#0055aa', 'gradients are skipped');
+	for (const bad of ['rgb(1,2,3)', 'currentColor', '#12345', '#11223344', 'var:preset|color|missing', ['#fff'], 5]) assert.ok(!('accent' in run({}, button(bad))), JSON.stringify(bad));
+
+	for (const [radius, want] of [['0', 'sharp'], ['0px', 'sharp'], [0, 'sharp'], ['0%', 'sharp'], ['1px', 'soft'], ['10px', 'soft'], [8, 'soft'], ['14px', 'round'], ['50%', 'round'], ['9999px', 'round'], [{ topLeft: '20px' }, 'round'],
+		['12px', undefined], ['1em', undefined], ['var:preset|x', undefined], ['', undefined], [{}, undefined], ['-4px', undefined]]) {
+		assert.strictEqual(run({}, button(undefined, radius)).corners, want, JSON.stringify(radius));
+	}
+	assert.strictEqual(run({}, { color: { background: '#ffffff' } }).theme, 'light');
+	assert.ok(!('theme' in run({}, { color: { background: 'linear-gradient(red,blue)' } })));
+	assert.deepStrictEqual(run({ color: { palette: null } }, { elements: 'x', color: 'y' }), { ...base, found: [] }, 'bad shapes');
+	assert.deepStrictEqual(run({ color: { palette: { theme: ['x', { slug: 5 }, { slug: 'primary' }] } } }, { elements: { button: 'x', link: [] } }), { ...base, found: [] }, 'bad palette rows');
+});
+
+test('site match notice names only the fields this screen has', { skip: !hasPhp }, () => {
+	const out = fresh();
+	build('abmmk', out, 'ashbi-mega-menu');
+	const notice = (found, fields, next) => runPhp([path.join(out, 'looks.php')],
+		"function wp_sprintf( $f, $v ) { return str_replace( '%l', implode( ' and ', $v ), $f ); }\necho abmmk_kit_site_match_notice( array( 'found' => json_decode( '" + JSON.stringify(found) + "' ) ), json_decode( '" + JSON.stringify(fields) + "' )" + (next ? ", '" + next + "'" : '') + ' );');
+	assert.strictEqual(notice(['accent', 'corners'], ['accent', 'corners', 'theme']), 'Filled in accent and corners from your theme. Save to keep them.');
+	assert.strictEqual(notice(['accent', 'theme'], ['corners', 'theme'], 'copy'), 'Filled in light or dark from your theme. Copy the shortcode to use them.');
+	assert.strictEqual(notice(['accent'], ['corners', 'theme']), "Your theme doesn't share its colours with WordPress, so nothing was filled in.");
+});
+
+test('Studio match fills known fields once and changes nothing else', () => {
+	const matches = (node, sel) => sel === 'input[type="color"]' ? node.tag === 'input' && node.attrs.type === 'color' : sel.slice(1, -1) in node.attrs;
+	const make = (tag) => ({
+		tag, attrs: {}, children: [], listeners: {}, textContent: '', value: '',
+		classList: { add() {}, remove() {}, toggle() {} },
+		setAttribute(k, v) { this.attrs[k] = v; if (k === 'value') this.value = v; },
+		getAttribute(k) { return this.attrs[k]; }, removeAttribute(k) { delete this.attrs[k]; },
+		addEventListener(k, fn) { this.listeners[k] = fn; },
+		appendChild(c) { this.children.push(c); return c; },
+		all() { return this.children.flatMap((c) => (c.all ? [c, ...c.all()] : [])); },
+		querySelectorAll(sel) { return this.all().filter((n) => matches(n, sel)); },
+	});
+	let timers = 0;
+	const sandbox = { window: {}, document: { createElement: make, createTextNode: (t) => ({ text: t }) }, setTimeout: () => ++timers, clearTimeout() {} };
+	const out = fresh();
+	build('ashbpg', out, 'ashbi-portfolio-grid');
+	vm.runInNewContext(fs.readFileSync(path.join(out, 'studio.js'), 'utf8'), sandbox);
+	const root = make('div');
+	const fields = [
+		{ key: 'look', type: 'preset', label: 'Look', default: 'minimal' },
+		{ key: 'accent', type: 'swatch', label: 'Accent', default: '#2457ff' },
+		{ key: 'theme', type: 'seg', label: 'Theme', default: 'light', options: [['light', 'Light'], ['dark', 'Dark']] },
+	];
+	const studio = sandbox.window.ashbpgStudio.init(root, { shortcode: 'x', fields, preview: { url: 'u', action: 'a', nonce: 'n' }, match: { label: 'Match my site', values: { accent: '#c0392b', theme: 'dark', bogus: '1' }, notice: 'Filled in.' } });
+	const button = root.all().find((n) => /ashbpg-studio__match(\s|$)/.test(n.attrs.class || ''));
+	assert.ok(button && button.attrs.type === 'button', 'no Match button');
+	timers = 0;
+	button.listeners.click();
+	assert.strictEqual(studio.state.accent, '#c0392b');
+	assert.strictEqual(studio.state.theme, 'dark');
+	assert.strictEqual(studio.state.look, 'minimal');
+	assert.ok(!('bogus' in studio.state));
+	assert.strictEqual(timers, 1, 'one preview request');
+	assert.strictEqual(root.querySelectorAll('input[type="color"]')[0].value, '#c0392b', 'the colour picker shows the new accent');
+	const note = root.all().find((n) => n.attrs.class === 'ashbpg-studio__match-note');
+	assert.strictEqual(note.attrs.role, 'status');
+	assert.strictEqual(note.textContent, 'Filled in.');
+
+	const plain = make('div');
+	sandbox.window.ashbpgStudio.init(plain, { shortcode: 'x', fields });
+	assert.ok(!plain.all().some((n) => /__match/.test(n.attrs.class || '')), 'no button without config');
+});
