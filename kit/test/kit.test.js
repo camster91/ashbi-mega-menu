@@ -37,6 +37,8 @@ test('front-end selectors stay inside :where() so themes win', () => {
 	const rules = css.split('}').map((r) => r.split('{')[0].trim()).filter((s) => s && !s.startsWith('@') && !/^(from|to|\d+%)$/.test(s));
 	for (const selector of rules) {
 		for (const part of selector.split(/,(?![^(]*\))/)) {
+			// The Font setting is the one exception: at zero specificity any theme's own heading font would win.
+			if (part.trim().startsWith('.__P__-ui[data-__P__-font')) continue;
 			assert.match(part.trim(), /^:where\(/, 'Selector not wrapped in :where(): ' + part.trim());
 		}
 	}
@@ -132,10 +134,10 @@ test('build refuses to run without --domain', () => {
 	assert.throws(() => build('ashbpg', fresh(), 'Bad Domain'), /domain/i);
 });
 
-test('build writes VERSION 1.1.0', () => {
+test('build writes VERSION 1.2.0', () => {
 	const out = fresh();
 	build('ashbpg', out, 'ashbi-portfolio-grid');
-	assert.strictEqual(fs.readFileSync(path.join(out, 'VERSION'), 'utf8').trim(), '1.1.0');
+	assert.strictEqual(fs.readFileSync(path.join(out, 'VERSION'), 'utf8').trim(), '1.2.0');
 });
 
 test('looks.php lists seven looks and four corners in order, in the plugin text domain', () => {
@@ -402,4 +404,47 @@ test('Studio match fills known fields once and changes nothing else', () => {
 	const plain = make('div');
 	sandbox.window.ashbpgStudio.init(plain, { shortcode: 'x', fields });
 	assert.ok(!plain.all().some((n) => /__match/.test(n.attrs.class || '')), 'no button without config');
+});
+
+test('shadow rules come after the looks and before corners', () => {
+	const css = src('front.css');
+	for (const value of ['none', 'soft', 'hard']) {
+		const at = css.indexOf(':where(.__P__-ui[data-__P__-shadow="' + value + '"]) {');
+		assert.ok(at > css.indexOf(':where(.__P__-ui[data-__P__-theme="dark"][data-__P__-look="aura"])'), value + ' after the looks');
+		assert.ok(at > css.indexOf('.__P__-pill[aria-pressed="true"]'), value + ' after the pills');
+		assert.ok(at < css.indexOf('data-__P__-corners='), value + ' before corners');
+	}
+	assert.match(css, /\[data-__P__-theme="dark"\]\[data-__P__-shadow="soft"\]\)\s*\{[^}]*0 8px 24px rgb\(0 0 0 \/ 0\.45\)/);
+	assert.match(css, /@media \(prefers-color-scheme: dark\) \{\s*:where\(\.__P__-ui\[data-__P__-theme="auto"\]\[data-__P__-shadow="soft"\]\)/);
+});
+
+test('shadow none is safe inside a shadow list', () => {
+	assert.match(src('front.css'), /\[data-__P__-shadow="none"\]\)\s*\{[^}]*--__P__-card-shadow:\s*0 0 #0000/);
+});
+
+test('hard shadow on Bold uses the page ink, not Bold\'s own light text', () => {
+	assert.match(src('front.css'), /\[data-__P__-look="bold"\]\[data-__P__-shadow="hard"\]\)\s*\{[^}]*4px 4px 0 CanvasText/);
+});
+
+test('Brutal does not nudge without its hard shadow', () => {
+	assert.match(src('front.css'), /:where\(\.__P__-ui\[data-__P__-look="brutal"\]\[data-__P__-shadow="none"\], \.__P__-ui\[data-__P__-look="brutal"\]\[data-__P__-shadow="soft"\]\) :where\(\.__P__-pill:hover, \.__P__-pill:focus-visible\)\s*\{[^}]*transform:\s*none/);
+});
+
+test('forced colours drop chosen shadows', () => {
+	assert.match(block(src('front.css'), '@media (forced-colors: active)'), /data-__P__-shadow\][^{]*\{[^}]*box-shadow:\s*none/);
+});
+
+test('font rules reach headings and controls, only inside the plugin', () => {
+	const rule = src('front.css').match(/([^{}]*)\{\s*font-family: var\(--__P__-font\);\s*\}/);
+	assert.ok(rule, 'no font rule');
+	const selector = rule[1].replace(/\/\*[\s\S]*?\*\//g, '').trim();
+	for (const part of selector.split(/,(?![^(]*\))/)) assert.match(part.trim(), /^\.__P__-ui\[data-__P__-font\]/);
+	for (const tag of ['h1', 'h2', 'h6', 'p', 'blockquote', 'cite', 'button', 'input', 'select', 'textarea']) assert.match(selector, new RegExp('[(\\s]' + tag + '[,)]'), tag);
+});
+
+test('font stacks in front.css match looks.php', () => {
+	for (const font of ['serif', 'grotesk', 'mono']) {
+		const stack = src('looks.php').match(new RegExp("'" + font + "'\\s*=> '([^']+serif|[^']+monospace)'"))[1];
+		assert.ok(src('front.css').includes(':where(.__P__-ui[data-__P__-font="' + font + '"]) {\n\t--__P__-font: ' + stack + ';'), font);
+	}
 });

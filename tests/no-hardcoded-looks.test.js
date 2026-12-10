@@ -34,6 +34,6 @@ assert.ok(fs.existsSync(kit), 'The built kit includes looks.php.');
 assert.match(fs.readFileSync(kit, 'utf8'), /'ashbi-mega-menu'/, 'looks.php uses this plugin\'s text domain.');
 const distignore = fs.existsSync('.distignore') ? fs.readFileSync('.distignore', 'utf8') : '';
 assert.ok(!/ashbi-ui/.test(distignore), 'The kit folder is not left out of the release.');
-assert.equal(fs.readFileSync('assets/ashbi-ui/VERSION', 'utf8').trim(), '1.1.0', 'The plugin ships kit 1.1.0.');
+assert.equal(fs.readFileSync('assets/ashbi-ui/VERSION', 'utf8').trim(), '1.2.0', 'The plugin ships kit 1.2.0.');
 
 console.log('No hard-coded look lists; looks.php ships.');
