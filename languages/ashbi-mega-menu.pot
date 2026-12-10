@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-10T17:07:26+00:00\n"
+"POT-Creation-Date: 2026-12-10T17:24:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: ashbi-mega-menu\n"
@@ -100,7 +100,7 @@ msgstr ""
 #: admin/views/builder.php:120
 #: admin/views/builder.php:125
 #: assets/js/admin.js:981
-#: assets/js/admin.js:4193
+#: assets/js/admin.js:4194
 msgid "Content"
 msgstr ""
 
@@ -130,7 +130,7 @@ msgstr ""
 #. translators: %s: menu title.
 #: admin/views/builder.php:66
 #: admin/views/list.php:396
-#: assets/js/admin.js:1856
+#: assets/js/admin.js:1857
 msgid "Undo"
 msgstr ""
 
@@ -296,7 +296,7 @@ msgstr ""
 #: admin/views/builder.php:168
 #: assets/js/admin.js:148
 #: assets/js/admin.js:170
-#: assets/js/admin.js:4873
+#: assets/js/admin.js:4874
 msgid "Open in new tab"
 msgstr ""
 
@@ -1127,7 +1127,7 @@ msgstr ""
 
 #: admin/views/builder.php:795
 #: includes/class-abmm-classic.php:279
-#: assets/js/admin.js:5532
+#: assets/js/admin.js:5533
 msgid "Back to menu"
 msgstr ""
 
@@ -1198,14 +1198,14 @@ msgid "A list of categories, each with its own links"
 msgstr ""
 
 #: admin/views/builder.php:846
-#: assets/js/admin.js:4624
+#: assets/js/admin.js:4625
 msgid "Columns"
 msgstr ""
 
 #: admin/views/builder.php:855
 #: admin/views/builder.php:957
 #: assets/js/admin.js:123
-#: assets/js/admin.js:4132
+#: assets/js/admin.js:4133
 msgid "More options"
 msgstr ""
 
@@ -1248,7 +1248,7 @@ msgstr ""
 #: admin/views/builder.php:892
 #: includes/class-abmm-admin.php:270
 #: includes/class-abmm-product-profiles.php:414
-#: assets/js/admin.js:4912
+#: assets/js/admin.js:4913
 msgid "Link label"
 msgstr ""
 
@@ -1258,11 +1258,11 @@ msgstr ""
 
 #: admin/views/builder.php:896
 #: includes/class-abmm-icons.php:74
-#: assets/js/admin.js:3571
-#: assets/js/admin.js:4163
-#: assets/js/admin.js:4187
-#: assets/js/admin.js:4867
+#: assets/js/admin.js:3572
+#: assets/js/admin.js:4164
+#: assets/js/admin.js:4188
 #: assets/js/admin.js:4868
+#: assets/js/admin.js:4869
 msgid "Link"
 msgstr ""
 
@@ -1271,15 +1271,15 @@ msgid "Image"
 msgstr ""
 
 #: admin/views/builder.php:911
-#: assets/js/admin.js:4355
+#: assets/js/admin.js:4356
 msgid "Choose image"
 msgstr ""
 
 #: admin/views/builder.php:912
 #: includes/class-abmm-product-branding.php:540
 #: assets/js/admin-advanced.js:355
-#: assets/js/admin.js:4174
-#: assets/js/admin.js:4539
+#: assets/js/admin.js:4175
+#: assets/js/admin.js:4540
 msgid "Remove"
 msgstr ""
 
@@ -1475,7 +1475,7 @@ msgstr ""
 #: includes/class-abmm-elementor-widget.php:60
 #: includes/class-abmm-frontend.php:499
 #: includes/class-abmm-product-branding.php:433
-#: assets/js/admin.js:5547
+#: assets/js/admin.js:5548
 msgid "Menu"
 msgstr ""
 
@@ -1891,7 +1891,7 @@ msgid "Export"
 msgstr ""
 
 #: admin/views/list.php:431
-#: assets/js/admin.js:4173
+#: assets/js/admin.js:4174
 msgid "Duplicate"
 msgstr ""
 
@@ -1908,7 +1908,7 @@ msgid "Archived menus keep their original IDs so known placements work again aft
 msgstr ""
 
 #: admin/views/list.php:450
-#: assets/js/admin.js:2029
+#: assets/js/admin.js:2030
 msgid "Restore"
 msgstr ""
 
@@ -2053,7 +2053,7 @@ msgid "Import as a new menu"
 msgstr ""
 
 #: admin/views/list.php:599
-#: assets/js/admin.js:2167
+#: assets/js/admin.js:2168
 msgid "Preview the menu first."
 msgstr ""
 
@@ -2155,7 +2155,7 @@ msgstr ""
 #: includes/class-abmm-classic.php:280
 #: includes/class-abmm-classic.php:580
 #: includes/class-abmm-frontend.php:490
-#: assets/js/admin.js:5536
+#: assets/js/admin.js:5537
 msgid "Open menu"
 msgstr ""
 
@@ -2163,8 +2163,8 @@ msgstr ""
 #: includes/class-abmm-classic.php:281
 #: includes/class-abmm-classic.php:596
 #: includes/class-abmm-frontend.php:500
-#: assets/js/admin.js:5536
-#: assets/js/admin.js:5573
+#: assets/js/admin.js:5537
+#: assets/js/admin.js:5574
 msgid "Close menu"
 msgstr ""
 
@@ -2325,7 +2325,7 @@ msgstr ""
 
 #: includes/class-abmm-admin.php:97
 #: includes/class-abmm-classic.php:276
-#: assets/js/admin.js:5532
+#: assets/js/admin.js:5533
 msgid "Back"
 msgstr ""
 
@@ -2673,7 +2673,7 @@ msgid "This menu still has items in its checklist. You can place it, but fix tho
 msgstr ""
 
 #: includes/class-abmm-admin.php:312
-#: assets/js/admin.js:2233
+#: assets/js/admin.js:2234
 msgid "Importing…"
 msgstr ""
 
@@ -2831,13 +2831,13 @@ msgid "Your theme has no block header or widget areas. Paste the shortcode into 
 msgstr ""
 
 #: includes/class-abmm-admin.php:778
-#: assets/js/admin.js:2381
+#: assets/js/admin.js:2382
 msgid "Visitors now see this menu in your theme's main menu spot."
 msgstr ""
 
 #: includes/class-abmm-admin.php:787
-#: assets/js/admin.js:2400
-#: assets/js/admin.js:2413
+#: assets/js/admin.js:2401
+#: assets/js/admin.js:2414
 msgid "Your theme's menu is back."
 msgstr ""
 
@@ -2846,8 +2846,8 @@ msgid "Unknown setup guide action."
 msgstr ""
 
 #: includes/class-abmm-admin.php:865
-#: assets/js/admin.js:2050
-#: assets/js/admin.js:2053
+#: assets/js/admin.js:2051
+#: assets/js/admin.js:2054
 msgid "The saved version could not be restored. Nothing was changed."
 msgstr ""
 
@@ -3295,7 +3295,7 @@ msgid "Links, categories and icons are edited in %s. The Style tab here sets fon
 msgstr ""
 
 #: includes/class-abmm-elementor-widget.php:91
-#: assets/js/admin.js:2184
+#: assets/js/admin.js:2185
 msgid "Menu bar"
 msgstr ""
 
@@ -3314,13 +3314,13 @@ msgid "Auto (match the visitor)"
 msgstr ""
 
 #: includes/class-abmm-elementor-widget.php:161
-#: assets/js/admin.js:4163
-#: assets/js/admin.js:4188
+#: assets/js/admin.js:4164
+#: assets/js/admin.js:4189
 msgid "Dropdown"
 msgstr ""
 
 #: includes/class-abmm-elementor-widget.php:165
-#: assets/js/admin.js:3921
+#: assets/js/admin.js:3922
 msgid "Background"
 msgstr ""
 
@@ -3460,7 +3460,7 @@ msgid "Back"
 msgstr ""
 
 #: includes/class-abmm-frontend.php:1340
-#: assets/js/admin.js:4449
+#: assets/js/admin.js:4450
 msgid "Learn more"
 msgstr ""
 
@@ -4182,7 +4182,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-abmm-product-profiles.php:365
-#: assets/js/admin.js:4541
+#: assets/js/admin.js:4542
 msgid "Edit"
 msgstr ""
 
@@ -4282,8 +4282,8 @@ msgid "Pill links"
 msgstr ""
 
 #: includes/class-abmm-product-profiles.php:432
-#: assets/js/admin.js:4181
 #: assets/js/admin.js:4182
+#: assets/js/admin.js:4183
 msgid "Label"
 msgstr ""
 
@@ -4616,54 +4616,54 @@ msgid_plural "%d checklist items to fix"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:1622
+#: assets/js/admin.js:1623
 msgid "Button text on the button"
 msgstr ""
 
-#: assets/js/admin.js:1623
+#: assets/js/admin.js:1624
 msgid "Panel text on the panel"
 msgstr ""
 
-#: assets/js/admin.js:1624
+#: assets/js/admin.js:1625
 msgid "Descriptions on the panel"
 msgstr ""
 
-#: assets/js/admin.js:1625
+#: assets/js/admin.js:1626
 msgid "Descriptions on the category bar"
 msgstr ""
 
-#: assets/js/admin.js:1626
+#: assets/js/admin.js:1627
 msgid "Category text on the category bar"
 msgstr ""
 
-#: assets/js/admin.js:1627
+#: assets/js/admin.js:1628
 msgid "Active category text"
 msgstr ""
 
-#: assets/js/admin.js:1629
+#: assets/js/admin.js:1630
 msgid "Menu links on the header"
 msgstr ""
 
 #. translators: 1: what is being checked, 2: its contrast ratio, such as 3.2.
-#: assets/js/admin.js:1636
+#: assets/js/admin.js:1637
 #, js-format
 msgid "%1$s: contrast %2$s:1, aim for at least 4.5:1"
 msgstr ""
 
-#: assets/js/admin.js:1921
+#: assets/js/admin.js:1922
 msgid "Create"
 msgstr ""
 
-#: assets/js/admin.js:1921
+#: assets/js/admin.js:1922
 msgid "Update"
 msgstr ""
 
-#: assets/js/admin.js:1921
+#: assets/js/admin.js:1922
 msgid "Create independent copy"
 msgstr ""
 
 #. translators: 1: import action, 2: menu title, 3: number of menu items.
-#: assets/js/admin.js:1922
+#: assets/js/admin.js:1923
 #, js-format
 msgid "%1$s: %2$s (%3$d item)"
 msgid_plural "%1$s: %2$s (%3$d items)"
@@ -4671,56 +4671,56 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of menus.
-#: assets/js/admin.js:1925
+#: assets/js/admin.js:1926
 #, js-format
 msgid "Replace mode will remove %d existing menu."
 msgid_plural "Replace mode will remove %d existing menus."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:2015
+#: assets/js/admin.js:2016
 msgid "Loading…"
 msgstr ""
 
-#: assets/js/admin.js:2020
-#: assets/js/admin.js:2059
+#: assets/js/admin.js:2021
+#: assets/js/admin.js:2060
 msgid "Saved versions could not be loaded."
 msgstr ""
 
-#: assets/js/admin.js:2023
+#: assets/js/admin.js:2024
 msgid "Restoring replaces this menu on your site right away. The current version is kept, so you can change your mind."
 msgstr ""
 
-#: assets/js/admin.js:2024
+#: assets/js/admin.js:2025
 msgid "No saved versions yet. One is kept the next time you save a change."
 msgstr ""
 
 #. translators: 1: date and time, 2: number of menu items.
-#: assets/js/admin.js:2028
+#: assets/js/admin.js:2029
 #, js-format
 msgid "%1$s, %2$d menu item"
 msgid_plural "%1$s, %2$d menu items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:2035
+#: assets/js/admin.js:2036
 msgid "Click again to restore"
 msgstr ""
 
 #. translators: %s: the new menu's title.
-#: assets/js/admin.js:2183
+#: assets/js/admin.js:2184
 #, js-format
 msgid "Preview: %s"
 msgstr ""
 
 #. translators: %s: menu item label.
-#: assets/js/admin.js:2186
+#: assets/js/admin.js:2187
 #, js-format
 msgid "%s: link"
 msgstr ""
 
 #. translators: 1: menu item label, 2: number of links.
-#: assets/js/admin.js:2190
+#: assets/js/admin.js:2191
 #, js-format
 msgid "%1$s: dropdown with %2$d link"
 msgid_plural "%1$s: dropdown with %2$d links"
@@ -4728,80 +4728,80 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: menu item label, 2: number of categories, 3: number of links.
-#: assets/js/admin.js:2193
+#: assets/js/admin.js:2194
 #, js-format
 msgid "%1$s: dropdown with %2$d categories and %3$d links"
 msgstr ""
 
 #. translators: %d: number of menu entries.
-#: assets/js/admin.js:2196
+#: assets/js/admin.js:2197
 #, js-format
 msgid "%d entry will be imported."
 msgid_plural "%d entries will be imported."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:2197
+#: assets/js/admin.js:2198
 msgid "Moved up a level"
 msgstr ""
 
 #. translators: 1: menu item label, 2: its depth in the WordPress menu, 3: where it now appears.
-#: assets/js/admin.js:2199
+#: assets/js/admin.js:2200
 #, js-format
 msgid "%1$s (level %2$d) is now %3$s."
 msgstr ""
 
-#: assets/js/admin.js:2201
+#: assets/js/admin.js:2202
 msgid "Skipped"
 msgstr ""
 
-#: assets/js/admin.js:2204
+#: assets/js/admin.js:2205
 msgid "Check after importing"
 msgstr ""
 
-#: assets/js/admin.js:2216
+#: assets/js/admin.js:2217
 msgid "Reading the WordPress menu…"
 msgstr ""
 
-#: assets/js/admin.js:2218
-#: assets/js/admin.js:2225
+#: assets/js/admin.js:2219
+#: assets/js/admin.js:2226
 msgid "The menu could not be read."
 msgstr ""
 
-#: assets/js/admin.js:2236
-#: assets/js/admin.js:2245
+#: assets/js/admin.js:2237
+#: assets/js/admin.js:2246
 msgid "The menu could not be imported."
 msgstr ""
 
-#: assets/js/admin.js:2240
+#: assets/js/admin.js:2241
 msgid "Imported as a new menu. Opening it…"
 msgstr ""
 
-#: assets/js/admin.js:2242
+#: assets/js/admin.js:2243
 msgid "Open the new menu"
 msgstr ""
 
 #. translators: 1: number of matching menus, 2: total number of menus.
-#: assets/js/admin.js:2297
+#: assets/js/admin.js:2298
 #, js-format
 msgid "%1$d of %2$d"
 msgstr ""
 
 #. translators: %d: number of menus matching the search.
-#: assets/js/admin.js:2301
+#: assets/js/admin.js:2302
 #, js-format
 msgid "%d menu found"
 msgid_plural "%d menus found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:2372
-#: assets/js/admin.js:2375
+#: assets/js/admin.js:2373
+#: assets/js/admin.js:2376
 msgid "That did not work. Reload the page and try again."
 msgstr ""
 
 #. translators: %d: number of pages selected.
-#: assets/js/admin.js:2433
+#: assets/js/admin.js:2434
 #, js-format
 msgid "%d page selected"
 msgid_plural "%d pages selected"
@@ -4809,496 +4809,496 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of known placements.
-#: assets/js/admin.js:2558
+#: assets/js/admin.js:2559
 #, js-format
 msgid "This menu will disappear from %d place on your site, with no error shown."
 msgid_plural "This menu will disappear from %d places on your site, with no error shown."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:2639
+#: assets/js/admin.js:2640
 msgid "Click again to permanently delete"
 msgstr ""
 
-#: assets/js/admin.js:2654
+#: assets/js/admin.js:2655
 msgid "Archived menu permanently deleted."
 msgstr ""
 
-#: assets/js/admin.js:2909
+#: assets/js/admin.js:2910
 msgid "Retry authenticated load"
 msgstr ""
 
-#: assets/js/admin.js:3017
+#: assets/js/admin.js:3018
 msgid "This browser could not keep a copy, so leaving now loses these changes. Save them first."
 msgstr ""
 
-#: assets/js/admin.js:3279
+#: assets/js/admin.js:3280
 msgid "Removed. Save to apply it."
 msgstr ""
 
-#: assets/js/admin.js:3363
+#: assets/js/admin.js:3364
 msgid "Reset to default."
 msgstr ""
 
-#: assets/js/admin.js:3433
+#: assets/js/admin.js:3434
 msgid "Preset applied. Your custom colors were replaced; the Custom card brings them back."
 msgstr ""
 
-#: assets/js/admin.js:3555
+#: assets/js/admin.js:3556
 msgid "Item"
 msgstr ""
 
-#: assets/js/admin.js:3557
+#: assets/js/admin.js:3558
 msgid "Navigation item"
 msgstr ""
 
-#: assets/js/admin.js:3560
-#: assets/js/admin.js:4609
+#: assets/js/admin.js:3561
+#: assets/js/admin.js:4610
 msgid "Category"
 msgstr ""
 
-#: assets/js/admin.js:3564
+#: assets/js/admin.js:3565
 msgid "Column"
 msgstr ""
 
-#: assets/js/admin.js:3574
+#: assets/js/admin.js:3575
 msgid "Feature link"
 msgstr ""
 
-#: assets/js/admin.js:3614
+#: assets/js/admin.js:3615
 msgid "New Item"
 msgstr ""
 
-#: assets/js/admin.js:3645
+#: assets/js/admin.js:3646
 msgid "Navigation item removed."
 msgstr ""
 
-#: assets/js/admin.js:3645
+#: assets/js/admin.js:3646
 msgid "Navigation item restored."
 msgstr ""
 
-#: assets/js/admin.js:3663
-#: assets/js/admin.js:4161
-#: assets/js/admin.js:4239
+#: assets/js/admin.js:3664
+#: assets/js/admin.js:4162
+#: assets/js/admin.js:4240
 msgid "Untitled item"
 msgstr ""
 
 #. translators: %s: menu item name.
-#: assets/js/admin.js:3667
-#: assets/js/admin.js:4170
-#: assets/js/admin.js:4172
+#: assets/js/admin.js:3668
+#: assets/js/admin.js:4171
+#: assets/js/admin.js:4173
 #, js-format
 msgid "navigation item %s"
 msgstr ""
 
 #. translators: %s: menu item name.
-#: assets/js/admin.js:3669
-#: assets/js/admin.js:4173
+#: assets/js/admin.js:3670
+#: assets/js/admin.js:4174
 #, js-format
 msgid "Duplicate navigation item %s"
 msgstr ""
 
 #. translators: %s: menu item name.
-#: assets/js/admin.js:3671
-#: assets/js/admin.js:4174
+#: assets/js/admin.js:3672
+#: assets/js/admin.js:4175
 #, js-format
 msgid "Remove navigation item %s"
 msgstr ""
 
 #. translators: %s: name of the duplicated menu item.
-#: assets/js/admin.js:3718
+#: assets/js/admin.js:3719
 #, js-format
 msgid "Duplicated %s. Review the copy before saving."
 msgstr ""
 
-#: assets/js/admin.js:3718
+#: assets/js/admin.js:3719
 msgid "menu item"
 msgstr ""
 
 #. translators: %d: number of links.
-#: assets/js/admin.js:3748
+#: assets/js/admin.js:3749
 #, js-format
 msgid "%d link from the other layout is hidden but kept. Switch back to see it."
 msgid_plural "%d links from the other layout are hidden but kept. Switch back to see them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:3772
-#: assets/js/admin.js:4728
+#: assets/js/admin.js:3773
+#: assets/js/admin.js:4729
 msgid "New Link"
 msgstr ""
 
-#: assets/js/admin.js:3789
+#: assets/js/admin.js:3790
 msgid "Feature link removed."
 msgstr ""
 
-#: assets/js/admin.js:3789
+#: assets/js/admin.js:3790
 msgid "Feature link restored."
 msgstr ""
 
-#: assets/js/admin.js:3819
+#: assets/js/admin.js:3820
 msgid "New category"
 msgstr ""
 
-#: assets/js/admin.js:3825
+#: assets/js/admin.js:3826
 msgid "Overview"
 msgstr ""
 
-#: assets/js/admin.js:3830
-#: assets/js/admin.js:4588
+#: assets/js/admin.js:3831
+#: assets/js/admin.js:4589
 msgid "Column 1"
 msgstr ""
 
-#: assets/js/admin.js:3853
+#: assets/js/admin.js:3854
 msgid "Category removed."
 msgstr ""
 
-#: assets/js/admin.js:3853
+#: assets/js/admin.js:3854
 msgid "Category restored."
 msgstr ""
 
 #. translators: %s: category name.
-#: assets/js/admin.js:3870
-#: assets/js/admin.js:4536
-#: assets/js/admin.js:4538
+#: assets/js/admin.js:3871
+#: assets/js/admin.js:4537
+#: assets/js/admin.js:4539
 #, js-format
 msgid "category %s"
 msgstr ""
 
 #. translators: %s: category or link name.
-#: assets/js/admin.js:3872
-#: assets/js/admin.js:4530
-#: assets/js/admin.js:4907
-#: assets/js/admin.js:4936
+#: assets/js/admin.js:3873
+#: assets/js/admin.js:4531
+#: assets/js/admin.js:4908
+#: assets/js/admin.js:4937
 #, js-format
 msgid "Choose an icon for %s"
 msgstr ""
 
 #. translators: %s: category name.
-#: assets/js/admin.js:3874
-#: assets/js/admin.js:4539
+#: assets/js/admin.js:3875
+#: assets/js/admin.js:4540
 #, js-format
 msgid "Remove category %s"
 msgstr ""
 
 #. translators: %s: category name.
-#: assets/js/admin.js:3876
-#: assets/js/admin.js:4541
+#: assets/js/admin.js:3877
+#: assets/js/admin.js:4542
 #, js-format
 msgid "Edit category %s"
 msgstr ""
 
-#: assets/js/admin.js:3879
-#: assets/js/admin.js:4610
+#: assets/js/admin.js:3880
+#: assets/js/admin.js:4611
 msgid "Untitled category"
 msgstr ""
 
-#: assets/js/admin.js:3918
+#: assets/js/admin.js:3919
 msgid "Color"
 msgstr ""
 
-#: assets/js/admin.js:3919
+#: assets/js/admin.js:3920
 msgid "Hover"
 msgstr ""
 
-#: assets/js/admin.js:3920
+#: assets/js/admin.js:3921
 msgid "Active"
 msgstr ""
 
-#: assets/js/admin.js:3922
+#: assets/js/admin.js:3923
 msgid "Border"
 msgstr ""
 
-#: assets/js/admin.js:3923
+#: assets/js/admin.js:3924
 msgid "Size (px)"
 msgstr ""
 
-#: assets/js/admin.js:3925
-#: assets/js/admin.js:3929
+#: assets/js/admin.js:3926
+#: assets/js/admin.js:3930
 msgid "Inherit"
 msgstr ""
 
-#: assets/js/admin.js:3926
+#: assets/js/admin.js:3927
 msgid "Radius (px)"
 msgstr ""
 
-#: assets/js/admin.js:3988
+#: assets/js/admin.js:3989
 msgid "Select a category on the left to edit its links."
 msgstr ""
 
 #. translators: %s: name of a menu item, category, column or link.
-#: assets/js/admin.js:3998
-#: assets/js/admin.js:4021
+#: assets/js/admin.js:3999
+#: assets/js/admin.js:4022
 #, js-format
 msgid "Actions for %s"
 msgstr ""
 
-#: assets/js/admin.js:4000
+#: assets/js/admin.js:4001
 msgid "Actions"
 msgstr ""
 
 #. translators: 1: item name, 2: new position, 3: total number of items.
-#: assets/js/admin.js:4047
+#: assets/js/admin.js:4048
 #, js-format
 msgid "%1$s moved to position %2$s of %3$s."
 msgstr ""
 
 #. translators: %s: menu item name.
-#: assets/js/admin.js:4058
+#: assets/js/admin.js:4059
 #, js-format
 msgid "Show settings for %s"
 msgstr ""
 
 #. translators: %s: number of links.
-#: assets/js/admin.js:4092
+#: assets/js/admin.js:4093
 #, js-format
 msgid "%s link"
 msgid_plural "%s links"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:4094
-#: assets/js/admin.js:4097
+#: assets/js/admin.js:4095
+#: assets/js/admin.js:4098
 msgid "No content yet"
 msgstr ""
 
 #. translators: 1: number of categories, for example "3 categories", 2: number of links, for example "12 links".
-#: assets/js/admin.js:4099
+#: assets/js/admin.js:4100
 #, js-format
 msgid "%1$s · %2$s"
 msgstr ""
 
 #. translators: %s: number of categories.
-#: assets/js/admin.js:4099
+#: assets/js/admin.js:4100
 #, js-format
 msgid "%s category"
 msgid_plural "%s categories"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:4101
-#: assets/js/admin.js:4882
-#: assets/js/admin.js:4890
+#: assets/js/admin.js:4102
+#: assets/js/admin.js:4883
+#: assets/js/admin.js:4891
 msgid "No link"
 msgstr ""
 
-#: assets/js/admin.js:4101
+#: assets/js/admin.js:4102
 msgid "No link yet"
 msgstr ""
 
-#: assets/js/admin.js:4134
+#: assets/js/admin.js:4135
 msgid "Page for this dropdown"
 msgstr ""
 
-#: assets/js/admin.js:4136
+#: assets/js/admin.js:4137
 msgid "Optional. This item shows as the current page there. People whose browser has scripts turned off get a link to it."
 msgstr ""
 
-#: assets/js/admin.js:4174
+#: assets/js/admin.js:4175
 msgid "Remove navigation item"
 msgstr ""
 
-#: assets/js/admin.js:4176
+#: assets/js/admin.js:4177
 msgid "Show or hide settings"
 msgstr ""
 
-#: assets/js/admin.js:4185
+#: assets/js/admin.js:4186
 msgid "Type"
 msgstr ""
 
-#: assets/js/admin.js:4194
+#: assets/js/admin.js:4195
 msgid "Edit content"
 msgstr ""
 
-#: assets/js/admin.js:4198
+#: assets/js/admin.js:4199
 msgid "URL"
 msgstr ""
 
-#: assets/js/admin.js:4349
+#: assets/js/admin.js:4350
 msgid "This image could not be loaded."
 msgstr ""
 
-#: assets/js/admin.js:4355
+#: assets/js/admin.js:4356
 msgid "Replace image"
 msgstr ""
 
-#: assets/js/admin.js:4394
-#: assets/js/admin.js:4416
+#: assets/js/admin.js:4395
+#: assets/js/admin.js:4417
 msgid "The media library is not available. Paste an image URL instead."
 msgstr ""
 
-#: assets/js/admin.js:4399
+#: assets/js/admin.js:4400
 msgid "Choose a featured image"
 msgstr ""
 
-#: assets/js/admin.js:4400
-#: assets/js/admin.js:4422
+#: assets/js/admin.js:4401
+#: assets/js/admin.js:4423
 msgid "Use image"
 msgstr ""
 
-#: assets/js/admin.js:4421
+#: assets/js/admin.js:4422
 #: assets/js/product-admin.js:166
 msgid "Choose a logo"
 msgstr ""
 
-#: assets/js/admin.js:4530
-#: assets/js/admin.js:4905
+#: assets/js/admin.js:4531
+#: assets/js/admin.js:4906
 msgid "Icon and icon style"
-msgstr ""
-
-#. translators: %s: category number.
-#: assets/js/admin.js:4532
-#, js-format
-msgid "Category %s title"
 msgstr ""
 
 #. translators: %s: category number.
 #: assets/js/admin.js:4533
 #, js-format
+msgid "Category %s title"
+msgstr ""
+
+#. translators: %s: category number.
+#: assets/js/admin.js:4534
+#, js-format
 msgid "Category %s description"
 msgstr ""
 
-#: assets/js/admin.js:4539
+#: assets/js/admin.js:4540
 msgid "Remove category"
 msgstr ""
 
-#: assets/js/admin.js:4541
+#: assets/js/admin.js:4542
 msgid "Edit links"
 msgstr ""
 
-#: assets/js/admin.js:4625
+#: assets/js/admin.js:4626
 msgid "Group links into columns. Drag a link to move it between columns."
 msgstr ""
 
-#: assets/js/admin.js:4627
+#: assets/js/admin.js:4628
 msgid "Add column"
 msgstr ""
 
 #. translators: %s: column number.
-#: assets/js/admin.js:4662
+#: assets/js/admin.js:4663
 #, js-format
 msgid "Column %s"
 msgstr ""
 
-#: assets/js/admin.js:4672
+#: assets/js/admin.js:4673
 msgid "Keep at least one column."
 msgstr ""
 
-#: assets/js/admin.js:4679
+#: assets/js/admin.js:4680
 msgid "Column removed."
 msgstr ""
 
-#: assets/js/admin.js:4679
+#: assets/js/admin.js:4680
 msgid "Column restored."
 msgstr ""
 
 #. translators: %s: column name.
-#: assets/js/admin.js:4691
-#: assets/js/admin.js:4840
-#: assets/js/admin.js:4842
+#: assets/js/admin.js:4692
+#: assets/js/admin.js:4841
+#: assets/js/admin.js:4843
 #, js-format
 msgid "column %s"
 msgstr ""
 
 #. translators: %s: column name.
-#: assets/js/admin.js:4693
-#: assets/js/admin.js:4843
+#: assets/js/admin.js:4694
+#: assets/js/admin.js:4844
 #, js-format
 msgid "Remove column %s"
 msgstr ""
 
-#: assets/js/admin.js:4754
+#: assets/js/admin.js:4755
 msgid "Link removed."
 msgstr ""
 
-#: assets/js/admin.js:4754
+#: assets/js/admin.js:4755
 msgid "Link restored."
 msgstr ""
 
-#: assets/js/admin.js:4835
+#: assets/js/admin.js:4836
 msgid "Column heading"
 msgstr ""
 
-#: assets/js/admin.js:4837
+#: assets/js/admin.js:4838
 msgid "Column heading (e.g. Services)"
 msgstr ""
 
-#: assets/js/admin.js:4843
+#: assets/js/admin.js:4844
 msgid "Remove column"
 msgstr ""
 
-#: assets/js/admin.js:4846
+#: assets/js/admin.js:4847
 msgid "No links yet. Add one, or drag a link here."
 msgstr ""
 
-#: assets/js/admin.js:4864
-#: assets/js/admin.js:4883
-#: assets/js/admin.js:4891
+#: assets/js/admin.js:4865
+#: assets/js/admin.js:4884
+#: assets/js/admin.js:4892
 msgid "Edit link"
 msgstr ""
 
-#: assets/js/admin.js:4882
-#: assets/js/admin.js:4890
+#: assets/js/admin.js:4883
+#: assets/js/admin.js:4891
 msgid "Add a link"
 msgstr ""
 
-#: assets/js/admin.js:4918
+#: assets/js/admin.js:4919
 msgid "Link description"
 msgstr ""
 
-#: assets/js/admin.js:4918
+#: assets/js/admin.js:4919
 msgid "Short description (optional)"
 msgstr ""
 
 #. translators: %s: link name.
-#: assets/js/admin.js:4923
-#: assets/js/admin.js:4925
-#: assets/js/admin.js:4934
+#: assets/js/admin.js:4924
+#: assets/js/admin.js:4926
+#: assets/js/admin.js:4935
 #, js-format
 msgid "link %s"
 msgstr ""
 
 #. translators: %s: link name.
-#: assets/js/admin.js:4926
-#: assets/js/admin.js:4938
+#: assets/js/admin.js:4927
+#: assets/js/admin.js:4939
 #, js-format
 msgid "Remove link %s"
 msgstr ""
 
-#: assets/js/admin.js:4926
+#: assets/js/admin.js:4927
 #: assets/js/product-admin.js:320
 msgid "Remove link"
 msgstr ""
 
-#: assets/js/admin.js:5268
+#: assets/js/admin.js:5269
 msgid "Phone preview"
 msgstr ""
 
-#: assets/js/admin.js:5268
+#: assets/js/admin.js:5269
 msgid "Tablet preview"
 msgstr ""
 
-#: assets/js/admin.js:5268
+#: assets/js/admin.js:5269
 msgid "Desktop preview"
 msgstr ""
 
-#: assets/js/admin.js:5514
+#: assets/js/admin.js:5515
 msgid "Current section:"
 msgstr ""
 
-#: assets/js/admin.js:5533
+#: assets/js/admin.js:5534
 msgid "Choose a link"
 msgstr ""
 
-#: assets/js/admin.js:5533
+#: assets/js/admin.js:5534
 msgid "Choose a section"
 msgstr ""
 
-#: assets/js/admin.js:5945
+#: assets/js/admin.js:5951
 msgid "Use icon"
 msgstr ""
 
-#: assets/js/admin.js:5980
+#: assets/js/admin.js:5986
 msgid "Icon style reset to the menu style."
 msgstr ""
 

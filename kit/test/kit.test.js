@@ -426,6 +426,12 @@ test('hard shadow on Bold uses the page ink, not Bold\'s own light text', () => 
 	assert.match(src('front.css'), /\[data-__P__-look="bold"\]\[data-__P__-shadow="hard"\]\)\s*\{[^}]*4px 4px 0 CanvasText/);
 });
 
+test('Editorial gets room around its text when it has a shadow', () => {
+	const css = src('front.css');
+	const rule = css.match(/:where\(\.__P__-ui\[data-__P__-look="editorial"\]\[data-__P__-shadow="soft"\], \.__P__-ui\[data-__P__-look="editorial"\]\[data-__P__-shadow="hard"\]\)\s*\{[^}]*--__P__-card-pad: var\(--__P__-pad\)/);
+	assert.ok(rule && rule.index > css.indexOf('--__P__-card-pad: 18px 0 0'));
+});
+
 test('Brutal does not nudge without its hard shadow', () => {
 	assert.match(src('front.css'), /:where\(\.__P__-ui\[data-__P__-look="brutal"\]\[data-__P__-shadow="none"\], \.__P__-ui\[data-__P__-look="brutal"\]\[data-__P__-shadow="soft"\]\) :where\(\.__P__-pill:hover, \.__P__-pill:focus-visible\)\s*\{[^}]*transform:\s*none/);
 });
@@ -439,7 +445,7 @@ test('font rules reach headings and controls, only inside the plugin', () => {
 	assert.ok(rule, 'no font rule');
 	const selector = rule[1].replace(/\/\*[\s\S]*?\*\//g, '').trim();
 	for (const part of selector.split(/,(?![^(]*\))/)) assert.match(part.trim(), /^\.__P__-ui\[data-__P__-font\]/);
-	for (const tag of ['h1', 'h2', 'h6', 'p', 'blockquote', 'cite', 'button', 'input', 'select', 'textarea']) assert.match(selector, new RegExp('[(\\s]' + tag + '[,)]'), tag);
+	for (const tag of ['h1', 'h2', 'h6', 'p', 'blockquote', 'cite', 'button', 'input', 'select', 'textarea', 'a', 'th', 'td', 'li', 'label', 'legend']) assert.match(selector, new RegExp('[(\\s]' + tag + '[,)]'), tag);
 });
 
 test('font stacks in front.css match looks.php', () => {

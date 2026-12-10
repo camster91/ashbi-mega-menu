@@ -115,6 +115,8 @@ for (const look of LOOKS) {
 				const header = page.locator('.abmm-header').first();
 				await expect(header).toHaveAttribute('data-abmmk-shadow', shadow);
 				await expect(header).toHaveAttribute('data-abmm-font', font);
+				expect(await header.evaluate((el) => getComputedStyle(el).boxShadow)).toMatch({ none: /^(none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/, soft: /8px 24px/, hard: /4px 4px 0px 0px/ }[shadow]);
+				expect(await header.locator('.abmm-nav__link').first().evaluate((el) => getComputedStyle(el).fontFamily)).toMatch({ serif: /^ui-serif/, grotesk: /^"?Helvetica Neue/, mono: /^ui-monospace/ }[font]);
 			});
 		}
 	}

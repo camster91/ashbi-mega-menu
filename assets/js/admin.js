@@ -1494,7 +1494,8 @@
 			if (hexChannels(match.accent)) fam.accent = match.accent;
 			if (match.corners && FAMILY_CORNERS.indexOf(match.corners) !== -1) fam.corners = match.corners;
 			if (FAMILY_THEMES.indexOf(match.theme) !== -1) fam.theme = match.theme;
-			$('[data-abmm-style-key="font_family_mode"]').val('inherit');
+			// Nothing found, nothing changed: the note says so.
+			if (match.accent || match.corners || match.theme) $('[data-abmm-style-key="font_family_mode"]').val('inherit');
 			syncStyleFields();
 			applyFamilyToForm();
 			syncSettingsFromForm();
@@ -5580,7 +5581,12 @@
 		var previewStyle = styleCss(s.style, '#abmm-preview .abmm-header.abmm-header', false);
 		// Device previews load the real stylesheet; the desktop one only needs the chosen shadow.
 		var shadow = previewShadow();
-		if (shadow) previewStyle += '#abmm-preview .abmm-header.abmm-header:not(.abmm-force-mobile) .abmm-mega__inner{box-shadow:' + shadow + '}';
+		if (shadow) {
+			var desk = '#abmm-preview .abmm-header.abmm-header:not(.abmm-force-mobile)';
+			var small = family().shadow === 'hard' ? '2px 2px 0 var(--abmm-text)' : 'none';
+			previewStyle += desk + ':not(.abmm-header--transparent),' + desk + ' .abmm-mega__inner{box-shadow:' + shadow + '}' +
+				desk + ' .abmm-mega__cat.is-active,' + desk + ' .abmm-nav__cta{box-shadow:' + small + '}';
+		}
 		if (previewStyle) $('#abmm-preview').append($('<style id="abmm-preview-style"></style>').text(previewStyle));
 		var $preview = $('#abmm-preview');
 		$preview.find('.abmm-nav__brand-logo').on('error', function () {

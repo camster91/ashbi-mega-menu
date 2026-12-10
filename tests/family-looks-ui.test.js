@@ -331,6 +331,8 @@ const hiddenField = ($, id) => $('#' + id).closest('.abmm-field').prop('hidden')
 		pick('hard');
 		await wait(w, 450);
 		assert.ok(css().includes('box-shadow:4px 4px 0 var(--abmm-text)'), 'The preview shows Hard.');
+		assert.match(css(), /\.abmm-header:not\(\.abmm-force-mobile\)[^{]*:not\(\.abmm-header--transparent\)[^{]*\{box-shadow:4px 4px 0 var\(--abmm-text\)\}/, 'The bar shows it too, unless it is see-through.');
+		assert.match(css(), /\.abmm-nav__cta[^{]*\{box-shadow:2px 2px 0 var\(--abmm-text\)\}/, 'So does the button.');
 		let got = savedSettings(j, rq);
 		assert.equal(got.look_shadow, 'hard', 'Hard is saved.');
 		assert.equal(got.shadow, soft.shadow, 'The older shadow is left alone.');
@@ -366,7 +368,7 @@ const hiddenField = ($, id) => $('#' + id).closest('.abmm-field').prop('hidden')
 		j2('#abmm-match-site').trigger('click');
 		await wait(w2, 60);
 		got = savedSettings(j2, r2);
-		assert.deepEqual([got.look_accent, got.theme, got.corners, got.style.font_family_mode], ['#123456', 'light', 'round', 'inherit'], 'An empty match changes only the font.');
+		assert.deepEqual([got.look_accent, got.theme, got.corners, got.style.font_family_mode], ['#123456', 'light', 'round', 'mono'], 'An empty match changes nothing.');
 		assert.equal(j2('#abmm-match-note').text(), 'Nothing.');
 	}
 
