@@ -125,16 +125,19 @@ for (const look of LOOKS) {
 test('a placement font beats the menu font, and the page keeps its own', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto('/?pagename=e2e-font-twice');
-	await page.addStyleTag({ content: 'body, h2 { font-family: Papyrus !important; }' });
+	await page.addStyleTag({ content: 'h2 { font-family: Papyrus !important; }' });
+	// Only the two menus in the page: a classic theme also has one in its own menu area.
 	const fonts = await page.evaluate(() => {
 		const heading = document.body.appendChild(document.createElement('h2'));
 		const font = (el) => getComputedStyle(el).fontFamily;
-		return [...document.querySelectorAll('.abmm-header')].map((el) => font(el.querySelector('.abmm-nav__link'))).concat(font(heading));
+		const menus = [...document.querySelectorAll('.entry-content .abmm-header')];
+		return { menus: menus.map((el) => font(el.querySelector('.abmm-nav__link'))), page: menus.length && font(menus[0].parentElement), heading: font(heading) };
 	});
-	expect(fonts).toHaveLength(3);
-	expect(fonts[0]).toMatch(/^ui-monospace/);
-	expect(fonts[1]).toBe('Papyrus');
-	expect(fonts[2]).toBe('Papyrus');
+	expect(fonts.menus).toHaveLength(2);
+	expect(fonts.menus[0]).toMatch(/^ui-monospace/);
+	expect(fonts.page).not.toMatch(/^ui-monospace/);
+	expect(fonts.menus[1]).toBe(fonts.page);
+	expect(fonts.heading).toBe('Papyrus');
 });
 
 test('a see-through bar gets no shadow', async ({ page }) => {
