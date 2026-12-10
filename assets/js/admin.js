@@ -1174,6 +1174,7 @@
 			m.settings.look_accent = fam.accent;
 			m.settings.look_colors = $.extend({}, fam.colors);
 			m.settings.corners = fam.corners || '';
+			m.settings.look_shadow = fam.shadow || '';
 		}
 		if (fam.look && renderMode !== 'emm-classic') {
 			// The fields show the look; the older style stays exactly as stored.
@@ -1249,6 +1250,7 @@
 	 * ------------------------------------------------------------------- */
 	var FAMILY_LOOKS = ((window.abmmAdmin && window.abmmAdmin.looks) || []).map(function (row) { return String(row[0]); });
 	var FAMILY_CORNERS = ((window.abmmAdmin && window.abmmAdmin.corners) || []).map(function (row) { return String(row[0]); });
+	var FAMILY_SHADOWS = ((window.abmmAdmin && window.abmmAdmin.shadows) || []).map(function (row) { return String(row[0]); });
 	var FAMILY_THEMES = ['light', 'dark', 'auto'];
 	var FAMILY_ACCENT = '#2457ff';
 	var LOOK_COLOR_FIELDS = {
@@ -1287,6 +1289,17 @@
 		return previewNumberValue(s.border_radius != null ? s.border_radius : 8, 8, 0, 24);
 	}
 
+	/** The panel shadow the site shows, matching assets/css/looks.css, or '' for the look's own. */
+	function previewShadow() {
+		if (!familyLookOn()) return '';
+		var dark = family().theme === 'dark';
+		return {
+			none: '0 0 #0000',
+			soft: dark ? '0 8px 24px rgb(0 0 0 / 0.45)' : '0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.1)',
+			hard: '4px 4px 0 var(--abmm-text)',
+		}[family().shadow] || '';
+	}
+
 	function readFamily(settings) {
 		var s = settings || {};
 		var colors = {};
@@ -1300,6 +1313,7 @@
 			look: FAMILY_LOOKS.indexOf(s.look) !== -1 ? s.look : (typeof s.look === 'string' && s.look && FAMILY_LOOKS.indexOf('minimal') !== -1 ? 'minimal' : ''),
 			theme: FAMILY_THEMES.indexOf(s.theme) !== -1 ? s.theme : 'light',
 			corners: s.corners && FAMILY_CORNERS.indexOf(s.corners) !== -1 ? s.corners : '',
+			shadow: s.look_shadow && FAMILY_SHADOWS.indexOf(s.look_shadow) !== -1 ? s.look_shadow : '',
 			accent: typeof s.look_accent === 'string' ? s.look_accent : '',
 			colors: colors,
 		};
@@ -1388,6 +1402,8 @@
 		$('input[name="abmm-theme"]').each(function () { this.checked = this.value === fam.theme; });
 		$('#abmm-corners').prop('hidden', !on);
 		$('input[name="abmm-corners"]').each(function () { this.checked = this.value === (fam.corners || ''); });
+		$('#abmm-look-shadow, #abmm-match').prop('hidden', !on);
+		$('input[name="abmm-look-shadow"]').each(function () { this.checked = this.value === (fam.shadow || ''); });
 		$('.abmm-older-notice').prop('hidden', on || classic);
 		Object.keys(LOOK_OWNED_FIELDS).forEach(function (key) {
 			$(LOOK_OWNED_FIELDS[key]).closest('.abmm-field').prop('hidden', on);
@@ -1463,6 +1479,27 @@
 			applyFamilyToForm();
 			syncSettingsFromForm();
 			renderPreview();
+		});
+		$('input[name="abmm-look-shadow"]').on('change', function () {
+			if (!this.checked) return;
+			family().shadow = FAMILY_SHADOWS.indexOf(this.value) !== -1 ? this.value : '';
+			applyFamilyToForm();
+			syncSettingsFromForm();
+			renderPreview();
+		});
+		// Match my site: fill in what the theme gave, once. Nothing is saved until Save.
+		$('#abmm-match-site').on('click', function () {
+			var match = (window.abmmAdmin && window.abmmAdmin.match) || {};
+			var fam = family();
+			if (hexChannels(match.accent)) fam.accent = match.accent;
+			if (match.corners && FAMILY_CORNERS.indexOf(match.corners) !== -1) fam.corners = match.corners;
+			if (FAMILY_THEMES.indexOf(match.theme) !== -1) fam.theme = match.theme;
+			$('[data-abmm-style-key="font_family_mode"]').val('inherit');
+			syncStyleFields();
+			applyFamilyToForm();
+			syncSettingsFromForm();
+			renderPreview();
+			$('#abmm-match-note').text(match.notice || '');
 		});
 		var accentChanged = function () {
 			if (state.applyingPreset) return;
@@ -1697,6 +1734,12 @@
 		}).filter(Boolean).join(', ');
 	}
 
+	/** The kit's system fonts for Serif, Grotesk or Mono, or ''. */
+	function systemFontStack(mode) {
+		var stacks = (window.abmmAdmin && window.abmmAdmin.fontStacks) || {};
+		return Object.prototype.hasOwnProperty.call(stacks, mode) ? String(stacks[mode]) : '';
+	}
+
 	function normalizeStyle(raw) {
 		raw = raw || {};
 		var get = function (key) { return raw[key] == null ? '' : String(raw[key]).trim(); };
@@ -1710,7 +1753,7 @@
 			}
 		}
 		var fontMode = get('font_family_mode');
-		if (fontMode === 'inherit') out.font_family_mode = 'inherit';
+		if (fontMode === 'inherit' || systemFontStack(fontMode)) out.font_family_mode = fontMode;
 		else if (fontMode === 'custom' && cleanFontFamily(get('font_family'))) {
 			out.font_family_mode = 'custom';
 			out.font_family = cleanFontFamily(get('font_family'));
@@ -1734,6 +1777,7 @@
 		var deskScope = scope + ':not(.abmm-force-mobile)';
 		if (style.font_family_mode === 'inherit') rules.push(scope + ',' + scope + ' *{font-family:inherit}');
 		else if (style.font_family_mode === 'custom' && style.font_family) rules.push(scope + ',' + scope + ' *{font-family:' + cleanFontFamily(style.font_family) + '}');
+		else if (systemFontStack(style.font_family_mode)) rules.push(scope + ',' + scope + ' *{font-family:' + systemFontStack(style.font_family_mode) + '}');
 		Object.keys(STYLE_GROUPS).forEach(function (group) {
 			var d = [];
 			if (style[group + '_font_size']) d.push('font-size:' + parseInt(style[group + '_font_size'], 10) + 'px');
@@ -5534,6 +5578,9 @@
 		var previewState = state.previewViewport + '-' + state.previewDrill;
 		$('#abmm-preview').attr('data-abmm-preview-state', previewState).html(html);
 		var previewStyle = styleCss(s.style, '#abmm-preview .abmm-header.abmm-header', false);
+		// Device previews load the real stylesheet; the desktop one only needs the chosen shadow.
+		var shadow = previewShadow();
+		if (shadow) previewStyle += '#abmm-preview .abmm-header.abmm-header:not(.abmm-force-mobile) .abmm-mega__inner{box-shadow:' + shadow + '}';
 		if (previewStyle) $('#abmm-preview').append($('<style id="abmm-preview-style"></style>').text(previewStyle));
 		var $preview = $('#abmm-preview');
 		$preview.find('.abmm-nav__brand-logo').on('error', function () {
