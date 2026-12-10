@@ -42,6 +42,7 @@
 		look_accent: { tier: 'internal' },
 		look_colors: { tier: 'internal' },
 		corners: { tier: 'internal' },
+		look_shadow: { tier: 'internal' },
 		presentation: { tier: 'internal' },
 		classic_origin: { tier: 'internal' },
 		// The phone scroll fix now applies to every Classic menu, so this does nothing.

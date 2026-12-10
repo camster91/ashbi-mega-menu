@@ -4124,3 +4124,25 @@ html.abmm-drawer-open {
 		backdrop-filter: none;
 	}
 }
+
+/* A font chosen for one placement (block, widget or shortcode). Four classes, so it
+   beats the menu's own font (ABMM_Style::scope() uses three). */
+.abmm-header.abmm-header.abmm-header.abmm-header[data-abmm-font="inherit"],
+.abmm-header.abmm-header.abmm-header.abmm-header[data-abmm-font="inherit"] * {
+	font-family: inherit;
+}
+
+.abmm-header.abmm-header.abmm-header.abmm-header[data-abmm-font="serif"],
+.abmm-header.abmm-header.abmm-header.abmm-header[data-abmm-font="serif"] * {
+	font-family: ui-serif, Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+}
+
+.abmm-header.abmm-header.abmm-header.abmm-header[data-abmm-font="grotesk"],
+.abmm-header.abmm-header.abmm-header.abmm-header[data-abmm-font="grotesk"] * {
+	font-family: "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif;
+}
+
+.abmm-header.abmm-header.abmm-header.abmm-header[data-abmm-font="mono"],
+.abmm-header.abmm-header.abmm-header.abmm-header[data-abmm-font="mono"] * {
+	font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+}

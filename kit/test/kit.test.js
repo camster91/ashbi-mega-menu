@@ -37,6 +37,8 @@ test('front-end selectors stay inside :where() so themes win', () => {
 	const rules = css.split('}').map((r) => r.split('{')[0].trim()).filter((s) => s && !s.startsWith('@') && !/^(from|to|\d+%)$/.test(s));
 	for (const selector of rules) {
 		for (const part of selector.split(/,(?![^(]*\))/)) {
+			// The Font setting is the one exception: at zero specificity any theme's own heading font would win.
+			if (part.trim().startsWith('.__P__-ui[data-__P__-font')) continue;
 			assert.match(part.trim(), /^:where\(/, 'Selector not wrapped in :where(): ' + part.trim());
 		}
 	}
@@ -132,10 +134,10 @@ test('build refuses to run without --domain', () => {
 	assert.throws(() => build('ashbpg', fresh(), 'Bad Domain'), /domain/i);
 });
 
-test('build writes VERSION 1.1.0', () => {
+test('build writes VERSION 1.2.0', () => {
 	const out = fresh();
 	build('ashbpg', out, 'ashbi-portfolio-grid');
-	assert.strictEqual(fs.readFileSync(path.join(out, 'VERSION'), 'utf8').trim(), '1.1.0');
+	assert.strictEqual(fs.readFileSync(path.join(out, 'VERSION'), 'utf8').trim(), '1.2.0');
 });
 
 test('looks.php lists seven looks and four corners in order, in the plugin text domain', () => {
@@ -275,5 +277,180 @@ test('Brutal and Aura pills sit on Canvas, so their text is CanvasText (a dark p
 	for (const look of ['brutal', 'aura']) {
 		const block = css.match(new RegExp(':where\\(\\.__P__-ui\\[data-__P__-look="' + look + '"\\]\\) \\{([^}]*)\\}'));
 		assert.match(block[1], /--__P__-pill-ink:\s*CanvasText/, look);
+	}
+});
+
+// ---- 1.2.0: Shadow, Font and Match my site ------------------------------
+const kitPhp = (code) => {
+	const out = fresh();
+	build('abmmk', out, 'ashbi-mega-menu');
+	return JSON.parse(runPhp([path.join(out, 'looks.php')], 'echo json_encode( ' + code + ' );'));
+};
+
+test('looks.php lists shadows and fonts in order', { skip: !hasPhp }, () => {
+	assert.deepStrictEqual(kitPhp('array( array_keys( abmmk_kit_shadows() ), array_keys( abmmk_kit_fonts() ) )'),
+		[['', 'none', 'soft', 'hard'], ['', 'serif', 'grotesk', 'mono']]);
+	assert.deepStrictEqual(kitPhp("array( abmmk_kit_options( 'shadows' )[0], abmmk_kit_options( 'fonts' )[0], count( abmmk_kit_options( 'looks' ) ) )"),
+		[['', 'Look default', ''], ['', 'Match theme', ''], 7]);
+	assert.deepStrictEqual(kitPhp("abmmk_kit_placement_options( 'fonts', 'X' )"),
+		[['', 'X', ''], ['theme', 'Theme font', ''], ['serif', 'Serif', ''], ['grotesk', 'Grotesk', ''], ['mono', 'Mono', '']]);
+	assert.deepStrictEqual(kitPhp("abmmk_kit_placement_options( 'shadows', 'X' )"),
+		[['', 'X', ''], ['look', "Look's own shadow", ''], ['none', 'None', ''], ['soft', 'Soft', ''], ['hard', 'Hard', '']]);
+});
+
+test('sanitizes shadow and font', { skip: !hasPhp }, () => {
+	assert.deepStrictEqual(kitPhp("array_map( 'abmmk_kit_sanitize_shadow', array( 'hard', 'none', 'look', 'huge', array(), null ) )"), ['hard', 'none', '', '', '', '']);
+	assert.deepStrictEqual(kitPhp("array_map( 'abmmk_kit_sanitize_font', array( 'mono', 'serif', 'theme', 'comic', array(), null ) )"), ['mono', 'serif', '', '', '', '']);
+});
+
+test('resolve lets a placement override its parent', { skip: !hasPhp }, () => {
+	for (const [args, want] of [
+		["'fonts', '', 'mono'", 'mono'], ["'fonts', 'theme', 'mono'", ''], ["'fonts', 'serif', 'mono'", 'serif'], ["'fonts', 'comic', 'mono'", 'mono'],
+		["'fonts', 'look', 'mono'", 'mono'], ["'fonts', array(), 'mono'", 'mono'], ["'fonts', 'theme'", ''], ["'fonts', '', 'comic'", ''],
+		["'shadows', 'look', 'hard'", ''], ["'shadows', 'theme', 'hard'", 'hard'], ["'shadows', 'none', 'hard'", 'none'],
+	]) assert.strictEqual(kitPhp('abmmk_kit_resolve( ' + args + ' )'), want, args);
+});
+
+test('font stacks are system fonts, and unknown fonts have none', { skip: !hasPhp }, () => {
+	assert.deepStrictEqual(kitPhp("array_map( 'abmmk_kit_font_stack', array( 'serif', 'grotesk', 'mono', '', 'nope' ) )"), [
+		'ui-serif, Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif',
+		'"Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif',
+		'ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace', '', '']);
+});
+
+test('site match reads the theme, and only the theme', { skip: !hasPhp }, () => {
+	const pal = (colors, origin = 'theme') => ({ color: { palette: { [origin]: colors } } });
+	const brand = [{ slug: 'brand', color: '#C0392B' }];
+	const button = (background, radius) => ({ elements: { button: { color: background === undefined ? {} : { background }, border: radius === undefined ? {} : { radius } } } });
+	const withLink = (background, link) => { const s = button(background); s.elements.link = { color: { text: link } }; return s; };
+	const run = (settings, styles) => {
+		const arg = (v) => "json_decode( '" + JSON.stringify(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "', true )";
+		return kitPhp('abmmk_kit_site_match_from( ' + arg(settings) + ', ' + arg(styles) + ' )');
+	};
+	const base = { font: '' };
+	const full = button('var:preset|color|brand', '6px');
+	full.color = { background: '#111111' };
+	assert.deepStrictEqual(run(pal(brand), full), { ...base, found: ['accent', 'corners', 'theme'], accent: '#c0392b', corners: 'soft', theme: 'dark' });
+	assert.strictEqual(run(pal(brand), button('var(--wp--preset--color--brand)')).accent, '#c0392b');
+	assert.strictEqual(run({ color: { palette: { theme: brand, custom: [{ slug: 'brand', color: '#00aa00' }] } } }, button('var:preset|color|brand')).accent, '#00aa00', 'the person\'s own palette wins');
+	assert.deepStrictEqual(run(pal([{ slug: 'primary', color: '#abc' }]), {}), { ...base, found: ['accent'], accent: '#aabbcc' }, 'classic theme palette');
+	assert.strictEqual(run(pal([{ slug: 'secondary', color: '#111122' }, { slug: 'accent', color: '#333344' }]), {}).accent, '#333344', 'accent before secondary');
+	assert.strictEqual(run(pal([{ slug: 'vivid-teal', color: '#008080' }]), {}).accent, '#008080');
+
+	// WordPress's own button grey and palette are not the theme's.
+	assert.deepStrictEqual(run(pal([{ slug: 'vivid-red', color: '#cf2e2e' }], 'default'), button('#32373c')), { ...base, found: [] });
+	assert.strictEqual(run({}, withLink('#32373C', '#0055aa')).accent, '#0055aa');
+	assert.strictEqual(run({}, withLink('linear-gradient(red,blue)', '#0055aa')).accent, '#0055aa', 'gradients are skipped');
+	for (const bad of ['rgb(1,2,3)', 'currentColor', '#12345', '#11223344', 'var:preset|color|missing', ['#fff'], 5]) assert.ok(!('accent' in run({}, button(bad))), JSON.stringify(bad));
+
+	for (const [radius, want] of [['0', 'sharp'], ['0px', 'sharp'], [0, 'sharp'], ['0%', 'sharp'], ['1px', 'soft'], ['10px', 'soft'], [8, 'soft'], ['14px', 'round'], ['50%', 'round'], ['9999px', 'round'], [{ topLeft: '20px' }, 'round'],
+		['12px', undefined], ['1em', undefined], ['var:preset|x', undefined], ['', undefined], [{}, undefined], ['-4px', undefined]]) {
+		assert.strictEqual(run({}, button(undefined, radius)).corners, want, JSON.stringify(radius));
+	}
+	assert.strictEqual(run({}, { color: { background: '#ffffff' } }).theme, 'light');
+	assert.ok(!('theme' in run({}, { color: { background: 'linear-gradient(red,blue)' } })));
+	assert.deepStrictEqual(run({ color: { palette: null } }, { elements: 'x', color: 'y' }), { ...base, found: [] }, 'bad shapes');
+	assert.deepStrictEqual(run({ color: { palette: { theme: ['x', { slug: 5 }, { slug: 'primary' }] } } }, { elements: { button: 'x', link: [] } }), { ...base, found: [] }, 'bad palette rows');
+});
+
+test('site match notice names only the fields this screen has', { skip: !hasPhp }, () => {
+	const out = fresh();
+	build('abmmk', out, 'ashbi-mega-menu');
+	const notice = (found, fields, next) => runPhp([path.join(out, 'looks.php')],
+		"function wp_sprintf( $f, $v ) { return str_replace( '%l', implode( ' and ', $v ), $f ); }\necho abmmk_kit_site_match_notice( array( 'found' => json_decode( '" + JSON.stringify(found) + "' ) ), json_decode( '" + JSON.stringify(fields) + "' )" + (next ? ", '" + next + "'" : '') + ' );');
+	assert.strictEqual(notice(['accent', 'corners'], ['accent', 'corners', 'theme']), 'Filled in accent and corners from your theme. Save to keep them.');
+	assert.strictEqual(notice(['accent', 'theme'], ['corners', 'theme'], 'copy'), 'Filled in light or dark from your theme. Copy the shortcode to use them.');
+	assert.strictEqual(notice(['accent'], ['corners', 'theme']), "Your theme doesn't share its colours with WordPress, so nothing was filled in.");
+});
+
+test('Studio match fills known fields once and changes nothing else', () => {
+	const matches = (node, sel) => sel === 'input[type="color"]' ? node.tag === 'input' && node.attrs.type === 'color' : sel.slice(1, -1) in node.attrs;
+	const make = (tag) => ({
+		tag, attrs: {}, children: [], listeners: {}, textContent: '', value: '',
+		classList: { add() {}, remove() {}, toggle() {} },
+		setAttribute(k, v) { this.attrs[k] = v; if (k === 'value') this.value = v; },
+		getAttribute(k) { return this.attrs[k]; }, removeAttribute(k) { delete this.attrs[k]; },
+		addEventListener(k, fn) { this.listeners[k] = fn; },
+		appendChild(c) { this.children.push(c); return c; },
+		all() { return this.children.flatMap((c) => (c.all ? [c, ...c.all()] : [])); },
+		querySelectorAll(sel) { return this.all().filter((n) => matches(n, sel)); },
+	});
+	let timers = 0;
+	const sandbox = { window: {}, document: { createElement: make, createTextNode: (t) => ({ text: t }) }, setTimeout: () => ++timers, clearTimeout() {} };
+	const out = fresh();
+	build('ashbpg', out, 'ashbi-portfolio-grid');
+	vm.runInNewContext(fs.readFileSync(path.join(out, 'studio.js'), 'utf8'), sandbox);
+	const root = make('div');
+	const fields = [
+		{ key: 'look', type: 'preset', label: 'Look', default: 'minimal' },
+		{ key: 'accent', type: 'swatch', label: 'Accent', default: '#2457ff' },
+		{ key: 'theme', type: 'seg', label: 'Theme', default: 'light', options: [['light', 'Light'], ['dark', 'Dark']] },
+	];
+	const studio = sandbox.window.ashbpgStudio.init(root, { shortcode: 'x', fields, preview: { url: 'u', action: 'a', nonce: 'n' }, match: { label: 'Match my site', values: { accent: '#c0392b', theme: 'dark', bogus: '1' }, notice: 'Filled in.' } });
+	const button = root.all().find((n) => /ashbpg-studio__match(\s|$)/.test(n.attrs.class || ''));
+	assert.ok(button && button.attrs.type === 'button', 'no Match button');
+	timers = 0;
+	button.listeners.click();
+	assert.strictEqual(studio.state.accent, '#c0392b');
+	assert.strictEqual(studio.state.theme, 'dark');
+	assert.strictEqual(studio.state.look, 'minimal');
+	assert.ok(!('bogus' in studio.state));
+	assert.strictEqual(timers, 1, 'one preview request');
+	assert.strictEqual(root.querySelectorAll('input[type="color"]')[0].value, '#c0392b', 'the colour picker shows the new accent');
+	const note = root.all().find((n) => n.attrs.class === 'ashbpg-studio__match-note');
+	assert.strictEqual(note.attrs.role, 'status');
+	assert.strictEqual(note.textContent, 'Filled in.');
+
+	const plain = make('div');
+	sandbox.window.ashbpgStudio.init(plain, { shortcode: 'x', fields });
+	assert.ok(!plain.all().some((n) => /__match/.test(n.attrs.class || '')), 'no button without config');
+});
+
+test('shadow rules come after the looks and before corners', () => {
+	const css = src('front.css');
+	for (const value of ['none', 'soft', 'hard']) {
+		const at = css.indexOf(':where(.__P__-ui[data-__P__-shadow="' + value + '"]) {');
+		assert.ok(at > css.indexOf(':where(.__P__-ui[data-__P__-theme="dark"][data-__P__-look="aura"])'), value + ' after the looks');
+		assert.ok(at > css.indexOf('.__P__-pill[aria-pressed="true"]'), value + ' after the pills');
+		assert.ok(at < css.indexOf('data-__P__-corners='), value + ' before corners');
+	}
+	assert.match(css, /\[data-__P__-theme="dark"\]\[data-__P__-shadow="soft"\]\)\s*\{[^}]*0 8px 24px rgb\(0 0 0 \/ 0\.45\)/);
+	assert.match(css, /@media \(prefers-color-scheme: dark\) \{\s*:where\(\.__P__-ui\[data-__P__-theme="auto"\]\[data-__P__-shadow="soft"\]\)/);
+});
+
+test('shadow none is safe inside a shadow list', () => {
+	assert.match(src('front.css'), /\[data-__P__-shadow="none"\]\)\s*\{[^}]*--__P__-card-shadow:\s*0 0 #0000/);
+});
+
+test('hard shadow on Bold uses the page ink, not Bold\'s own light text', () => {
+	assert.match(src('front.css'), /\[data-__P__-look="bold"\]\[data-__P__-shadow="hard"\]\)\s*\{[^}]*4px 4px 0 CanvasText/);
+});
+
+test('Editorial gets room around its text when it has a shadow', () => {
+	const css = src('front.css');
+	const rule = css.match(/:where\(\.__P__-ui\[data-__P__-look="editorial"\]\[data-__P__-shadow="soft"\], \.__P__-ui\[data-__P__-look="editorial"\]\[data-__P__-shadow="hard"\]\)\s*\{[^}]*--__P__-card-pad: var\(--__P__-pad\)/);
+	assert.ok(rule && rule.index > css.indexOf('--__P__-card-pad: 18px 0 0'));
+});
+
+test('Brutal does not nudge without its hard shadow', () => {
+	assert.match(src('front.css'), /:where\(\.__P__-ui\[data-__P__-look="brutal"\]\[data-__P__-shadow="none"\], \.__P__-ui\[data-__P__-look="brutal"\]\[data-__P__-shadow="soft"\]\) :where\(\.__P__-pill:hover, \.__P__-pill:focus-visible\)\s*\{[^}]*transform:\s*none/);
+});
+
+test('forced colours drop chosen shadows', () => {
+	assert.match(block(src('front.css'), '@media (forced-colors: active)'), /data-__P__-shadow\][^{]*\{[^}]*box-shadow:\s*none/);
+});
+
+test('font rules reach headings and controls, only inside the plugin', () => {
+	const rule = src('front.css').match(/([^{}]*)\{\s*font-family: var\(--__P__-font\);\s*\}/);
+	assert.ok(rule, 'no font rule');
+	const selector = rule[1].replace(/\/\*[\s\S]*?\*\//g, '').trim();
+	for (const part of selector.split(/,(?![^(]*\))/)) assert.match(part.trim(), /^\.__P__-ui\[data-__P__-font\]/);
+	for (const tag of ['h1', 'h2', 'h6', 'p', 'blockquote', 'cite', 'button', 'input', 'select', 'textarea', 'a', 'th', 'td', 'li', 'label', 'legend']) assert.match(selector, new RegExp('[(\\s]' + tag + '[,)]'), tag);
+});
+
+test('font stacks in front.css match looks.php', () => {
+	for (const font of ['serif', 'grotesk', 'mono']) {
+		const stack = src('looks.php').match(new RegExp("'" + font + "'\\s*=> '([^']+serif|[^']+monospace)'"))[1];
+		assert.ok(src('front.css').includes(':where(.__P__-ui[data-__P__-font="' + font + '"]) {\n\t--__P__-font: ' + stack + ';'), font);
 	}
 });

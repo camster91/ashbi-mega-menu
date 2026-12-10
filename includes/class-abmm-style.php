@@ -24,6 +24,9 @@ class ABMM_Style {
 		'link' => array( 'mega__col-label', 'mega__grid-label' ),
 	);
 
+	/** Font choices: the site's font, the kit's system fonts, or a font the person types. */
+	const FONT_MODES = array( 'inherit', 'serif', 'grotesk', 'mono', 'custom' );
+
 	const WEIGHTS    = array( '100', '200', '300', '400', '500', '600', '700', '800', '900' );
 	const TRANSFORMS = array( 'none', 'uppercase', 'lowercase', 'capitalize' );
 
@@ -50,8 +53,8 @@ class ABMM_Style {
 		}
 
 		$font_mode = $value( 'font_family_mode' );
-		if ( 'inherit' === $font_mode ) {
-			$out['font_family_mode'] = 'inherit';
+		if ( 'custom' !== $font_mode && in_array( $font_mode, self::FONT_MODES, true ) ) {
+			$out['font_family_mode'] = $font_mode;
 		} elseif ( 'custom' === $font_mode ) {
 			$family = self::sanitize_font_family( $value( 'font_family' ) );
 			if ( '' !== $family ) {
@@ -130,6 +133,8 @@ class ABMM_Style {
 		} elseif ( 'custom' === ( $style['font_family_mode'] ?? '' ) && '' !== ( $style['font_family'] ?? '' ) ) {
 			$family  = self::sanitize_font_family( $style['font_family'] );
 			$rules[] = $scope . ',' . $scope . ' *{font-family:' . $family . '}';
+		} elseif ( '' !== abmmk_kit_font_stack( $style['font_family_mode'] ?? '' ) ) {
+			$rules[] = $scope . ',' . $scope . ' *{font-family:' . abmmk_kit_font_stack( $style['font_family_mode'] ) . '}';
 		}
 
 		// Sizes, weights and case apply to the desktop menu; the phone drawer

@@ -46,6 +46,8 @@ class ABMM_Shortcode {
 				'look'           => '',
 				'theme'          => '',
 				'corners'        => '',
+				'shadow'         => '',
+				'font'           => '',
 			),
 			$atts,
 			'ashbi_mega_menu'
@@ -67,10 +69,12 @@ class ABMM_Shortcode {
 				'context'        => sanitize_key( $atts['context'] ),
 				'presentation'   => sanitize_key( $atts['presentation'] ),
 				'review_post_id' => absint( $atts['review_post_id'] ),
-				// Optional family look and theme for this placement only; unknown values use the menu's setting.
+				// Optional look settings and font for this placement only; unknown values use the menu's setting.
 				'look'           => is_scalar( $atts['look'] ) ? sanitize_key( $atts['look'] ) : '',
 				'theme'          => is_scalar( $atts['theme'] ) ? sanitize_key( $atts['theme'] ) : '',
 				'corners'        => is_scalar( $atts['corners'] ) ? sanitize_key( $atts['corners'] ) : '',
+				'shadow'         => is_scalar( $atts['shadow'] ) ? sanitize_key( $atts['shadow'] ) : '',
+				'font'           => is_scalar( $atts['font'] ) ? sanitize_key( $atts['font'] ) : '',
 			)
 		);
 	}

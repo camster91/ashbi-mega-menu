@@ -838,6 +838,7 @@ class ABMM_Data {
 			'look_accent'     => '',
 			'look_colors'     => array(),
 			'corners'         => '',
+			'look_shadow'     => '', // Family looks' shadow; 'shadow' above is the older styles'.
 		);
 	}
 
@@ -855,8 +856,8 @@ class ABMM_Data {
 	 * The look, theme and accent one placement of a menu renders with.
 	 *
 	 * @param array $settings  Menu settings.
-	 * @param array $overrides Placement choices: 'look', 'theme' and 'corners'; empty or unknown values use the menu's own.
-	 * @return array{look:string,theme:string,accent:string,corners:string}
+	 * @param array $overrides Placement choices: 'look', 'theme', 'corners' and 'shadow'; empty or unknown values use the menu's own.
+	 * @return array{look:string,theme:string,accent:string,corners:string,shadow:string}
 	 */
 	public static function resolve_look( $settings, $overrides = array() ) {
 		$settings  = is_array( $settings ) ? $settings : array();
@@ -876,7 +877,8 @@ class ABMM_Data {
 		$accent = $hex( $settings['look_accent'] ?? '' ) ?: ( $hex( $settings['accent'] ?? '' ) ?: self::FAMILY_ACCENT );
 		// Corners belong to family looks: an older style or a Classic menu never gets them.
 		$corners = '' === $look ? '' : ( abmmk_kit_sanitize_corners( $overrides['corners'] ?? '' ) ?: abmmk_kit_sanitize_corners( $settings['corners'] ?? '' ) );
-		return array( 'look' => $look, 'theme' => $theme, 'accent' => $accent, 'corners' => $corners );
+		$shadow  = '' === $look ? '' : abmmk_kit_resolve( 'shadows', $overrides['shadow'] ?? '', $settings['look_shadow'] ?? '' );
+		return array( 'look' => $look, 'theme' => $theme, 'accent' => $accent, 'corners' => $corners, 'shadow' => $shadow );
 	}
 
 	/**
@@ -1409,6 +1411,7 @@ class ABMM_Data {
 				'look_accent'       => $this->sanitize_color( $s['look_accent'] ?? '' ) ?: '',
 				'look_colors'       => $this->sanitize_look_colors( $s['look_colors'] ?? array() ),
 				'corners'           => abmmk_kit_sanitize_corners( $s['corners'] ?? '' ),
+				'look_shadow'       => abmmk_kit_sanitize_shadow( $s['look_shadow'] ?? '' ),
 			),
 		);
 		$menu['cta']   = array_merge( $menu['cta'], $this->sanitize_link_meta( $cta ) );

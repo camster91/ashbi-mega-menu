@@ -2,49 +2,49 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Content-Transfer-Encoding: 8bit\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"MIME-Version: 1.0\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-09T15:01:51+00:00\n"
 "Project-Id-Version: Ashbi Mega Menu 1.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ashbi-mega-menu\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-10T17:24:33+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: ashbi-mega-menu\n"
-"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: ashbi-mega-menu.php:3
+#: ashbi-mega-menu.php
 #: admin/views/brand-strip.php:30
 #: admin/views/list.php:17
 #: includes/class-abmm-admin.php:76
 #: includes/class-abmm-elementor-widget.php:24
 #: includes/class-abmm-elementor-widget.php:84
 #: build/blocks/mega-menu/index.js:1
-#: src/blocks/mega-menu/edit.js:110
-#: src/blocks/mega-menu/edit.js:119
-#: src/blocks/mega-menu/edit.js:137
+#: src/blocks/mega-menu/edit.js:124
+#: src/blocks/mega-menu/edit.js:133
+#: src/blocks/mega-menu/edit.js:151
 msgid "Ashbi Mega Menu"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: ashbi-mega-menu.php:4
+#: ashbi-mega-menu.php
 msgid "https://github.com/camster91/ashbi-mega-menu"
 msgstr ""
 
 #. Description of the plugin
-#: ashbi-mega-menu.php:5
+#: ashbi-mega-menu.php
 msgid "Build responsive navigation with a visual editor, local previews and portable exports."
 msgstr ""
 
 #. Author of the plugin
-#: ashbi-mega-menu.php:7
+#: ashbi-mega-menu.php
 msgid "Cameron Ashley"
 msgstr ""
 
 #. Author URI of the plugin
-#: ashbi-mega-menu.php:8
+#: ashbi-mega-menu.php
 msgid "https://github.com/camster91"
 msgstr ""
 
@@ -54,8 +54,8 @@ msgstr ""
 
 #: admin/views/brand-strip.php:43
 #: includes/class-abmm-classic.php:1037
-#: includes/class-abmm-data.php:1881
-#: includes/class-abmm-frontend.php:1121
+#: includes/class-abmm-data.php:1898
+#: includes/class-abmm-frontend.php:1129
 #: includes/class-abmm-product-branding.php:366
 #: includes/class-abmm-product-profiles.php:299
 msgid "Products"
@@ -80,7 +80,7 @@ msgstr ""
 
 #: admin/views/builder.php:52
 #: admin/views/builder.php:53
-#: includes/class-abmm-admin.php:221
+#: includes/class-abmm-admin.php:243
 msgid "Menu name"
 msgstr ""
 
@@ -100,7 +100,7 @@ msgstr ""
 #: admin/views/builder.php:120
 #: admin/views/builder.php:125
 #: assets/js/admin.js:981
-#: assets/js/admin.js:4136
+#: assets/js/admin.js:4194
 msgid "Content"
 msgstr ""
 
@@ -118,7 +118,7 @@ msgid "Place"
 msgstr ""
 
 #: admin/views/builder.php:61
-#: admin/views/builder.php:720
+#: admin/views/builder.php:736
 #: assets/js/admin.js:984
 msgid "Check"
 msgstr ""
@@ -130,7 +130,7 @@ msgstr ""
 #. translators: %s: menu title.
 #: admin/views/builder.php:66
 #: admin/views/list.php:396
-#: assets/js/admin.js:1799
+#: assets/js/admin.js:1857
 msgid "Undo"
 msgstr ""
 
@@ -162,23 +162,24 @@ msgid "Export as JSON"
 msgstr ""
 
 #: admin/views/builder.php:83
-#: admin/views/builder.php:735
+#: admin/views/builder.php:751
 msgid "Getting started guide"
 msgstr ""
 
+#. translators: %s: menu title.
 #: admin/views/builder.php:83
-#: admin/views/builder.php:695
-#: admin/views/builder.php:735
-#: admin/views/builder.php:736
-#: admin/views/builder.php:737
-#: admin/views/builder.php:739
+#: admin/views/builder.php:711
+#: admin/views/builder.php:751
+#: admin/views/builder.php:752
+#: admin/views/builder.php:753
+#: admin/views/builder.php:755
 #: admin/views/list.php:392
 #: admin/views/list.php:664
 #: admin/views/list.php:665
 #: admin/views/list.php:669
 #: includes/class-abmm-admin.php:102
 #: includes/class-abmm-classic.php:282
-#: includes/class-abmm-frontend.php:542
+#: includes/class-abmm-frontend.php:550
 #: includes/class-abmm-product-profiles.php:386
 msgid "(opens in a new tab)"
 msgstr ""
@@ -226,7 +227,7 @@ msgstr ""
 
 #: admin/views/builder.php:121
 #: admin/views/builder.php:122
-#: admin/views/builder.php:928
+#: admin/views/builder.php:944
 #: includes/class-abmm-admin.php:100
 msgid "Close"
 msgstr ""
@@ -252,7 +253,7 @@ msgid "Add item"
 msgstr ""
 
 #: admin/views/builder.php:142
-#: assets/js/admin.js:1219
+#: assets/js/admin.js:1220
 msgid "Button"
 msgstr ""
 
@@ -270,14 +271,14 @@ msgid "Button URL"
 msgstr ""
 
 #: admin/views/builder.php:158
-#: admin/views/builder.php:882
-#: includes/class-abmm-admin.php:249
+#: admin/views/builder.php:898
+#: includes/class-abmm-admin.php:271
 msgid "Search or type URL"
 msgstr ""
 
 #: admin/views/builder.php:159
-#: admin/views/builder.php:883
-#: includes/class-abmm-admin.php:250
+#: admin/views/builder.php:899
+#: includes/class-abmm-admin.php:272
 msgid "Select / edit link"
 msgstr ""
 
@@ -295,7 +296,7 @@ msgstr ""
 #: admin/views/builder.php:168
 #: assets/js/admin.js:148
 #: assets/js/admin.js:170
-#: assets/js/admin.js:4816
+#: assets/js/admin.js:4874
 msgid "Open in new tab"
 msgstr ""
 
@@ -311,7 +312,7 @@ msgstr ""
 
 #: admin/views/builder.php:179
 #: includes/class-abmm-product-branding.php:445
-#: assets/js/admin.js:1218
+#: assets/js/admin.js:1219
 msgid "Logo"
 msgstr ""
 
@@ -382,30 +383,30 @@ msgstr ""
 msgid "Change the colors"
 msgstr ""
 
-#: admin/views/builder.php:252
+#: admin/views/builder.php:253
 #: includes/class-abmm-elementor-widget.php:121
 #: build/blocks/mega-menu/index.js:1
 #: src/blocks/mega-menu/edit.js:90
 msgid "Light"
 msgstr ""
 
-#: admin/views/builder.php:253
-#: includes/class-abmm-data.php:912
+#: admin/views/builder.php:254
+#: includes/class-abmm-data.php:928
 #: includes/class-abmm-elementor-widget.php:122
 #: build/blocks/mega-menu/index.js:1
 #: src/blocks/mega-menu/edit.js:91
 msgid "Dark"
 msgstr ""
 
-#: admin/views/builder.php:254
+#: admin/views/builder.php:255
 msgid "Auto"
 msgstr ""
 
-#: admin/views/builder.php:258
+#: admin/views/builder.php:259
 msgid "Family looks aren&#8217;t available for menus in Classic mode."
 msgstr ""
 
-#: admin/views/builder.php:262
+#: admin/views/builder.php:263
 #: includes/class-abmm-elementor-widget.php:97
 #: includes/class-abmm-elementor-widget.php:101
 #: build/blocks/mega-menu/index.js:1
@@ -414,485 +415,498 @@ msgstr ""
 msgid "Look"
 msgstr ""
 
-#: admin/views/builder.php:274
+#: admin/views/builder.php:275
+msgid "Match my site"
+msgstr ""
+
+#: admin/views/builder.php:279
 #: includes/class-abmm-elementor-widget.php:116
 #: build/blocks/mega-menu/index.js:1
 #: src/blocks/mega-menu/edit.js:86
 msgid "Theme"
 msgstr ""
 
-#: admin/views/builder.php:280
+#: admin/views/builder.php:285
 msgid "Auto follows the visitor's light or dark setting."
 msgstr ""
 
-#: admin/views/builder.php:283
+#: admin/views/builder.php:288
 #: includes/class-abmm-elementor-widget.php:134
 #: build/blocks/mega-menu/index.js:1
 #: src/blocks/mega-menu/edit.js:98
 msgid "Corners"
 msgstr ""
 
-#: admin/views/builder.php:291
+#: admin/views/builder.php:296
+#: admin/views/builder.php:530
+#: includes/class-abmm-elementor-widget.php:144
+#: build/blocks/mega-menu/index.js:1
+#: src/blocks/mega-menu/edit.js:108
+msgid "Shadow"
+msgstr ""
+
+#: admin/views/builder.php:304
 msgid "Accent"
 msgstr ""
 
-#: admin/views/builder.php:297
+#: admin/views/builder.php:310
 msgid "Older styles"
 msgstr ""
 
-#: admin/views/builder.php:298
+#: admin/views/builder.php:311
 msgid "Your menu uses an older style. Pick a look above to switch; you can switch back any time."
 msgstr ""
 
-#: admin/views/builder.php:300
+#: admin/views/builder.php:313
 msgid "Style preset"
 msgstr ""
 
-#: admin/views/builder.php:320
+#: admin/views/builder.php:333
 msgid "Your own colors. Available after you edit preset colors."
 msgstr ""
 
-#: admin/views/builder.php:327
+#: admin/views/builder.php:340
 msgid "Custom"
 msgstr ""
 
-#: admin/views/builder.php:335
+#: admin/views/builder.php:348
 msgid "Nav link alignment"
 msgstr ""
 
-#: admin/views/builder.php:337
-#: admin/views/builder.php:536
+#: admin/views/builder.php:350
+#: admin/views/builder.php:549
 msgid "Left"
 msgstr ""
 
-#: admin/views/builder.php:338
-#: admin/views/builder.php:537
+#: admin/views/builder.php:351
+#: admin/views/builder.php:550
 msgid "Center"
 msgstr ""
 
-#: admin/views/builder.php:339
-#: admin/views/builder.php:476
+#: admin/views/builder.php:352
+#: admin/views/builder.php:489
 msgid "Right"
 msgstr ""
 
-#: admin/views/builder.php:349
+#: admin/views/builder.php:362
 #: includes/class-abmm-admin.php:128
 msgid "Advanced settings"
 msgstr ""
 
-#: admin/views/builder.php:350
+#: admin/views/builder.php:363
 msgid "Optional. Most menus do not need these."
 msgstr ""
 
-#: admin/views/builder.php:354
+#: admin/views/builder.php:367
 msgid "Site look"
 msgstr ""
 
-#: admin/views/builder.php:356
+#: admin/views/builder.php:369
 msgid "Keep the current look"
 msgstr ""
 
-#: admin/views/builder.php:357
+#: admin/views/builder.php:370
 msgid "Use the Ashbi look"
 msgstr ""
 
-#: admin/views/builder.php:359
+#: admin/views/builder.php:372
 msgid "The current look is how this menu looked when you brought it over. Saving a change here updates your site right away. You can change it back at any time."
 msgstr ""
 
-#: admin/views/builder.php:362
+#: admin/views/builder.php:375
 msgid "Color and size changes still apply to the current look."
 msgstr ""
 
-#: admin/views/builder.php:367
+#: admin/views/builder.php:380
 msgid "Top menu item colors"
 msgstr ""
 
-#: admin/views/builder.php:369
+#: admin/views/builder.php:382
 msgid "Menu link color"
 msgstr ""
 
-#: admin/views/builder.php:371
-#: admin/views/builder.php:376
+#: admin/views/builder.php:384
 #: admin/views/builder.php:389
-#: admin/views/builder.php:394
-#: admin/views/builder.php:399
-#: admin/views/builder.php:408
-#: admin/views/builder.php:413
-#: admin/views/builder.php:427
-#: admin/views/builder.php:432
-#: admin/views/builder.php:437
-#: admin/views/builder.php:442
-#: admin/views/builder.php:451
-#: admin/views/builder.php:456
-#: admin/views/builder.php:461
-#: admin/views/builder.php:466
+#: admin/views/builder.php:402
+#: admin/views/builder.php:407
+#: admin/views/builder.php:412
+#: admin/views/builder.php:421
+#: admin/views/builder.php:426
+#: admin/views/builder.php:440
+#: admin/views/builder.php:445
+#: admin/views/builder.php:450
+#: admin/views/builder.php:455
+#: admin/views/builder.php:464
+#: admin/views/builder.php:469
+#: admin/views/builder.php:474
+#: admin/views/builder.php:479
 msgid "Reset to look"
 msgstr ""
 
-#: admin/views/builder.php:374
+#: admin/views/builder.php:387
 msgid "Menu hover / open color"
 msgstr ""
 
-#: admin/views/builder.php:381
+#: admin/views/builder.php:394
 msgid "Icon styling"
 msgstr ""
 
-#: admin/views/builder.php:383
+#: admin/views/builder.php:396
 msgid "Inherit menu text color"
 msgstr ""
 
-#: admin/views/builder.php:387
+#: admin/views/builder.php:400
 msgid "Default icon color"
 msgstr ""
 
-#: admin/views/builder.php:392
+#: admin/views/builder.php:405
 msgid "Hover / focus color"
 msgstr ""
 
-#: admin/views/builder.php:397
+#: admin/views/builder.php:410
 msgid "Current / active color"
 msgstr ""
 
-#: admin/views/builder.php:402
+#: admin/views/builder.php:415
 msgid "Icon size (px)"
 msgstr ""
 
-#: admin/views/builder.php:406
+#: admin/views/builder.php:419
 msgid "Icon background"
 msgstr ""
 
-#: admin/views/builder.php:411
+#: admin/views/builder.php:424
 msgid "Icon border color"
 msgstr ""
 
-#: admin/views/builder.php:416
+#: admin/views/builder.php:429
 msgid "Icon corner radius (px)"
 msgstr ""
 
-#: admin/views/builder.php:419
+#: admin/views/builder.php:432
 msgid "SVG icons use these colors. Uploaded PNG, JPG and WebP artwork keeps its original pixels while using the shared size, background, border and radius."
 msgstr ""
 
-#: admin/views/builder.php:423
+#: admin/views/builder.php:436
 msgid "Panel & brand colors"
 msgstr ""
 
-#: admin/views/builder.php:425
+#: admin/views/builder.php:438
 msgid "Header background"
 msgstr ""
 
-#: admin/views/builder.php:430
+#: admin/views/builder.php:443
 msgid "Category bar background"
 msgstr ""
 
-#: admin/views/builder.php:435
+#: admin/views/builder.php:448
 msgid "Active category background"
 msgstr ""
 
-#: admin/views/builder.php:440
+#: admin/views/builder.php:453
 msgid "Panel background"
 msgstr ""
 
-#: admin/views/builder.php:445
+#: admin/views/builder.php:458
 msgid "Accent / button color"
 msgstr ""
 
-#: admin/views/builder.php:449
+#: admin/views/builder.php:462
 msgid "Button text color"
 msgstr ""
 
-#: admin/views/builder.php:454
+#: admin/views/builder.php:467
 msgid "Panel text color"
 msgstr ""
 
-#: admin/views/builder.php:459
+#: admin/views/builder.php:472
 msgid "Muted / description color"
 msgstr ""
 
-#: admin/views/builder.php:464
+#: admin/views/builder.php:477
 msgid "Border color"
 msgstr ""
 
-#: admin/views/builder.php:471
+#: admin/views/builder.php:484
 msgid "Layout & style"
 msgstr ""
 
-#: admin/views/builder.php:473
+#: admin/views/builder.php:486
 msgid "Category bar position"
 msgstr ""
 
-#: admin/views/builder.php:475
+#: admin/views/builder.php:488
 msgid "Category bar on the left"
 msgstr ""
 
-#: admin/views/builder.php:477
+#: admin/views/builder.php:490
 msgid "Top (horizontal tabs)"
 msgstr ""
 
-#: admin/views/builder.php:479
+#: admin/views/builder.php:492
 msgid "Only applies to dropdowns that use categories."
 msgstr ""
 
-#: admin/views/builder.php:482
+#: admin/views/builder.php:495
 msgid "Default grid columns"
 msgstr ""
 
-#: admin/views/builder.php:488
+#: admin/views/builder.php:501
 msgid "Each dropdown can change this in its own layout settings."
 msgstr ""
 
-#: admin/views/builder.php:491
+#: admin/views/builder.php:504
 msgid "Full width dropdowns"
 msgstr ""
 
-#: admin/views/builder.php:495
+#: admin/views/builder.php:508
 msgid "Transparent header surface"
 msgstr ""
 
-#: admin/views/builder.php:498
+#: admin/views/builder.php:511
 msgid "Use a transparent surface when this menu sits inside an existing hero or product-header background."
 msgstr ""
 
-#: admin/views/builder.php:500
+#: admin/views/builder.php:513
 msgid "Header stacking order"
 msgstr ""
 
-#: admin/views/builder.php:502
+#: admin/views/builder.php:515
 msgid "Use a lower value for a secondary product menu so the main site navigation opens above it."
 msgstr ""
 
-#: admin/views/builder.php:505
+#: admin/views/builder.php:518
 msgid "Panel width (px)"
 msgstr ""
 
-#: admin/views/builder.php:509
+#: admin/views/builder.php:522
 msgid "Category bar width (px)"
 msgstr ""
 
-#: admin/views/builder.php:513
+#: admin/views/builder.php:526
 msgid "Corner radius (px)"
 msgstr ""
 
-#: admin/views/builder.php:517
-msgid "Shadow"
-msgstr ""
-
-#: admin/views/builder.php:519
+#: admin/views/builder.php:532
+#: assets/ashbi-ui/looks.php:61
 #: includes/class-abmm-product-profiles.php:668
 msgid "None"
 msgstr ""
 
-#: admin/views/builder.php:520
+#: admin/views/builder.php:533
 #: assets/ashbi-ui/looks.php:46
-#: includes/class-abmm-data.php:930
+#: assets/ashbi-ui/looks.php:62
+#: includes/class-abmm-data.php:946
 msgid "Soft"
 msgstr ""
 
-#: admin/views/builder.php:521
+#: admin/views/builder.php:534
 msgid "Medium"
 msgstr ""
 
-#: admin/views/builder.php:522
+#: admin/views/builder.php:535
 msgid "Strong"
 msgstr ""
 
-#: admin/views/builder.php:526
+#: admin/views/builder.php:539
 msgid "Button shape"
 msgstr ""
 
-#: admin/views/builder.php:528
+#: admin/views/builder.php:541
 msgid "Square"
 msgstr ""
 
-#: admin/views/builder.php:529
+#: admin/views/builder.php:542
 msgid "Rounded"
 msgstr ""
 
-#: admin/views/builder.php:530
+#: admin/views/builder.php:543
 msgid "Pill"
 msgstr ""
 
-#: admin/views/builder.php:534
+#: admin/views/builder.php:547
 msgid "Panel title alignment"
 msgstr ""
 
-#: admin/views/builder.php:541
+#: admin/views/builder.php:554
 msgid "Uppercase category titles"
 msgstr ""
 
-#: admin/views/builder.php:545
+#: admin/views/builder.php:558
 msgid "Show category descriptions"
 msgstr ""
 
-#: admin/views/builder.php:553
-#: admin/views/builder.php:564
-#: admin/views/builder.php:590
-#: admin/views/builder.php:595
+#: admin/views/builder.php:566
+#: admin/views/builder.php:577
+#: admin/views/builder.php:606
+#: admin/views/builder.php:611
 msgid "Default"
 msgstr ""
 
-#: admin/views/builder.php:568
+#: admin/views/builder.php:581
 msgid "Fonts"
 msgstr ""
 
-#: admin/views/builder.php:570
+#: admin/views/builder.php:583
+#: includes/class-abmm-elementor-widget.php:145
+#: build/blocks/mega-menu/index.js:1
+#: src/blocks/mega-menu/edit.js:115
 msgid "Font"
 msgstr ""
 
-#: admin/views/builder.php:572
+#: admin/views/builder.php:585
 msgid "Menu default"
 msgstr ""
 
-#: admin/views/builder.php:573
+#: admin/views/builder.php:586
 msgid "Same as my site (theme or Elementor font)"
 msgstr ""
 
-#: admin/views/builder.php:574
+#: admin/views/builder.php:590
 msgid "Custom font"
 msgstr ""
 
-#: admin/views/builder.php:576
+#: admin/views/builder.php:592
 msgid "Choose \"Same as my site\" to use the font your theme or Elementor already loads on every page."
 msgstr ""
 
-#: admin/views/builder.php:579
+#: admin/views/builder.php:595
 msgid "Custom font names"
 msgstr ""
 
-#: admin/views/builder.php:580
+#: admin/views/builder.php:596
 msgid "Supreme, Arial, sans-serif"
 msgstr ""
 
-#: admin/views/builder.php:581
+#: admin/views/builder.php:597
 msgid "The font must already be loaded on your site, for example by your theme or Elementor."
 msgstr ""
 
-#: admin/views/builder.php:583
+#: admin/views/builder.php:599
 msgid "Sizes and weights apply to the desktop menu. Leave a field empty to keep the menu default."
 msgstr ""
 
-#: admin/views/builder.php:585
+#: admin/views/builder.php:601
 msgid "Menu bar size (px)"
 msgstr ""
 
-#: admin/views/builder.php:586
+#: admin/views/builder.php:602
 msgid "Menu bar weight"
 msgstr ""
 
-#: admin/views/builder.php:589
+#: admin/views/builder.php:605
 msgid "Menu bar letter spacing (px)"
 msgstr ""
 
-#: admin/views/builder.php:593
+#: admin/views/builder.php:609
 msgid "Menu bar letter case"
 msgstr ""
 
-#: admin/views/builder.php:596
+#: admin/views/builder.php:612
 msgid "As typed"
 msgstr ""
 
-#: admin/views/builder.php:597
+#: admin/views/builder.php:613
 msgid "UPPERCASE"
 msgstr ""
 
-#: admin/views/builder.php:598
+#: admin/views/builder.php:614
 msgid "Capitalize Each Word"
 msgstr ""
 
-#: admin/views/builder.php:599
+#: admin/views/builder.php:615
 msgid "lowercase"
 msgstr ""
 
-#: admin/views/builder.php:603
+#: admin/views/builder.php:619
 msgid "Category title size (px)"
 msgstr ""
 
-#: admin/views/builder.php:604
+#: admin/views/builder.php:620
 msgid "Category title weight"
 msgstr ""
 
-#: admin/views/builder.php:605
+#: admin/views/builder.php:621
 msgid "Link size (px)"
 msgstr ""
 
-#: admin/views/builder.php:606
+#: admin/views/builder.php:622
 msgid "Link weight"
 msgstr ""
 
-#: admin/views/builder.php:607
+#: admin/views/builder.php:623
 msgid "Description size (px)"
 msgstr ""
 
-#: admin/views/builder.php:608
+#: admin/views/builder.php:624
 msgid "Description weight"
 msgstr ""
 
-#: admin/views/builder.php:610
+#: admin/views/builder.php:626
 msgid "Reset fonts to default"
 msgstr ""
 
-#: admin/views/builder.php:614
+#: admin/views/builder.php:630
 msgid "Dropdown height"
 msgstr ""
 
-#: admin/views/builder.php:616
+#: admin/views/builder.php:632
 msgid "Height of the open dropdown (desktop)"
 msgstr ""
 
-#: admin/views/builder.php:618
+#: admin/views/builder.php:634
 msgid "Default (scrolls when taller than the screen allows)"
 msgstr ""
 
-#: admin/views/builder.php:619
-#: includes/class-abmm-elementor-widget.php:161
+#: admin/views/builder.php:635
+#: includes/class-abmm-elementor-widget.php:179
 msgid "Grow to fit all links"
 msgstr ""
 
-#: admin/views/builder.php:620
-#: includes/class-abmm-elementor-widget.php:162
+#: admin/views/builder.php:636
+#: includes/class-abmm-elementor-widget.php:180
 msgid "Up to a height, then scroll"
 msgstr ""
 
-#: admin/views/builder.php:621
-#: includes/class-abmm-elementor-widget.php:163
+#: admin/views/builder.php:637
+#: includes/class-abmm-elementor-widget.php:181
 msgid "Always the same height"
 msgstr ""
 
-#: admin/views/builder.php:623
+#: admin/views/builder.php:639
 msgid "\"Grow to fit\" can run below the bottom of short screens."
 msgstr ""
 
-#: admin/views/builder.php:626
-#: includes/class-abmm-elementor-widget.php:171
+#: admin/views/builder.php:642
+#: includes/class-abmm-elementor-widget.php:189
 msgid "Height (px)"
 msgstr ""
 
-#: admin/views/builder.php:629
+#: admin/views/builder.php:645
 msgid "Reset height to default"
 msgstr ""
 
-#: admin/views/builder.php:633
+#: admin/views/builder.php:649
 msgid "Mobile navigation"
 msgstr ""
 
-#: admin/views/builder.php:634
+#: admin/views/builder.php:650
 msgid "Enhanced mobile menu"
 msgstr ""
 
-#: admin/views/builder.php:635
+#: admin/views/builder.php:651
 msgid "Adds a search box, rows that fill the screen and a Back button with a label to the phone menu. Off keeps the phone menu plain."
 msgstr ""
 
-#: admin/views/builder.php:638
+#: admin/views/builder.php:654
 msgid "Phone menu button label"
 msgstr ""
 
-#: admin/views/builder.php:640
+#: admin/views/builder.php:656
 msgid "Optional. Tells two phone menus on one page apart, for example \"Products\". Empty keeps the icon on its own."
 msgstr ""
 
-#: admin/views/builder.php:647
+#: admin/views/builder.php:663
 #: admin/views/list.php:647
 #: includes/class-abmm-product-profiles.php:186
 #: includes/class-abmm-product-profiles.php:187
@@ -900,445 +914,445 @@ msgstr ""
 msgid "Product Navigation"
 msgstr ""
 
-#: admin/views/builder.php:648
+#: admin/views/builder.php:664
 msgid "Show extra links on specific sections of your site, such as a product or department."
 msgstr ""
 
-#: admin/views/builder.php:649
+#: admin/views/builder.php:665
 msgid "Manage Product Navigation"
 msgstr ""
 
-#: admin/views/builder.php:660
+#: admin/views/builder.php:676
 msgid "Block theme"
 msgstr ""
 
-#: admin/views/builder.php:660
+#: admin/views/builder.php:676
 msgid "In Appearance → Editor, add the Ashbi Mega Menu block to your Header and pick this menu."
 msgstr ""
 
-#: admin/views/builder.php:661
+#: admin/views/builder.php:677
 msgid "Classic theme"
 msgstr ""
 
-#: admin/views/builder.php:661
+#: admin/views/builder.php:677
 msgid "In Appearance → Widgets, add the Ashbi Mega Menu block to a header area, or paste the shortcode."
 msgstr ""
 
-#: admin/views/builder.php:661
+#: admin/views/builder.php:677
 msgid "Add the \"Ashbi Mega Menu (classic widget)\" widget to a header area, or paste the shortcode."
 msgstr ""
 
-#: admin/views/builder.php:662
+#: admin/views/builder.php:678
 msgid "Page builder"
 msgstr ""
 
-#: admin/views/builder.php:662
+#: admin/views/builder.php:678
 msgid "Paste the shortcode into a shortcode element in a full-width section."
 msgstr ""
 
-#: admin/views/builder.php:668
+#: admin/views/builder.php:684
 #: admin/views/list.php:410
 msgid "Copy shortcode"
 msgstr ""
 
-#: admin/views/builder.php:673
+#: admin/views/builder.php:689
 msgid "Checklist"
 msgstr ""
 
-#: admin/views/builder.php:679
+#: admin/views/builder.php:695
 msgid "Place this menu"
 msgstr ""
 
-#: admin/views/builder.php:682
+#: admin/views/builder.php:698
 msgid "Recommended for your theme"
 msgstr ""
 
-#: admin/views/builder.php:690
+#: admin/views/builder.php:706
 msgid "Open the Site Editor"
 msgstr ""
 
-#: admin/views/builder.php:691
+#: admin/views/builder.php:707
 msgid "Open Widgets"
 msgstr ""
 
-#: admin/views/builder.php:698
+#: admin/views/builder.php:714
 msgid "Building your header with Elementor? Add the Ashbi Mega Menu widget to it instead."
 msgstr ""
 
-#: admin/views/builder.php:701
+#: admin/views/builder.php:717
 msgid "Give the menu the full page width. In a narrow column it shows the phone menu."
 msgstr ""
 
-#: admin/views/builder.php:702
+#: admin/views/builder.php:718
 msgid "Keep your theme's menu until this one works, then remove it so only one shows. To go back, remove this menu's block, widget or shortcode; this plugin never changes your theme's menu."
 msgstr ""
 
-#: admin/views/builder.php:704
+#: admin/views/builder.php:720
 msgid "Other ways to place it"
 msgstr ""
 
-#: admin/views/builder.php:715
+#: admin/views/builder.php:731
 msgid "For developers: PHP"
 msgstr ""
 
-#: admin/views/builder.php:715
+#: admin/views/builder.php:731
 msgid "Add this to your child theme header."
 msgstr ""
 
-#: admin/views/builder.php:722
+#: admin/views/builder.php:738
 #: admin/views/list.php:91
 #: includes/class-abmm-admin.php:122
 msgid "Check it on your site"
 msgstr ""
 
-#: admin/views/builder.php:723
+#: admin/views/builder.php:739
 #: admin/views/list.php:336
 #: assets/js/admin.js:536
 #: assets/js/admin.js:558
 msgid "Found on your site. Every save updates it there right away."
 msgstr ""
 
-#: admin/views/builder.php:723
+#: admin/views/builder.php:739
 #: admin/views/list.php:337
 #: assets/js/admin.js:559
 msgid "Not found in your pages, widgets or page builder content. Placements in theme templates or PHP cannot be detected."
 msgstr ""
 
-#: admin/views/builder.php:724
+#: admin/views/builder.php:740
 msgid "Every link goes to the right page"
 msgstr ""
 
-#: admin/views/builder.php:724
+#: admin/views/builder.php:740
 msgid "Dropdowns open with a mouse and the keyboard"
 msgstr ""
 
-#: admin/views/builder.php:724
+#: admin/views/builder.php:740
 msgid "The phone menu opens, goes back and closes"
 msgstr ""
 
-#: admin/views/builder.php:724
+#: admin/views/builder.php:740
 msgid "Your theme's old menu is removed, so there is only one"
 msgstr ""
 
-#: admin/views/builder.php:725
+#: admin/views/builder.php:741
 msgid "View site"
 msgstr ""
 
-#: admin/views/builder.php:727
+#: admin/views/builder.php:743
 msgid "I've checked it"
 msgstr ""
 
-#: admin/views/builder.php:728
+#: admin/views/builder.php:744
 msgid "Mark as not checked"
 msgstr ""
 
-#: admin/views/builder.php:732
+#: admin/views/builder.php:748
 msgid "Need help?"
 msgstr ""
 
-#: admin/views/builder.php:734
+#: admin/views/builder.php:750
 msgid "Show the guide again"
 msgstr ""
 
-#: admin/views/builder.php:736
+#: admin/views/builder.php:752
 msgid "Place your menu"
 msgstr ""
 
-#: admin/views/builder.php:737
+#: admin/views/builder.php:753
 msgid "Fix a problem"
 msgstr ""
 
-#: admin/views/builder.php:738
+#: admin/views/builder.php:754
 msgid "History and import"
 msgstr ""
 
-#: admin/views/builder.php:739
+#: admin/views/builder.php:755
 msgid "Report a problem"
 msgstr ""
 
-#: admin/views/builder.php:742
+#: admin/views/builder.php:758
 msgid "A save failed?"
 msgstr ""
 
-#: admin/views/builder.php:743
+#: admin/views/builder.php:759
 msgid "Keep this tab open and press Retry. Your changes are also kept in this browser, so you can export them first if you need to."
 msgstr ""
 
-#: admin/views/builder.php:752
+#: admin/views/builder.php:768
 #: admin/views/list.php:69
 #: admin/views/list.php:416
 msgid "Edit menu"
 msgstr ""
 
-#: admin/views/builder.php:754
+#: admin/views/builder.php:770
 #: admin/views/list.php:594
 msgid "Preview"
 msgstr ""
 
-#: admin/views/builder.php:755
+#: admin/views/builder.php:771
 msgid "Your theme's styles aren't loaded here, so check the result on your site."
 msgstr ""
 
-#: admin/views/builder.php:756
+#: admin/views/builder.php:772
 msgid "The preview of this look couldn't load, so this shows Ashbi's style. Reload the page to try again."
 msgstr ""
 
-#: admin/views/builder.php:757
+#: admin/views/builder.php:773
 msgid "Preview viewport"
 msgstr ""
 
-#: admin/views/builder.php:758
+#: admin/views/builder.php:774
 msgid "Desktop"
 msgstr ""
 
-#: admin/views/builder.php:759
+#: admin/views/builder.php:775
 msgid "Tablet"
 msgstr ""
 
-#: admin/views/builder.php:760
+#: admin/views/builder.php:776
 msgid "Mobile"
 msgstr ""
 
-#: admin/views/builder.php:762
+#: admin/views/builder.php:778
 msgid "Zoom to fit (Ctrl/Cmd + 0). Actual size: Ctrl/Cmd + 1"
 msgstr ""
 
-#: admin/views/builder.php:762
+#: admin/views/builder.php:778
 msgid "Fit"
 msgstr ""
 
-#: admin/views/builder.php:772
+#: admin/views/builder.php:788
 msgid "Drag or scroll to move around. Ctrl/Cmd + scroll or pinch to zoom."
 msgstr ""
 
-#: admin/views/builder.php:779
+#: admin/views/builder.php:795
 #: includes/class-abmm-classic.php:279
-#: assets/js/admin.js:5475
+#: assets/js/admin.js:5533
 msgid "Back to menu"
 msgstr ""
 
-#: admin/views/builder.php:783
+#: admin/views/builder.php:799
 msgid "Dropdown content"
 msgstr ""
 
-#: admin/views/builder.php:784
+#: admin/views/builder.php:800
 msgid "Edit dropdown"
 msgstr ""
 
-#: admin/views/builder.php:786
+#: admin/views/builder.php:802
 msgid "Changes show in the preview right away. Save from the top bar."
 msgstr ""
 
-#: admin/views/builder.php:792
+#: admin/views/builder.php:808
 msgid "Categories"
 msgstr ""
 
-#: admin/views/builder.php:793
+#: admin/views/builder.php:809
 msgid "Each category shows its own links when selected."
 msgstr ""
 
-#: admin/views/builder.php:795
+#: admin/views/builder.php:811
 msgid "Add category"
 msgstr ""
 
-#: admin/views/builder.php:799
+#: admin/views/builder.php:815
 msgid "Select a category to edit its links."
 msgstr ""
 
-#: admin/views/builder.php:805
+#: admin/views/builder.php:821
 #: admin/views/emm-import.php:88
 #: includes/class-abmm-elementor-widget.php:93
 #: includes/class-abmm-product-profiles.php:426
 msgid "Links"
 msgstr ""
 
-#: admin/views/builder.php:806
+#: admin/views/builder.php:822
 msgid "Each link can have an icon and a short description."
 msgstr ""
 
-#: admin/views/builder.php:808
-#: includes/class-abmm-admin.php:226
+#: admin/views/builder.php:824
+#: includes/class-abmm-admin.php:248
 #: includes/class-abmm-product-profiles.php:444
 msgid "Add link"
 msgstr ""
 
-#: admin/views/builder.php:812
+#: admin/views/builder.php:828
 #: admin/views/list.php:179
 msgid "Layout"
 msgstr ""
 
-#: admin/views/builder.php:818
+#: admin/views/builder.php:834
 msgid "Simple columns"
 msgstr ""
 
-#: admin/views/builder.php:819
+#: admin/views/builder.php:835
 msgid "Links in 2, 3 or 4 columns"
 msgstr ""
 
-#: admin/views/builder.php:825
+#: admin/views/builder.php:841
 msgid "Categories + links"
 msgstr ""
 
-#: admin/views/builder.php:826
+#: admin/views/builder.php:842
 msgid "A list of categories, each with its own links"
 msgstr ""
 
-#: admin/views/builder.php:830
-#: assets/js/admin.js:4567
+#: admin/views/builder.php:846
+#: assets/js/admin.js:4625
 msgid "Columns"
 msgstr ""
 
-#: admin/views/builder.php:839
-#: admin/views/builder.php:941
+#: admin/views/builder.php:855
+#: admin/views/builder.php:957
 #: assets/js/admin.js:123
-#: assets/js/admin.js:4075
+#: assets/js/admin.js:4133
 msgid "More options"
 msgstr ""
 
-#: admin/views/builder.php:841
+#: admin/views/builder.php:857
 msgid "Category bar"
 msgstr ""
 
-#: admin/views/builder.php:844
+#: admin/views/builder.php:860
 msgid "Hide the category bar and use the full width for columns"
 msgstr ""
 
-#: admin/views/builder.php:852
+#: admin/views/builder.php:868
 msgid "Featured card"
 msgstr ""
 
-#: admin/views/builder.php:856
+#: admin/views/builder.php:872
 msgid "An optional card after the link columns. Use it for a launch, a guide or an offer."
 msgstr ""
 
-#: admin/views/builder.php:861
+#: admin/views/builder.php:877
 msgid "Show a featured card"
 msgstr ""
 
-#: admin/views/builder.php:867
+#: admin/views/builder.php:883
 msgid "Title"
 msgstr ""
 
-#: admin/views/builder.php:868
+#: admin/views/builder.php:884
 msgid "e.g. New: Analytics 2.0"
 msgstr ""
 
-#: admin/views/builder.php:871
+#: admin/views/builder.php:887
 msgid "Short text"
 msgstr ""
 
-#: admin/views/builder.php:872
+#: admin/views/builder.php:888
 msgid "One or two lines about it"
 msgstr ""
 
-#: admin/views/builder.php:876
-#: includes/class-abmm-admin.php:248
+#: admin/views/builder.php:892
+#: includes/class-abmm-admin.php:270
 #: includes/class-abmm-product-profiles.php:414
-#: assets/js/admin.js:4855
+#: assets/js/admin.js:4913
 msgid "Link label"
 msgstr ""
 
-#: admin/views/builder.php:877
+#: admin/views/builder.php:893
 msgid "e.g. Learn more"
 msgstr ""
 
-#: admin/views/builder.php:880
+#: admin/views/builder.php:896
 #: includes/class-abmm-icons.php:74
-#: assets/js/admin.js:3514
-#: assets/js/admin.js:4106
-#: assets/js/admin.js:4130
-#: assets/js/admin.js:4810
-#: assets/js/admin.js:4811
+#: assets/js/admin.js:3572
+#: assets/js/admin.js:4164
+#: assets/js/admin.js:4188
+#: assets/js/admin.js:4868
+#: assets/js/admin.js:4869
 msgid "Link"
 msgstr ""
 
-#: admin/views/builder.php:891
+#: admin/views/builder.php:907
 msgid "Image"
 msgstr ""
 
-#: admin/views/builder.php:895
-#: assets/js/admin.js:4298
+#: admin/views/builder.php:911
+#: assets/js/admin.js:4356
 msgid "Choose image"
 msgstr ""
 
-#: admin/views/builder.php:896
+#: admin/views/builder.php:912
 #: includes/class-abmm-product-branding.php:540
-#: assets/js/admin-advanced.js:354
-#: assets/js/admin.js:4117
-#: assets/js/admin.js:4482
+#: assets/js/admin-advanced.js:355
+#: assets/js/admin.js:4175
+#: assets/js/admin.js:4540
 msgid "Remove"
 msgstr ""
 
-#: admin/views/builder.php:899
+#: admin/views/builder.php:915
 msgid "Image URL"
 msgstr ""
 
-#: admin/views/builder.php:900
+#: admin/views/builder.php:916
 msgid "Or paste an image URL"
 msgstr ""
 
-#: admin/views/builder.php:901
+#: admin/views/builder.php:917
 msgid "Landscape images work best, about 16:9."
 msgstr ""
 
-#: admin/views/builder.php:915
+#: admin/views/builder.php:931
 msgid "Leave with unsaved changes?"
 msgstr ""
 
-#: admin/views/builder.php:916
+#: admin/views/builder.php:932
 msgid "Save them now, or leave and get them back later. This browser keeps a copy."
 msgstr ""
 
-#: admin/views/builder.php:917
+#: admin/views/builder.php:933
 msgid "Save and leave"
 msgstr ""
 
-#: admin/views/builder.php:918
+#: admin/views/builder.php:934
 msgid "Leave, keep a copy"
 msgstr ""
 
-#: admin/views/builder.php:919
+#: admin/views/builder.php:935
 msgid "Keep editing"
 msgstr ""
 
-#: admin/views/builder.php:927
+#: admin/views/builder.php:943
 msgid "Choose an icon"
 msgstr ""
 
-#: admin/views/builder.php:931
+#: admin/views/builder.php:947
 msgid "Search, choose, upload, or clear the icon for the selected menu item."
 msgstr ""
 
-#: admin/views/builder.php:932
+#: admin/views/builder.php:948
 msgid "Search icons"
 msgstr ""
 
-#: admin/views/builder.php:933
+#: admin/views/builder.php:949
 msgid "Search icons…"
 msgstr ""
 
-#: admin/views/builder.php:935
+#: admin/views/builder.php:951
 msgid "No icons match. Try another word, or upload your own icon."
 msgstr ""
 
-#: admin/views/builder.php:937
-#: includes/class-abmm-admin.php:242
+#: admin/views/builder.php:953
+#: includes/class-abmm-admin.php:264
 msgid "Upload custom icon"
 msgstr ""
 
-#: admin/views/builder.php:938
+#: admin/views/builder.php:954
 msgid "Clear icon"
 msgstr ""
 
-#: admin/views/builder.php:943
+#: admin/views/builder.php:959
 msgid "Icon style for this item"
 msgstr ""
 
-#: admin/views/builder.php:944
+#: admin/views/builder.php:960
 msgid "Reset to menu style"
 msgstr ""
 
-#: admin/views/builder.php:946
+#: admin/views/builder.php:962
 msgid "Overrides the icon style in Advanced settings for this item only."
 msgstr ""
 
@@ -1459,9 +1473,9 @@ msgstr ""
 #: includes/class-abmm-classic.php:595
 #: includes/class-abmm-elementor-widget.php:56
 #: includes/class-abmm-elementor-widget.php:60
-#: includes/class-abmm-frontend.php:491
+#: includes/class-abmm-frontend.php:499
 #: includes/class-abmm-product-branding.php:433
-#: assets/js/admin.js:5490
+#: assets/js/admin.js:5548
 msgid "Menu"
 msgstr ""
 
@@ -1573,7 +1587,7 @@ msgstr ""
 
 #: admin/views/list.php:23
 #: admin/views/list.php:159
-#: includes/class-abmm-admin.php:222
+#: includes/class-abmm-admin.php:244
 msgid "Create menu"
 msgstr ""
 
@@ -1705,7 +1719,7 @@ msgid "Only published pages are listed. You can add, remove and reorder links in
 msgstr ""
 
 #: admin/views/list.php:141
-#: includes/class-abmm-data.php:1099
+#: includes/class-abmm-data.php:1115
 #: includes/class-abmm-product-profiles.php:659
 msgid "(no title)"
 msgstr ""
@@ -1766,10 +1780,11 @@ msgstr ""
 msgid "Clear search"
 msgstr ""
 
+#. translators: %s: link label.
 #: admin/views/list.php:311
 #: admin/views/list.php:616
-#: includes/class-abmm-admin.php:225
-#: includes/class-abmm-data.php:624
+#: includes/class-abmm-admin.php:247
+#: includes/class-abmm-data.php:638
 msgid "Untitled"
 msgstr ""
 
@@ -1840,7 +1855,7 @@ msgid "Preview on my site"
 msgstr ""
 
 #: admin/views/list.php:395
-#: includes/class-abmm-data.php:1138
+#: includes/class-abmm-data.php:1154
 msgid "Main menu"
 msgstr ""
 
@@ -1876,7 +1891,7 @@ msgid "Export"
 msgstr ""
 
 #: admin/views/list.php:431
-#: assets/js/admin.js:4116
+#: assets/js/admin.js:4174
 msgid "Duplicate"
 msgstr ""
 
@@ -1893,7 +1908,7 @@ msgid "Archived menus keep their original IDs so known placements work again aft
 msgstr ""
 
 #: admin/views/list.php:450
-#: assets/js/admin.js:1972
+#: assets/js/admin.js:2030
 msgid "Restore"
 msgstr ""
 
@@ -2000,8 +2015,9 @@ msgstr ""
 msgid "Creates a new menu. The WordPress menu and your theme are not changed, and the new menu is not on your site until you place it."
 msgstr ""
 
+#. translators: %s: WordPress menu name.
 #: admin/views/list.php:559
-#: includes/class-abmm-data.php:2313
+#: includes/class-abmm-data.php:2330
 msgid "WordPress menu"
 msgstr ""
 
@@ -2022,7 +2038,7 @@ msgid "Site Editor navigation"
 msgstr ""
 
 #: admin/views/list.php:577
-#: includes/class-abmm-data.php:2008
+#: includes/class-abmm-data.php:2025
 msgid "Navigation"
 msgstr ""
 
@@ -2037,7 +2053,7 @@ msgid "Import as a new menu"
 msgstr ""
 
 #: admin/views/list.php:599
-#: assets/js/admin.js:2110
+#: assets/js/admin.js:2168
 msgid "Preview the menu first."
 msgstr ""
 
@@ -2138,17 +2154,17 @@ msgstr ""
 #: ashbi-mega-menu.php:82
 #: includes/class-abmm-classic.php:280
 #: includes/class-abmm-classic.php:580
-#: includes/class-abmm-frontend.php:482
-#: assets/js/admin.js:5479
+#: includes/class-abmm-frontend.php:490
+#: assets/js/admin.js:5537
 msgid "Open menu"
 msgstr ""
 
 #: ashbi-mega-menu.php:83
 #: includes/class-abmm-classic.php:281
 #: includes/class-abmm-classic.php:596
-#: includes/class-abmm-frontend.php:492
-#: assets/js/admin.js:5479
-#: assets/js/admin.js:5516
+#: includes/class-abmm-frontend.php:500
+#: assets/js/admin.js:5537
+#: assets/js/admin.js:5574
 msgid "Close menu"
 msgstr ""
 
@@ -2168,7 +2184,7 @@ msgid "menu"
 msgstr ""
 
 #: assets/ashbi-ui/looks.php:25
-#: includes/class-abmm-data.php:966
+#: includes/class-abmm-data.php:982
 msgid "Minimal"
 msgstr ""
 
@@ -2177,7 +2193,7 @@ msgid "Hairlines, no shadow"
 msgstr ""
 
 #: assets/ashbi-ui/looks.php:26
-#: includes/class-abmm-data.php:985
+#: includes/class-abmm-data.php:1001
 msgid "Editorial"
 msgstr ""
 
@@ -2186,7 +2202,7 @@ msgid "Big type, rules"
 msgstr ""
 
 #: assets/ashbi-ui/looks.php:27
-#: includes/class-abmm-data.php:948
+#: includes/class-abmm-data.php:964
 msgid "Bold"
 msgstr ""
 
@@ -2195,7 +2211,7 @@ msgid "Accent cards"
 msgstr ""
 
 #: assets/ashbi-ui/looks.php:28
-#: includes/class-abmm-data.php:1003
+#: includes/class-abmm-data.php:1019
 msgid "Glass"
 msgstr ""
 
@@ -2228,6 +2244,7 @@ msgid "Soft colour, round corners"
 msgstr ""
 
 #: assets/ashbi-ui/looks.php:44
+#: assets/ashbi-ui/looks.php:60
 msgid "Look default"
 msgstr ""
 
@@ -2237,6 +2254,60 @@ msgstr ""
 
 #: assets/ashbi-ui/looks.php:47
 msgid "Round"
+msgstr ""
+
+#: assets/ashbi-ui/looks.php:63
+msgid "Hard"
+msgstr ""
+
+#: assets/ashbi-ui/looks.php:76
+msgid "Match theme"
+msgstr ""
+
+#: assets/ashbi-ui/looks.php:77
+msgid "Serif"
+msgstr ""
+
+#: assets/ashbi-ui/looks.php:78
+msgid "Grotesk"
+msgstr ""
+
+#: assets/ashbi-ui/looks.php:79
+msgid "Mono"
+msgstr ""
+
+#: assets/ashbi-ui/looks.php:208
+msgid "Theme font"
+msgstr ""
+
+#: assets/ashbi-ui/looks.php:208
+msgid "Look's own shadow"
+msgstr ""
+
+#: assets/ashbi-ui/looks.php:338
+msgid "accent"
+msgstr ""
+
+#: assets/ashbi-ui/looks.php:339
+msgid "corners"
+msgstr ""
+
+#: assets/ashbi-ui/looks.php:340
+msgid "light or dark"
+msgstr ""
+
+#: assets/ashbi-ui/looks.php:345
+msgid "Your theme doesn't share its colours with WordPress, so nothing was filled in."
+msgstr ""
+
+#. translators: %l: list of settings, such as "accent and corners".
+#: assets/ashbi-ui/looks.php:349
+msgid "Filled in %l from your theme. Copy the shortcode to use them."
+msgstr ""
+
+#. translators: %l: list of settings, such as "accent and corners".
+#: assets/ashbi-ui/looks.php:351
+msgid "Filled in %l from your theme. Save to keep them."
 msgstr ""
 
 #: includes/class-abmm-admin.php:63
@@ -2254,7 +2325,7 @@ msgstr ""
 
 #: includes/class-abmm-admin.php:97
 #: includes/class-abmm-classic.php:276
-#: assets/js/admin.js:5475
+#: assets/js/admin.js:5533
 msgid "Back"
 msgstr ""
 
@@ -2314,884 +2385,898 @@ msgstr ""
 msgid "Most people never need these. Use them to fine-tune colors, fonts and sizes."
 msgstr ""
 
-#: includes/class-abmm-admin.php:209
+#: includes/class-abmm-admin.php:231
 msgid "Menu saved successfully!"
 msgstr ""
 
-#: includes/class-abmm-admin.php:210
+#: includes/class-abmm-admin.php:232
 msgid "All changes saved."
 msgstr ""
 
-#: includes/class-abmm-admin.php:211
+#: includes/class-abmm-admin.php:233
 msgid "Site cache cleared."
 msgstr ""
 
-#: includes/class-abmm-admin.php:212
+#: includes/class-abmm-admin.php:234
 msgid "The site cache could not be cleared. Clear it yourself so visitors see this change."
 msgstr ""
 
-#: includes/class-abmm-admin.php:213
+#: includes/class-abmm-admin.php:235
 msgid "This menu is on your site. Changing its look changes what visitors see as soon as you save. Change it?"
 msgstr ""
 
-#: includes/class-abmm-admin.php:214
+#: includes/class-abmm-admin.php:236
 msgid "Unsaved changes."
 msgstr ""
 
-#: includes/class-abmm-admin.php:215
+#: includes/class-abmm-admin.php:237
 #: assets/js/admin.js:600
 msgid "Saving…"
 msgstr ""
 
-#: includes/class-abmm-admin.php:216
+#: includes/class-abmm-admin.php:238
 msgid "Retry save"
 msgstr ""
 
-#: includes/class-abmm-admin.php:217
+#: includes/class-abmm-admin.php:239
 msgid "Could not save. Your changes are still unsaved."
 msgstr ""
 
-#: includes/class-abmm-admin.php:218
+#: includes/class-abmm-admin.php:240
 msgid "The menu data was incomplete or malformed. Reload to try again. Your stored content was not changed."
 msgstr ""
 
-#: includes/class-abmm-admin.php:219
+#: includes/class-abmm-admin.php:241
 msgid "This menu uses an incompatible data format. Update the plugin or restore a compatible export before editing. Your stored content was not changed."
 msgstr ""
 
-#: includes/class-abmm-admin.php:220
-#: includes/class-abmm-admin.php:627
-#: includes/class-abmm-data.php:1041
+#: includes/class-abmm-admin.php:242
+#: includes/class-abmm-admin.php:649
+#: includes/class-abmm-data.php:1057
 msgid "New Mega Menu"
 msgstr ""
 
-#: includes/class-abmm-admin.php:223
+#: includes/class-abmm-admin.php:245
 msgid "The menu could not be duplicated."
 msgstr ""
 
-#: includes/class-abmm-admin.php:224
-#: includes/class-abmm-admin.php:267
+#: includes/class-abmm-admin.php:246
+#: includes/class-abmm-admin.php:289
 msgid "Cancel"
 msgstr ""
 
-#: includes/class-abmm-admin.php:227
+#: includes/class-abmm-admin.php:249
 msgid "Shortcode copied!"
 msgstr ""
 
-#: includes/class-abmm-admin.php:228
+#: includes/class-abmm-admin.php:250
 msgid "Automatic copy failed. The shortcode is selected below; press Ctrl+C or Command+C."
 msgstr ""
 
-#: includes/class-abmm-admin.php:229
+#: includes/class-abmm-admin.php:251
 msgid "Creating menu…"
 msgstr ""
 
-#: includes/class-abmm-admin.php:230
+#: includes/class-abmm-admin.php:252
 msgid "The menu could not be created. Check your connection and permissions, then try again."
 msgstr ""
 
-#: includes/class-abmm-admin.php:231
+#: includes/class-abmm-admin.php:253
 msgid "The menu could not be deleted. Nothing was removed. Try again."
 msgstr ""
 
-#: includes/class-abmm-admin.php:232
+#: includes/class-abmm-admin.php:254
 msgid "Archive menu"
 msgstr ""
 
-#: includes/class-abmm-admin.php:233
+#: includes/class-abmm-admin.php:255
 msgid "Checking placements…"
 msgstr ""
 
 #. translators: %1$s: menu title.
-#: includes/class-abmm-admin.php:235
+#: includes/class-abmm-admin.php:257
 #, php-format
 msgid "Archive “%1$s”?"
 msgstr ""
 
 #. translators: 1: number of block placements, 2: number of widget placements, 3: number of shortcodes in pages, 4: number of page builder or Easy Mega Menu shortcode placements.
-#: includes/class-abmm-admin.php:237
+#: includes/class-abmm-admin.php:259
 #, php-format
 msgid "Where it is used: %1$d blocks, %2$d widgets, %3$d shortcodes, %4$d in page builders or older shortcodes."
 msgstr ""
 
-#: includes/class-abmm-admin.php:238
+#: includes/class-abmm-admin.php:260
 msgid "Archive and keep recoverable"
 msgstr ""
 
-#: includes/class-abmm-admin.php:239
-#: includes/class-abmm-admin.php:592
+#: includes/class-abmm-admin.php:261
+#: includes/class-abmm-admin.php:614
 msgid "Menu archived. It can be restored below."
 msgstr ""
 
-#: includes/class-abmm-admin.php:240
-#: includes/class-abmm-admin.php:862
+#: includes/class-abmm-admin.php:262
+#: includes/class-abmm-admin.php:884
 msgid "Menu restored with its original ID."
 msgstr ""
 
-#: includes/class-abmm-admin.php:241
+#: includes/class-abmm-admin.php:263
 msgid "This menu changed on the server. Your unsaved changes are kept in this browser. Reload or export them before continuing."
 msgstr ""
 
-#: includes/class-abmm-admin.php:243
+#: includes/class-abmm-admin.php:265
 msgid "Category title"
 msgstr ""
 
-#: includes/class-abmm-admin.php:244
+#: includes/class-abmm-admin.php:266
 msgid "Short description"
 msgstr ""
 
-#: includes/class-abmm-admin.php:245
+#: includes/class-abmm-admin.php:267
 msgid "\"See all\" link text (optional)"
 msgstr ""
 
-#: includes/class-abmm-admin.php:246
+#: includes/class-abmm-admin.php:268
 msgid "Shown at the bottom of this category's panel. Add a link to make it clickable."
 msgstr ""
 
-#: includes/class-abmm-admin.php:247
+#: includes/class-abmm-admin.php:269
 msgid "e.g. See all products"
 msgstr ""
 
-#: includes/class-abmm-admin.php:251
+#: includes/class-abmm-admin.php:273
 msgid "Drag to reorder"
 msgstr ""
 
-#: includes/class-abmm-admin.php:252
+#: includes/class-abmm-admin.php:274
 msgid "Move up"
 msgstr ""
 
-#: includes/class-abmm-admin.php:253
+#: includes/class-abmm-admin.php:275
 msgid "Move down"
 msgstr ""
 
 #. translators: %s: name of the item being moved.
-#: includes/class-abmm-admin.php:255
+#: includes/class-abmm-admin.php:277
 #, php-format
 msgid "Move %s up"
 msgstr ""
 
 #. translators: %s: name of the item being moved.
-#: includes/class-abmm-admin.php:257
+#: includes/class-abmm-admin.php:279
 #, php-format
 msgid "Move %s down"
 msgstr ""
 
 #. translators: %s: name of the item being moved.
-#: includes/class-abmm-admin.php:259
+#: includes/class-abmm-admin.php:281
 #, php-format
 msgid "%s position controls"
 msgstr ""
 
-#: includes/class-abmm-admin.php:260
+#: includes/class-abmm-admin.php:282
 msgid "Menu exported successfully!"
 msgstr ""
 
-#: includes/class-abmm-admin.php:261
+#: includes/class-abmm-admin.php:283
 msgid "Export failed."
 msgstr ""
 
-#: includes/class-abmm-admin.php:262
+#: includes/class-abmm-admin.php:284
 msgid "Menu imported successfully!"
 msgstr ""
 
-#: includes/class-abmm-admin.php:263
+#: includes/class-abmm-admin.php:285
 msgid "Import failed. Check the file format."
 msgstr ""
 
-#: includes/class-abmm-admin.php:264
-#: includes/class-abmm-admin.php:1112
+#: includes/class-abmm-admin.php:286
+#: includes/class-abmm-admin.php:1134
 msgid "Invalid JSON file."
 msgstr ""
 
-#: includes/class-abmm-admin.php:265
+#: includes/class-abmm-admin.php:287
 msgid "Review these changes before importing:"
 msgstr ""
 
-#: includes/class-abmm-admin.php:266
+#: includes/class-abmm-admin.php:288
 msgid "Confirm Import"
 msgstr ""
 
-#: includes/class-abmm-admin.php:268
+#: includes/class-abmm-admin.php:290
 msgid "These unsaved changes are based on an older saved version. Download a copy before continuing. You can restore them for review, but saving stays off: discard them to load the latest saved version, then reapply the changes you want."
 msgstr ""
 
-#: includes/class-abmm-admin.php:269
+#: includes/class-abmm-admin.php:291
 msgid "Restore these unsaved changes, or discard them and continue with the saved version. If you carry on editing without restoring, your new changes replace them."
 msgstr ""
 
-#: includes/class-abmm-admin.php:270
-#: includes/class-abmm-data.php:581
+#: includes/class-abmm-admin.php:292
+#: includes/class-abmm-data.php:595
 msgid "Add a menu name."
 msgstr ""
 
 #. translators: %s: item number, label, count, or formatted file size.
-#: includes/class-abmm-admin.php:272
+#: includes/class-abmm-admin.php:294
 #, php-format
 msgid "Add a label to top menu item %s."
 msgstr ""
 
 #. translators: %s: mega menu label.
-#: includes/class-abmm-admin.php:274
-#: includes/class-abmm-data.php:605
+#: includes/class-abmm-admin.php:296
+#: includes/class-abmm-data.php:619
 #, php-format
 msgid "Add at least one labelled link with a real destination to %s."
 msgstr ""
 
-#: includes/class-abmm-admin.php:275
-#: includes/class-abmm-data.php:605
-#: includes/class-abmm-data.php:633
+#. translators: %s: mega menu label.
+#: includes/class-abmm-admin.php:297
+#: includes/class-abmm-data.php:619
+#: includes/class-abmm-data.php:647
 msgid "this mega menu"
 msgstr ""
 
 #. translators: %s: duplicated label.
-#: includes/class-abmm-admin.php:277
-#: includes/class-abmm-data.php:611
+#: includes/class-abmm-admin.php:299
+#: includes/class-abmm-data.php:625
 #, php-format
 msgid "Rename duplicate top menu item \"%s\"."
 msgstr ""
 
-#: includes/class-abmm-admin.php:278
-#: includes/class-abmm-data.php:614
+#: includes/class-abmm-admin.php:300
+#: includes/class-abmm-data.php:628
 msgid "Add at least one labelled item with a real destination."
 msgstr ""
 
-#: includes/class-abmm-admin.php:279
-#: includes/class-abmm-data.php:616
+#: includes/class-abmm-admin.php:301
+#: includes/class-abmm-data.php:630
 msgid "Add a label and a link to the button, or turn the button off."
 msgstr ""
 
 #. translators: %s: the start of a menu item label.
-#: includes/class-abmm-admin.php:281
-#: includes/class-abmm-data.php:642
+#: includes/class-abmm-admin.php:303
+#: includes/class-abmm-data.php:656
 #, php-format
 msgid "Shorten \"%s\" so it fits in the menu bar."
 msgstr ""
 
 #. translators: %s: link label.
-#: includes/class-abmm-admin.php:283
-#: includes/class-abmm-data.php:665
+#: includes/class-abmm-admin.php:305
+#: includes/class-abmm-data.php:679
 #, php-format
 msgid "Check the link for \"%s\". It does not look like a web address."
 msgstr ""
 
-#: includes/class-abmm-admin.php:284
-#: includes/class-abmm-data.php:650
+#: includes/class-abmm-admin.php:306
+#: includes/class-abmm-data.php:664
 msgid "Add a logo image or site title, or turn off \"Show logo\"."
 msgstr ""
 
-#: includes/class-abmm-admin.php:285
-#: includes/class-abmm-data.php:652
+#: includes/class-abmm-admin.php:307
+#: includes/class-abmm-data.php:666
 msgid "Check the logo image link. It does not look like a web address."
 msgstr ""
 
-#: includes/class-abmm-admin.php:286
+#: includes/class-abmm-admin.php:308
 msgid "Logo image not found"
 msgstr ""
 
-#: includes/class-abmm-admin.php:287
+#: includes/class-abmm-admin.php:309
 msgid "Ready to place."
 msgstr ""
 
-#: includes/class-abmm-admin.php:288
+#: includes/class-abmm-admin.php:310
 msgid "You have unsaved changes. Save first: the shortcode shows the saved version."
 msgstr ""
 
-#: includes/class-abmm-admin.php:289
+#: includes/class-abmm-admin.php:311
 msgid "This menu still has items in its checklist. You can place it, but fix those first."
 msgstr ""
 
-#: includes/class-abmm-admin.php:290
-#: assets/js/admin.js:2176
+#: includes/class-abmm-admin.php:312
+#: assets/js/admin.js:2234
 msgid "Importing…"
 msgstr ""
 
-#: includes/class-abmm-admin.php:291
+#: includes/class-abmm-admin.php:313
 msgid "Preparing preview…"
 msgstr ""
 
 #. translators: %s: item number, label, count, or formatted file size.
-#: includes/class-abmm-admin.php:293
+#: includes/class-abmm-admin.php:315
 #, php-format
 msgid "The import file exceeds the %s limit."
 msgstr ""
 
-#: includes/class-abmm-admin.php:294
+#: includes/class-abmm-admin.php:316
 msgid "Loading backups…"
 msgstr ""
 
-#: includes/class-abmm-admin.php:295
+#: includes/class-abmm-admin.php:317
 msgid "Backups could not be loaded."
 msgstr ""
 
 #. translators: 1: backup date, 2: number of menus.
-#: includes/class-abmm-admin.php:297
+#: includes/class-abmm-admin.php:319
 #, php-format
 msgid "%1$s — menus: %2$s"
 msgstr ""
 
-#: includes/class-abmm-admin.php:298
+#: includes/class-abmm-admin.php:320
 msgid "Export backup"
 msgstr ""
 
-#: includes/class-abmm-admin.php:299
+#: includes/class-abmm-admin.php:321
 msgid "Restore backup"
 msgstr ""
 
-#: includes/class-abmm-admin.php:300
+#: includes/class-abmm-admin.php:322
 msgid "Export a backup before restoring. Restore replaces every current menu."
 msgstr ""
 
-#: includes/class-abmm-admin.php:301
+#: includes/class-abmm-admin.php:323
 msgid "No backups are available yet."
 msgstr ""
 
-#: includes/class-abmm-admin.php:302
+#: includes/class-abmm-admin.php:324
 msgid "Backup export failed."
 msgstr ""
 
-#: includes/class-abmm-admin.php:303
+#: includes/class-abmm-admin.php:325
 msgid "Backup exported. Keep the downloaded JSON file for recovery."
 msgstr ""
 
-#: includes/class-abmm-admin.php:304
+#: includes/class-abmm-admin.php:326
 msgid "Replace ALL current menus with this backup? Current menus will be backed up first. Published placements may change. Export your current menus before continuing."
 msgstr ""
 
-#: includes/class-abmm-admin.php:305
+#: includes/class-abmm-admin.php:327
 msgid "Replace menus with backup"
 msgstr ""
 
-#: includes/class-abmm-admin.php:306
+#: includes/class-abmm-admin.php:328
 msgid "Restoring backup…"
 msgstr ""
 
-#: includes/class-abmm-admin.php:307
+#: includes/class-abmm-admin.php:329
 msgid "Backup restore failed. Reload backups before retrying."
 msgstr ""
 
-#: includes/class-abmm-admin.php:308
+#: includes/class-abmm-admin.php:330
 #: includes/class-abmm-import-export.php:156
 msgid "Backup restored. Reloading menus…"
 msgstr ""
 
-#: includes/class-abmm-admin.php:388
+#: includes/class-abmm-admin.php:410
 msgid "Choose a menu to import."
 msgstr ""
 
-#: includes/class-abmm-admin.php:448
-#: includes/class-abmm-admin.php:455
-#: includes/class-abmm-admin.php:502
-#: includes/class-abmm-admin.php:510
+#: includes/class-abmm-admin.php:470
+#: includes/class-abmm-admin.php:477
+#: includes/class-abmm-admin.php:524
+#: includes/class-abmm-admin.php:532
 msgid "Invalid menu data."
 msgstr ""
 
-#: includes/class-abmm-admin.php:451
-#: includes/class-abmm-admin.php:505
+#: includes/class-abmm-admin.php:473
+#: includes/class-abmm-admin.php:527
 msgid "Menu data exceeds the 1 MB limit."
 msgstr ""
 
-#: includes/class-abmm-admin.php:487
+#: includes/class-abmm-admin.php:509
 msgid "You do not have permission to change this setting."
 msgstr ""
 
-#: includes/class-abmm-admin.php:518
+#: includes/class-abmm-admin.php:540
 #: includes/class-abmm-data.php:113
 msgid "Reload this menu before saving so changes are not overwritten."
 msgstr ""
 
-#: includes/class-abmm-admin.php:521
-#: includes/class-abmm-admin.php:817
+#: includes/class-abmm-admin.php:543
+#: includes/class-abmm-admin.php:839
 #: includes/class-abmm-data.php:127
 msgid "This menu no longer exists."
 msgstr ""
 
-#: includes/class-abmm-admin.php:526
+#: includes/class-abmm-admin.php:548
 #: includes/class-abmm-data.php:134
 msgid "This menu changed on the server. Your unsaved changes were not overwritten."
 msgstr ""
 
-#: includes/class-abmm-admin.php:553
+#: includes/class-abmm-admin.php:575
 msgid "Database save failed."
 msgstr ""
 
-#: includes/class-abmm-admin.php:590
+#: includes/class-abmm-admin.php:612
 msgid "The menu was not archived. Nothing was removed."
 msgstr ""
 
-#: includes/class-abmm-admin.php:606
+#: includes/class-abmm-admin.php:628
 msgid "The stored menu could not be found."
 msgstr ""
 
-#: includes/class-abmm-admin.php:637
+#: includes/class-abmm-admin.php:659
 msgid "Choose a valid first-run option."
 msgstr ""
 
-#: includes/class-abmm-admin.php:643
+#: includes/class-abmm-admin.php:665
 msgid "The first menu could not be created."
 msgstr ""
 
-#: includes/class-abmm-admin.php:675
+#: includes/class-abmm-admin.php:697
 msgid "Block in your Header"
 msgstr ""
 
-#: includes/class-abmm-admin.php:676
+#: includes/class-abmm-admin.php:698
 msgid "Your theme is a block theme. In Appearance → Editor, open the Header template part, add the Ashbi Mega Menu block next to the existing Navigation block and pick your menu."
 msgstr ""
 
-#: includes/class-abmm-admin.php:683
+#: includes/class-abmm-admin.php:705
 msgid "Widget"
 msgstr ""
 
-#: includes/class-abmm-admin.php:686
+#: includes/class-abmm-admin.php:708
 msgid "Your theme has widget areas. In Appearance → Widgets, add the Ashbi Mega Menu block to a header area if your theme has one. Otherwise paste the shortcode into a page or use the PHP helper in a child theme."
 msgstr ""
 
-#: includes/class-abmm-admin.php:687
+#: includes/class-abmm-admin.php:709
 msgid "Your theme has widget areas. In Appearance → Widgets, add the \"Ashbi Mega Menu (classic widget)\" widget to a header area if your theme has one. Otherwise paste the shortcode into a page or use the PHP helper in a child theme."
 msgstr ""
 
-#: includes/class-abmm-admin.php:692
+#: includes/class-abmm-admin.php:714
 msgid "Shortcode or PHP"
 msgstr ""
 
-#: includes/class-abmm-admin.php:693
+#: includes/class-abmm-admin.php:715
 msgid "Your theme has no block header or widget areas. Paste the shortcode into a page or page builder, or ask a developer to call abmm_render_menu() in a child theme header."
 msgstr ""
 
-#: includes/class-abmm-admin.php:756
-#: assets/js/admin.js:2324
+#: includes/class-abmm-admin.php:778
+#: assets/js/admin.js:2382
 msgid "Visitors now see this menu in your theme's main menu spot."
 msgstr ""
 
-#: includes/class-abmm-admin.php:765
-#: assets/js/admin.js:2343
-#: assets/js/admin.js:2356
+#: includes/class-abmm-admin.php:787
+#: assets/js/admin.js:2401
+#: assets/js/admin.js:2414
 msgid "Your theme's menu is back."
 msgstr ""
 
-#: includes/class-abmm-admin.php:791
+#: includes/class-abmm-admin.php:813
 msgid "Unknown setup guide action."
 msgstr ""
 
-#: includes/class-abmm-admin.php:843
-#: assets/js/admin.js:1993
-#: assets/js/admin.js:1996
+#: includes/class-abmm-admin.php:865
+#: assets/js/admin.js:2051
+#: assets/js/admin.js:2054
 msgid "The saved version could not be restored. Nothing was changed."
 msgstr ""
 
-#: includes/class-abmm-admin.php:845
+#: includes/class-abmm-admin.php:867
 msgid "Saved version restored. Your site now shows it wherever this menu is placed."
 msgstr ""
 
-#: includes/class-abmm-admin.php:860
+#: includes/class-abmm-admin.php:882
 msgid "The menu could not be restored. Its ID may already be in use."
 msgstr ""
 
-#: includes/class-abmm-admin.php:877
+#: includes/class-abmm-admin.php:899
 msgid "Permanent deletion failed."
 msgstr ""
 
-#: includes/class-abmm-admin.php:879
+#: includes/class-abmm-admin.php:901
 msgid "Archived menu permanently deleted. A backup was saved first."
 msgstr ""
 
-#: includes/class-abmm-admin.php:958
+#: includes/class-abmm-admin.php:980
 msgid "Menus placed in theme templates or PHP cannot be detected. If this one is placed there, that navigation will disappear without any error. Check them before archiving."
 msgstr ""
 
-#: includes/class-abmm-admin.php:1022
+#: includes/class-abmm-admin.php:1044
 msgid "Database create failed."
 msgstr ""
 
-#: includes/class-abmm-admin.php:1075
+#: includes/class-abmm-admin.php:1097
 msgid "No file uploaded or upload error."
 msgstr ""
 
-#: includes/class-abmm-admin.php:1085
+#: includes/class-abmm-admin.php:1107
 msgid "Invalid upload metadata."
 msgstr ""
 
-#: includes/class-abmm-admin.php:1096
+#: includes/class-abmm-admin.php:1118
 msgid "Choose a .json export file."
 msgstr ""
 
 #. translators: %s: maximum formatted import size.
-#: includes/class-abmm-admin.php:1099
+#: includes/class-abmm-admin.php:1121
 #, php-format
 msgid "The import file is empty or exceeds the %s limit."
 msgstr ""
 
-#: includes/class-abmm-admin.php:1103
+#: includes/class-abmm-admin.php:1125
 msgid "Invalid upload."
 msgstr ""
 
-#: includes/class-abmm-admin.php:1107
+#: includes/class-abmm-admin.php:1129
 msgid "The import file could not be read safely."
 msgstr ""
 
+#: includes/class-abmm-block.php:130
+#: includes/class-abmm-block.php:131
+#: includes/class-abmm-elementor-widget.php:104
+#: includes/class-abmm-elementor-widget.php:120
+#: includes/class-abmm-elementor-widget.php:137
+#: includes/class-abmm-elementor-widget.php:154
+#: build/blocks/mega-menu/index.js:1
+#: src/blocks/mega-menu/edit.js:79
+#: src/blocks/mega-menu/edit.js:89
+#: src/blocks/mega-menu/edit.js:101
+msgid "Use menu's setting"
+msgstr ""
+
 #: includes/class-abmm-classic.php:729
-#: includes/class-abmm-frontend.php:666
+#: includes/class-abmm-frontend.php:674
 msgid "Corporate links"
 msgstr ""
 
 #: includes/class-abmm-classic.php:745
 #: includes/class-abmm-classic.php:788
 #: includes/class-abmm-classic.php:797
-#: includes/class-abmm-frontend.php:682
-#: includes/class-abmm-frontend.php:727
-#: includes/class-abmm-frontend.php:736
+#: includes/class-abmm-frontend.php:690
+#: includes/class-abmm-frontend.php:735
+#: includes/class-abmm-frontend.php:744
 msgid "Current product: "
 msgstr ""
 
 #. translators: %s: Product name.
 #: includes/class-abmm-classic.php:780
-#: includes/class-abmm-frontend.php:719
+#: includes/class-abmm-frontend.php:727
 #, php-format
 msgid "%s navigation"
 msgstr ""
 
-#: includes/class-abmm-data.php:207
+#: includes/class-abmm-data.php:221
 msgid "The menu save lock is unavailable."
 msgstr ""
 
-#: includes/class-abmm-data.php:242
+#: includes/class-abmm-data.php:256
 msgid "The database could not provide the menu save lock. Your changes were not saved. Try again, or ask your host to check the database."
 msgstr ""
 
-#: includes/class-abmm-data.php:258
+#: includes/class-abmm-data.php:272
 msgid "Another menu save is in progress. Please try again."
 msgstr ""
 
-#: includes/class-abmm-data.php:327
+#: includes/class-abmm-data.php:341
 msgid "A different archived menu already uses this ID. Resolve the existing archive before archiving this menu."
 msgstr ""
 
-#: includes/class-abmm-data.php:524
+#: includes/class-abmm-data.php:538
 msgid "This saved version is no longer available. Reload the list and try again."
 msgstr ""
 
 #. translators: %d: item position.
-#: includes/class-abmm-data.php:592
+#: includes/class-abmm-data.php:606
 #, php-format
 msgid "Add a label to top menu item %d."
 msgstr ""
 
 #. translators: %s: link label.
-#: includes/class-abmm-data.php:624
+#: includes/class-abmm-data.php:638
 #: assets/js/admin.js:830
-#, js-format,php-format
+#, php-format,js-format
 msgid "Add a link for \"%s\", or remove it. It goes nowhere yet."
 msgstr ""
 
 #. translators: %s: mega menu label.
-#: includes/class-abmm-data.php:633
+#: includes/class-abmm-data.php:647
 #: assets/js/admin.js:838
-#, js-format,php-format
+#, php-format,js-format
 msgid "The featured card in %s has link text but no link. Add a link or clear the text."
 msgstr ""
 
 #. translators: %d: number of template links.
-#: includes/class-abmm-data.php:660
+#: includes/class-abmm-data.php:674
 #: assets/js/admin.js:859
-#, js-format,php-format
+#, php-format,js-format
 msgid "Replace %d sample link with your own page."
 msgid_plural "Replace %d sample links with your own pages."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-abmm-data.php:894
+#: includes/class-abmm-data.php:910
 msgid "Clean"
 msgstr ""
 
-#: includes/class-abmm-data.php:1087
+#: includes/class-abmm-data.php:1103
 msgid "Choose at least one published page."
 msgstr ""
 
-#: includes/class-abmm-data.php:1182
+#: includes/class-abmm-data.php:1198
 #: includes/class-abmm-import-export.php:300
 #: includes/class-abmm-import-export.php:605
 msgid "Menu not found."
 msgstr ""
 
 #. translators: %s: Original menu title.
-#: includes/class-abmm-data.php:1185
+#: includes/class-abmm-data.php:1201
 #: includes/class-abmm-import-export.php:468
 #, php-format
 msgid "Copy of %s"
 msgstr ""
 
-#: includes/class-abmm-data.php:1190
+#: includes/class-abmm-data.php:1206
 msgid "The menu copy could not be saved."
 msgstr ""
 
-#: includes/class-abmm-data.php:1879
+#: includes/class-abmm-data.php:1896
 msgid "Main navigation sample"
 msgstr ""
 
-#: includes/class-abmm-data.php:1882
+#: includes/class-abmm-data.php:1899
 msgid "Core products"
 msgstr ""
 
-#: includes/class-abmm-data.php:1882
+#: includes/class-abmm-data.php:1899
 msgid "What most customers start with"
 msgstr ""
 
-#: includes/class-abmm-data.php:1883
+#: includes/class-abmm-data.php:1900
 msgid "Popular"
 msgstr ""
 
-#: includes/class-abmm-data.php:1884
+#: includes/class-abmm-data.php:1901
 msgid "Product one"
 msgstr ""
 
-#: includes/class-abmm-data.php:1884
+#: includes/class-abmm-data.php:1901
 msgid "A short line about what it does"
 msgstr ""
 
-#: includes/class-abmm-data.php:1885
+#: includes/class-abmm-data.php:1902
 msgid "Product two"
 msgstr ""
 
-#: includes/class-abmm-data.php:1885
+#: includes/class-abmm-data.php:1902
 msgid "Who it is for, in a few words"
 msgstr ""
 
-#: includes/class-abmm-data.php:1886
+#: includes/class-abmm-data.php:1903
 msgid "Product three"
 msgstr ""
 
-#: includes/class-abmm-data.php:1886
+#: includes/class-abmm-data.php:1903
 msgid "The main benefit, kept short"
 msgstr ""
 
-#: includes/class-abmm-data.php:1888
+#: includes/class-abmm-data.php:1905
 msgid "Add-ons"
 msgstr ""
 
-#: includes/class-abmm-data.php:1889
+#: includes/class-abmm-data.php:1906
 msgid "Integrations"
 msgstr ""
 
-#: includes/class-abmm-data.php:1889
+#: includes/class-abmm-data.php:1906
 msgid "Connect the tools you use"
 msgstr ""
 
-#: includes/class-abmm-data.php:1890
+#: includes/class-abmm-data.php:1907
 msgid "Support plans"
 msgstr ""
 
-#: includes/class-abmm-data.php:1890
+#: includes/class-abmm-data.php:1907
 msgid "Help when you need it"
 msgstr ""
 
-#: includes/class-abmm-data.php:1893
+#: includes/class-abmm-data.php:1910
 msgid "Industries"
 msgstr ""
 
-#: includes/class-abmm-data.php:1893
+#: includes/class-abmm-data.php:1910
 msgid "Solutions for your field"
 msgstr ""
 
-#: includes/class-abmm-data.php:1894
+#: includes/class-abmm-data.php:1911
 msgid "Who we help"
 msgstr ""
 
-#: includes/class-abmm-data.php:1895
+#: includes/class-abmm-data.php:1912
 msgid "Retail"
 msgstr ""
 
-#: includes/class-abmm-data.php:1895
+#: includes/class-abmm-data.php:1912
 msgid "Stores and online shops"
 msgstr ""
 
-#: includes/class-abmm-data.php:1896
+#: includes/class-abmm-data.php:1913
 msgid "Healthcare"
 msgstr ""
 
-#: includes/class-abmm-data.php:1896
+#: includes/class-abmm-data.php:1913
 msgid "Clinics and care teams"
 msgstr ""
 
-#: includes/class-abmm-data.php:1898
+#: includes/class-abmm-data.php:1915
 msgid "By size"
 msgstr ""
 
-#: includes/class-abmm-data.php:1899
+#: includes/class-abmm-data.php:1916
 msgid "Small business"
 msgstr ""
 
-#: includes/class-abmm-data.php:1899
+#: includes/class-abmm-data.php:1916
 msgid "Get started quickly"
 msgstr ""
 
-#: includes/class-abmm-data.php:1900
+#: includes/class-abmm-data.php:1917
 msgid "Enterprise"
 msgstr ""
 
-#: includes/class-abmm-data.php:1900
+#: includes/class-abmm-data.php:1917
 msgid "Scale with confidence"
 msgstr ""
 
-#: includes/class-abmm-data.php:1903
+#: includes/class-abmm-data.php:1920
 msgid "Resources"
 msgstr ""
 
-#: includes/class-abmm-data.php:1903
+#: includes/class-abmm-data.php:1920
 msgid "Guides, stories and help"
 msgstr ""
 
-#: includes/class-abmm-data.php:1904
+#: includes/class-abmm-data.php:1921
 msgid "Learn"
 msgstr ""
 
-#: includes/class-abmm-data.php:1905
+#: includes/class-abmm-data.php:1922
 msgid "Guides"
 msgstr ""
 
-#: includes/class-abmm-data.php:1905
+#: includes/class-abmm-data.php:1922
 msgid "Step-by-step how-tos"
 msgstr ""
 
-#: includes/class-abmm-data.php:1906
+#: includes/class-abmm-data.php:1923
 msgid "Customer stories"
 msgstr ""
 
-#: includes/class-abmm-data.php:1906
+#: includes/class-abmm-data.php:1923
 msgid "See what others built"
 msgstr ""
 
-#: includes/class-abmm-data.php:1908
+#: includes/class-abmm-data.php:1925
 msgid "Get help"
 msgstr ""
 
-#: includes/class-abmm-data.php:1909
+#: includes/class-abmm-data.php:1926
 msgid "Help center"
 msgstr ""
 
-#: includes/class-abmm-data.php:1909
+#: includes/class-abmm-data.php:1926
 msgid "Answers to common questions"
 msgstr ""
 
-#: includes/class-abmm-data.php:1910
+#: includes/class-abmm-data.php:1927
 msgid "Contact support"
 msgstr ""
 
-#: includes/class-abmm-data.php:1910
+#: includes/class-abmm-data.php:1927
 msgid "Talk to a real person"
 msgstr ""
 
-#: includes/class-abmm-data.php:1914
+#: includes/class-abmm-data.php:1931
 msgid "Pricing"
 msgstr ""
 
-#: includes/class-abmm-data.php:1915
+#: includes/class-abmm-data.php:1932
 #: includes/class-abmm-product-branding.php:186
 msgid "About"
 msgstr ""
 
-#: includes/class-abmm-data.php:1916
+#: includes/class-abmm-data.php:1933
 #: includes/class-abmm-product-branding.php:187
 msgid "Contact"
 msgstr ""
 
-#: includes/class-abmm-data.php:1919
+#: includes/class-abmm-data.php:1936
 msgid "Get started"
 msgstr ""
 
-#: includes/class-abmm-data.php:1964
+#: includes/class-abmm-data.php:1981
 msgid "That WordPress menu no longer exists."
 msgstr ""
 
-#: includes/class-abmm-data.php:2002
+#: includes/class-abmm-data.php:2019
 msgid "That navigation no longer exists."
 msgstr ""
 
 #. translators: %s: block name, such as Search.
-#: includes/class-abmm-data.php:2015
+#: includes/class-abmm-data.php:2032
 #, php-format
 msgid "%s block"
 msgstr ""
 
-#: includes/class-abmm-data.php:2016
+#: includes/class-abmm-data.php:2033
 msgid "This block is not a link, so it was not imported."
 msgstr ""
 
-#: includes/class-abmm-data.php:2065
+#: includes/class-abmm-data.php:2082
 msgid "Home"
 msgstr ""
 
-#: includes/class-abmm-data.php:2158
+#: includes/class-abmm-data.php:2175
 msgid "That WordPress menu has no items to import."
 msgstr ""
 
-#: includes/class-abmm-data.php:2166
+#: includes/class-abmm-data.php:2183
 msgid "Its parent item was skipped."
 msgstr ""
 
 #. translators: %s: category name.
-#: includes/class-abmm-data.php:2201
+#: includes/class-abmm-data.php:2218
 #, php-format
 msgid "a link in \"%s\""
 msgstr ""
 
 #. translators: %s: menu item label.
-#: includes/class-abmm-data.php:2214
+#: includes/class-abmm-data.php:2231
 #, php-format
 msgid "\"%s\" has no URL. Add one in the editor, or it shows as plain text."
 msgstr ""
 
 #. translators: 1: rel values, 2: menu item label.
-#: includes/class-abmm-data.php:2222
+#: includes/class-abmm-data.php:2239
 #, php-format
 msgid "The link relationship \"%1$s\" on \"%2$s\" is not supported and was not imported."
 msgstr ""
 
 #. translators: %s: menu item label.
-#: includes/class-abmm-data.php:2246
+#: includes/class-abmm-data.php:2263
 #, php-format
 msgid "The description of \"%s\" was not imported: top-level items have no description."
 msgstr ""
 
 #. translators: %s: WordPress menu name.
-#: includes/class-abmm-data.php:2313
+#: includes/class-abmm-data.php:2330
 #, php-format
 msgid "%s (imported)"
 msgstr ""
 
-#: includes/class-abmm-data.php:2343
+#: includes/class-abmm-data.php:2360
 msgid "The imported menu could not be saved."
 msgstr ""
 
-#: includes/class-abmm-data.php:2352
+#: includes/class-abmm-data.php:2369
 msgid "The page or post it links to no longer exists."
 msgstr ""
 
-#: includes/class-abmm-data.php:2355
+#: includes/class-abmm-data.php:2372
 msgid "It links to content that is not published."
 msgstr ""
 
-#: includes/class-abmm-data.php:2358
+#: includes/class-abmm-data.php:2375
 msgid "It has no label."
 msgstr ""
 
-#: includes/class-abmm-data.php:2362
+#: includes/class-abmm-data.php:2379
 msgid "Its URL is not a safe web address."
 msgstr ""
 
 #. translators: %d: navigation menu item ID.
-#: includes/class-abmm-data.php:2370
+#: includes/class-abmm-data.php:2387
 #, php-format
 msgid "Untitled item #%d"
 msgstr ""
 
 #. translators: %s: menu item label.
-#: includes/class-abmm-data.php:2403
+#: includes/class-abmm-data.php:2420
 #, php-format
 msgid "More than one top-level item is called \"%s\"."
 msgstr ""
 
 #. translators: 1: menu item label, 2: parent item label.
-#: includes/class-abmm-data.php:2406
+#: includes/class-abmm-data.php:2423
 #, php-format
 msgid "More than one item under \"%2$s\" is called \"%1$s\"."
 msgstr ""
@@ -3210,7 +3295,7 @@ msgid "Links, categories and icons are edited in %s. The Style tab here sets fon
 msgstr ""
 
 #: includes/class-abmm-elementor-widget.php:91
-#: assets/js/admin.js:2127
+#: assets/js/admin.js:2185
 msgid "Menu bar"
 msgstr ""
 
@@ -3222,50 +3307,40 @@ msgstr ""
 msgid "Descriptions"
 msgstr ""
 
-#: includes/class-abmm-elementor-widget.php:104
-#: includes/class-abmm-elementor-widget.php:120
-#: includes/class-abmm-elementor-widget.php:137
-#: build/blocks/mega-menu/index.js:1
-#: src/blocks/mega-menu/edit.js:79
-#: src/blocks/mega-menu/edit.js:89
-#: src/blocks/mega-menu/edit.js:101
-msgid "Use menu's setting"
-msgstr ""
-
 #: includes/class-abmm-elementor-widget.php:123
 #: build/blocks/mega-menu/index.js:1
 #: src/blocks/mega-menu/edit.js:92
 msgid "Auto (match the visitor)"
 msgstr ""
 
-#: includes/class-abmm-elementor-widget.php:143
-#: assets/js/admin.js:4106
-#: assets/js/admin.js:4131
+#: includes/class-abmm-elementor-widget.php:161
+#: assets/js/admin.js:4164
+#: assets/js/admin.js:4189
 msgid "Dropdown"
 msgstr ""
 
-#: includes/class-abmm-elementor-widget.php:147
-#: assets/js/admin.js:3864
+#: includes/class-abmm-elementor-widget.php:165
+#: assets/js/admin.js:3922
 msgid "Background"
 msgstr ""
 
-#: includes/class-abmm-elementor-widget.php:157
+#: includes/class-abmm-elementor-widget.php:175
 msgid "Height (desktop)"
 msgstr ""
 
-#: includes/class-abmm-elementor-widget.php:160
+#: includes/class-abmm-elementor-widget.php:178
 msgid "Menu setting"
 msgstr ""
 
-#: includes/class-abmm-elementor-widget.php:202
+#: includes/class-abmm-elementor-widget.php:220
 msgid "Colour"
 msgstr ""
 
-#: includes/class-abmm-elementor-widget.php:215
+#: includes/class-abmm-elementor-widget.php:233
 msgid "Hover colour"
 msgstr ""
 
-#: includes/class-abmm-elementor-widget.php:229
+#: includes/class-abmm-elementor-widget.php:247
 msgid "Choose a menu in the widget settings."
 msgstr ""
 
@@ -3379,13 +3454,13 @@ msgstr ""
 msgid "Edit mega menu"
 msgstr ""
 
-#: includes/class-abmm-frontend.php:469
+#: includes/class-abmm-frontend.php:477
 msgctxt "mobile menu button"
 msgid "Back"
 msgstr ""
 
-#: includes/class-abmm-frontend.php:1332
-#: assets/js/admin.js:4392
+#: includes/class-abmm-frontend.php:1340
+#: assets/js/admin.js:4450
 msgid "Learn more"
 msgstr ""
 
@@ -4107,7 +4182,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-abmm-product-profiles.php:365
-#: assets/js/admin.js:4484
+#: assets/js/admin.js:4542
 msgid "Edit"
 msgstr ""
 
@@ -4207,8 +4282,8 @@ msgid "Pill links"
 msgstr ""
 
 #: includes/class-abmm-product-profiles.php:432
-#: assets/js/admin.js:4124
-#: assets/js/admin.js:4125
+#: assets/js/admin.js:4182
+#: assets/js/admin.js:4183
 msgid "Label"
 msgstr ""
 
@@ -4293,7 +4368,7 @@ msgstr ""
 #. translators: %d: Matching page count.
 #: includes/class-abmm-product-profiles.php:640
 #: assets/js/product-admin.js:392
-#, js-format,php-format
+#, php-format,js-format
 msgid "%d matching page"
 msgid_plural "%d matching pages"
 msgstr[0] ""
@@ -4392,36 +4467,36 @@ msgstr ""
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: assets/js/admin-advanced.js:218
+#: assets/js/admin-advanced.js:219
 msgid "Product details saved on this menu"
 msgstr ""
 
-#: assets/js/admin-advanced.js:219
+#: assets/js/admin-advanced.js:220
 msgid "Panel edge offset from the import"
 msgstr ""
 
-#: assets/js/admin-advanced.js:220
+#: assets/js/admin-advanced.js:221
 msgid "Phone menu bar padding"
 msgstr ""
 
-#: assets/js/admin-advanced.js:221
+#: assets/js/admin-advanced.js:222
 msgid "Plain elements instead of header and headings"
 msgstr ""
 
-#: assets/js/admin-advanced.js:222
+#: assets/js/admin-advanced.js:223
 msgid "Logo link opens in a new tab"
 msgstr ""
 
-#: assets/js/admin-advanced.js:223
+#: assets/js/admin-advanced.js:224
 msgid "Logo link relationship"
 msgstr ""
 
-#: assets/js/admin-advanced.js:224
+#: assets/js/admin-advanced.js:225
 msgid "Logo link CSS classes"
 msgstr ""
 
 #. translators: %d: how many advanced settings differ from the preset.
-#: assets/js/admin-advanced.js:334
+#: assets/js/admin-advanced.js:335
 #, js-format
 msgid "Advanced: %d setting active"
 msgid_plural "Advanced: %d settings active"
@@ -4429,18 +4504,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the name of a stored setting.
-#: assets/js/admin-advanced.js:356
+#: assets/js/admin-advanced.js:357
 #, js-format
 msgid "Remove: %s"
 msgstr ""
 
 #. translators: %d: how many settings in this group differ from the preset.
-#: assets/js/admin-advanced.js:383
+#: assets/js/admin-advanced.js:384
 #, js-format
 msgid "%d active"
 msgstr ""
 
-#: assets/js/admin-advanced.js:401
+#: assets/js/admin-advanced.js:402
 msgid "Not used by this look."
 msgstr ""
 
@@ -4541,54 +4616,54 @@ msgid_plural "%d checklist items to fix"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:1572
+#: assets/js/admin.js:1623
 msgid "Button text on the button"
 msgstr ""
 
-#: assets/js/admin.js:1573
+#: assets/js/admin.js:1624
 msgid "Panel text on the panel"
 msgstr ""
 
-#: assets/js/admin.js:1574
+#: assets/js/admin.js:1625
 msgid "Descriptions on the panel"
 msgstr ""
 
-#: assets/js/admin.js:1575
+#: assets/js/admin.js:1626
 msgid "Descriptions on the category bar"
 msgstr ""
 
-#: assets/js/admin.js:1576
+#: assets/js/admin.js:1627
 msgid "Category text on the category bar"
 msgstr ""
 
-#: assets/js/admin.js:1577
+#: assets/js/admin.js:1628
 msgid "Active category text"
 msgstr ""
 
-#: assets/js/admin.js:1579
+#: assets/js/admin.js:1630
 msgid "Menu links on the header"
 msgstr ""
 
 #. translators: 1: what is being checked, 2: its contrast ratio, such as 3.2.
-#: assets/js/admin.js:1586
+#: assets/js/admin.js:1637
 #, js-format
 msgid "%1$s: contrast %2$s:1, aim for at least 4.5:1"
 msgstr ""
 
-#: assets/js/admin.js:1864
+#: assets/js/admin.js:1922
 msgid "Create"
 msgstr ""
 
-#: assets/js/admin.js:1864
+#: assets/js/admin.js:1922
 msgid "Update"
 msgstr ""
 
-#: assets/js/admin.js:1864
+#: assets/js/admin.js:1922
 msgid "Create independent copy"
 msgstr ""
 
 #. translators: 1: import action, 2: menu title, 3: number of menu items.
-#: assets/js/admin.js:1865
+#: assets/js/admin.js:1923
 #, js-format
 msgid "%1$s: %2$s (%3$d item)"
 msgid_plural "%1$s: %2$s (%3$d items)"
@@ -4596,56 +4671,56 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of menus.
-#: assets/js/admin.js:1868
+#: assets/js/admin.js:1926
 #, js-format
 msgid "Replace mode will remove %d existing menu."
 msgid_plural "Replace mode will remove %d existing menus."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:1958
+#: assets/js/admin.js:2016
 msgid "Loading…"
 msgstr ""
 
-#: assets/js/admin.js:1963
-#: assets/js/admin.js:2002
+#: assets/js/admin.js:2021
+#: assets/js/admin.js:2060
 msgid "Saved versions could not be loaded."
 msgstr ""
 
-#: assets/js/admin.js:1966
+#: assets/js/admin.js:2024
 msgid "Restoring replaces this menu on your site right away. The current version is kept, so you can change your mind."
 msgstr ""
 
-#: assets/js/admin.js:1967
+#: assets/js/admin.js:2025
 msgid "No saved versions yet. One is kept the next time you save a change."
 msgstr ""
 
 #. translators: 1: date and time, 2: number of menu items.
-#: assets/js/admin.js:1971
+#: assets/js/admin.js:2029
 #, js-format
 msgid "%1$s, %2$d menu item"
 msgid_plural "%1$s, %2$d menu items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:1978
+#: assets/js/admin.js:2036
 msgid "Click again to restore"
 msgstr ""
 
 #. translators: %s: the new menu's title.
-#: assets/js/admin.js:2126
+#: assets/js/admin.js:2184
 #, js-format
 msgid "Preview: %s"
 msgstr ""
 
 #. translators: %s: menu item label.
-#: assets/js/admin.js:2129
+#: assets/js/admin.js:2187
 #, js-format
 msgid "%s: link"
 msgstr ""
 
 #. translators: 1: menu item label, 2: number of links.
-#: assets/js/admin.js:2133
+#: assets/js/admin.js:2191
 #, js-format
 msgid "%1$s: dropdown with %2$d link"
 msgid_plural "%1$s: dropdown with %2$d links"
@@ -4653,80 +4728,80 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: menu item label, 2: number of categories, 3: number of links.
-#: assets/js/admin.js:2136
+#: assets/js/admin.js:2194
 #, js-format
 msgid "%1$s: dropdown with %2$d categories and %3$d links"
 msgstr ""
 
 #. translators: %d: number of menu entries.
-#: assets/js/admin.js:2139
+#: assets/js/admin.js:2197
 #, js-format
 msgid "%d entry will be imported."
 msgid_plural "%d entries will be imported."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:2140
+#: assets/js/admin.js:2198
 msgid "Moved up a level"
 msgstr ""
 
 #. translators: 1: menu item label, 2: its depth in the WordPress menu, 3: where it now appears.
-#: assets/js/admin.js:2142
+#: assets/js/admin.js:2200
 #, js-format
 msgid "%1$s (level %2$d) is now %3$s."
 msgstr ""
 
-#: assets/js/admin.js:2144
+#: assets/js/admin.js:2202
 msgid "Skipped"
 msgstr ""
 
-#: assets/js/admin.js:2147
+#: assets/js/admin.js:2205
 msgid "Check after importing"
 msgstr ""
 
-#: assets/js/admin.js:2159
+#: assets/js/admin.js:2217
 msgid "Reading the WordPress menu…"
 msgstr ""
 
-#: assets/js/admin.js:2161
-#: assets/js/admin.js:2168
+#: assets/js/admin.js:2219
+#: assets/js/admin.js:2226
 msgid "The menu could not be read."
 msgstr ""
 
-#: assets/js/admin.js:2179
-#: assets/js/admin.js:2188
+#: assets/js/admin.js:2237
+#: assets/js/admin.js:2246
 msgid "The menu could not be imported."
 msgstr ""
 
-#: assets/js/admin.js:2183
+#: assets/js/admin.js:2241
 msgid "Imported as a new menu. Opening it…"
 msgstr ""
 
-#: assets/js/admin.js:2185
+#: assets/js/admin.js:2243
 msgid "Open the new menu"
 msgstr ""
 
 #. translators: 1: number of matching menus, 2: total number of menus.
-#: assets/js/admin.js:2240
+#: assets/js/admin.js:2298
 #, js-format
 msgid "%1$d of %2$d"
 msgstr ""
 
 #. translators: %d: number of menus matching the search.
-#: assets/js/admin.js:2244
+#: assets/js/admin.js:2302
 #, js-format
 msgid "%d menu found"
 msgid_plural "%d menus found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:2315
-#: assets/js/admin.js:2318
+#: assets/js/admin.js:2373
+#: assets/js/admin.js:2376
 msgid "That did not work. Reload the page and try again."
 msgstr ""
 
 #. translators: %d: number of pages selected.
-#: assets/js/admin.js:2376
+#: assets/js/admin.js:2434
 #, js-format
 msgid "%d page selected"
 msgid_plural "%d pages selected"
@@ -4734,496 +4809,496 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of known placements.
-#: assets/js/admin.js:2501
+#: assets/js/admin.js:2559
 #, js-format
 msgid "This menu will disappear from %d place on your site, with no error shown."
 msgid_plural "This menu will disappear from %d places on your site, with no error shown."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:2582
+#: assets/js/admin.js:2640
 msgid "Click again to permanently delete"
 msgstr ""
 
-#: assets/js/admin.js:2597
+#: assets/js/admin.js:2655
 msgid "Archived menu permanently deleted."
 msgstr ""
 
-#: assets/js/admin.js:2852
+#: assets/js/admin.js:2910
 msgid "Retry authenticated load"
 msgstr ""
 
-#: assets/js/admin.js:2960
+#: assets/js/admin.js:3018
 msgid "This browser could not keep a copy, so leaving now loses these changes. Save them first."
 msgstr ""
 
-#: assets/js/admin.js:3222
+#: assets/js/admin.js:3280
 msgid "Removed. Save to apply it."
 msgstr ""
 
-#: assets/js/admin.js:3306
+#: assets/js/admin.js:3364
 msgid "Reset to default."
 msgstr ""
 
-#: assets/js/admin.js:3376
+#: assets/js/admin.js:3434
 msgid "Preset applied. Your custom colors were replaced; the Custom card brings them back."
 msgstr ""
 
-#: assets/js/admin.js:3498
+#: assets/js/admin.js:3556
 msgid "Item"
 msgstr ""
 
-#: assets/js/admin.js:3500
+#: assets/js/admin.js:3558
 msgid "Navigation item"
 msgstr ""
 
-#: assets/js/admin.js:3503
-#: assets/js/admin.js:4552
+#: assets/js/admin.js:3561
+#: assets/js/admin.js:4610
 msgid "Category"
 msgstr ""
 
-#: assets/js/admin.js:3507
+#: assets/js/admin.js:3565
 msgid "Column"
 msgstr ""
 
-#: assets/js/admin.js:3517
+#: assets/js/admin.js:3575
 msgid "Feature link"
 msgstr ""
 
-#: assets/js/admin.js:3557
+#: assets/js/admin.js:3615
 msgid "New Item"
 msgstr ""
 
-#: assets/js/admin.js:3588
+#: assets/js/admin.js:3646
 msgid "Navigation item removed."
 msgstr ""
 
-#: assets/js/admin.js:3588
+#: assets/js/admin.js:3646
 msgid "Navigation item restored."
 msgstr ""
 
-#: assets/js/admin.js:3606
-#: assets/js/admin.js:4104
-#: assets/js/admin.js:4182
+#: assets/js/admin.js:3664
+#: assets/js/admin.js:4162
+#: assets/js/admin.js:4240
 msgid "Untitled item"
 msgstr ""
 
 #. translators: %s: menu item name.
-#: assets/js/admin.js:3610
-#: assets/js/admin.js:4113
-#: assets/js/admin.js:4115
+#: assets/js/admin.js:3668
+#: assets/js/admin.js:4171
+#: assets/js/admin.js:4173
 #, js-format
 msgid "navigation item %s"
 msgstr ""
 
 #. translators: %s: menu item name.
-#: assets/js/admin.js:3612
-#: assets/js/admin.js:4116
+#: assets/js/admin.js:3670
+#: assets/js/admin.js:4174
 #, js-format
 msgid "Duplicate navigation item %s"
 msgstr ""
 
 #. translators: %s: menu item name.
-#: assets/js/admin.js:3614
-#: assets/js/admin.js:4117
+#: assets/js/admin.js:3672
+#: assets/js/admin.js:4175
 #, js-format
 msgid "Remove navigation item %s"
 msgstr ""
 
 #. translators: %s: name of the duplicated menu item.
-#: assets/js/admin.js:3661
+#: assets/js/admin.js:3719
 #, js-format
 msgid "Duplicated %s. Review the copy before saving."
 msgstr ""
 
-#: assets/js/admin.js:3661
+#: assets/js/admin.js:3719
 msgid "menu item"
 msgstr ""
 
 #. translators: %d: number of links.
-#: assets/js/admin.js:3691
+#: assets/js/admin.js:3749
 #, js-format
 msgid "%d link from the other layout is hidden but kept. Switch back to see it."
 msgid_plural "%d links from the other layout are hidden but kept. Switch back to see them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:3715
-#: assets/js/admin.js:4671
+#: assets/js/admin.js:3773
+#: assets/js/admin.js:4729
 msgid "New Link"
 msgstr ""
 
-#: assets/js/admin.js:3732
+#: assets/js/admin.js:3790
 msgid "Feature link removed."
 msgstr ""
 
-#: assets/js/admin.js:3732
+#: assets/js/admin.js:3790
 msgid "Feature link restored."
 msgstr ""
 
-#: assets/js/admin.js:3762
+#: assets/js/admin.js:3820
 msgid "New category"
 msgstr ""
 
-#: assets/js/admin.js:3768
+#: assets/js/admin.js:3826
 msgid "Overview"
 msgstr ""
 
-#: assets/js/admin.js:3773
-#: assets/js/admin.js:4531
+#: assets/js/admin.js:3831
+#: assets/js/admin.js:4589
 msgid "Column 1"
 msgstr ""
 
-#: assets/js/admin.js:3796
+#: assets/js/admin.js:3854
 msgid "Category removed."
 msgstr ""
 
-#: assets/js/admin.js:3796
+#: assets/js/admin.js:3854
 msgid "Category restored."
 msgstr ""
 
 #. translators: %s: category name.
-#: assets/js/admin.js:3813
-#: assets/js/admin.js:4479
-#: assets/js/admin.js:4481
+#: assets/js/admin.js:3871
+#: assets/js/admin.js:4537
+#: assets/js/admin.js:4539
 #, js-format
 msgid "category %s"
 msgstr ""
 
 #. translators: %s: category or link name.
-#: assets/js/admin.js:3815
-#: assets/js/admin.js:4473
-#: assets/js/admin.js:4850
-#: assets/js/admin.js:4879
+#: assets/js/admin.js:3873
+#: assets/js/admin.js:4531
+#: assets/js/admin.js:4908
+#: assets/js/admin.js:4937
 #, js-format
 msgid "Choose an icon for %s"
 msgstr ""
 
 #. translators: %s: category name.
-#: assets/js/admin.js:3817
-#: assets/js/admin.js:4482
+#: assets/js/admin.js:3875
+#: assets/js/admin.js:4540
 #, js-format
 msgid "Remove category %s"
 msgstr ""
 
 #. translators: %s: category name.
-#: assets/js/admin.js:3819
-#: assets/js/admin.js:4484
+#: assets/js/admin.js:3877
+#: assets/js/admin.js:4542
 #, js-format
 msgid "Edit category %s"
 msgstr ""
 
-#: assets/js/admin.js:3822
-#: assets/js/admin.js:4553
+#: assets/js/admin.js:3880
+#: assets/js/admin.js:4611
 msgid "Untitled category"
 msgstr ""
 
-#: assets/js/admin.js:3861
+#: assets/js/admin.js:3919
 msgid "Color"
 msgstr ""
 
-#: assets/js/admin.js:3862
+#: assets/js/admin.js:3920
 msgid "Hover"
 msgstr ""
 
-#: assets/js/admin.js:3863
+#: assets/js/admin.js:3921
 msgid "Active"
 msgstr ""
 
-#: assets/js/admin.js:3865
+#: assets/js/admin.js:3923
 msgid "Border"
 msgstr ""
 
-#: assets/js/admin.js:3866
+#: assets/js/admin.js:3924
 msgid "Size (px)"
 msgstr ""
 
-#: assets/js/admin.js:3868
-#: assets/js/admin.js:3872
+#: assets/js/admin.js:3926
+#: assets/js/admin.js:3930
 msgid "Inherit"
 msgstr ""
 
-#: assets/js/admin.js:3869
+#: assets/js/admin.js:3927
 msgid "Radius (px)"
 msgstr ""
 
-#: assets/js/admin.js:3931
+#: assets/js/admin.js:3989
 msgid "Select a category on the left to edit its links."
 msgstr ""
 
 #. translators: %s: name of a menu item, category, column or link.
-#: assets/js/admin.js:3941
-#: assets/js/admin.js:3964
+#: assets/js/admin.js:3999
+#: assets/js/admin.js:4022
 #, js-format
 msgid "Actions for %s"
 msgstr ""
 
-#: assets/js/admin.js:3943
+#: assets/js/admin.js:4001
 msgid "Actions"
 msgstr ""
 
 #. translators: 1: item name, 2: new position, 3: total number of items.
-#: assets/js/admin.js:3990
+#: assets/js/admin.js:4048
 #, js-format
 msgid "%1$s moved to position %2$s of %3$s."
 msgstr ""
 
 #. translators: %s: menu item name.
-#: assets/js/admin.js:4001
+#: assets/js/admin.js:4059
 #, js-format
 msgid "Show settings for %s"
 msgstr ""
 
 #. translators: %s: number of links.
-#: assets/js/admin.js:4035
+#: assets/js/admin.js:4093
 #, js-format
 msgid "%s link"
 msgid_plural "%s links"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:4037
-#: assets/js/admin.js:4040
+#: assets/js/admin.js:4095
+#: assets/js/admin.js:4098
 msgid "No content yet"
 msgstr ""
 
 #. translators: 1: number of categories, for example "3 categories", 2: number of links, for example "12 links".
-#: assets/js/admin.js:4042
+#: assets/js/admin.js:4100
 #, js-format
 msgid "%1$s · %2$s"
 msgstr ""
 
 #. translators: %s: number of categories.
-#: assets/js/admin.js:4042
+#: assets/js/admin.js:4100
 #, js-format
 msgid "%s category"
 msgid_plural "%s categories"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/admin.js:4044
-#: assets/js/admin.js:4825
-#: assets/js/admin.js:4833
+#: assets/js/admin.js:4102
+#: assets/js/admin.js:4883
+#: assets/js/admin.js:4891
 msgid "No link"
 msgstr ""
 
-#: assets/js/admin.js:4044
+#: assets/js/admin.js:4102
 msgid "No link yet"
 msgstr ""
 
-#: assets/js/admin.js:4077
+#: assets/js/admin.js:4135
 msgid "Page for this dropdown"
 msgstr ""
 
-#: assets/js/admin.js:4079
+#: assets/js/admin.js:4137
 msgid "Optional. This item shows as the current page there. People whose browser has scripts turned off get a link to it."
 msgstr ""
 
-#: assets/js/admin.js:4117
+#: assets/js/admin.js:4175
 msgid "Remove navigation item"
 msgstr ""
 
-#: assets/js/admin.js:4119
+#: assets/js/admin.js:4177
 msgid "Show or hide settings"
 msgstr ""
 
-#: assets/js/admin.js:4128
+#: assets/js/admin.js:4186
 msgid "Type"
 msgstr ""
 
-#: assets/js/admin.js:4137
+#: assets/js/admin.js:4195
 msgid "Edit content"
 msgstr ""
 
-#: assets/js/admin.js:4141
+#: assets/js/admin.js:4199
 msgid "URL"
 msgstr ""
 
-#: assets/js/admin.js:4292
+#: assets/js/admin.js:4350
 msgid "This image could not be loaded."
 msgstr ""
 
-#: assets/js/admin.js:4298
+#: assets/js/admin.js:4356
 msgid "Replace image"
 msgstr ""
 
-#: assets/js/admin.js:4337
-#: assets/js/admin.js:4359
+#: assets/js/admin.js:4395
+#: assets/js/admin.js:4417
 msgid "The media library is not available. Paste an image URL instead."
 msgstr ""
 
-#: assets/js/admin.js:4342
+#: assets/js/admin.js:4400
 msgid "Choose a featured image"
 msgstr ""
 
-#: assets/js/admin.js:4343
-#: assets/js/admin.js:4365
+#: assets/js/admin.js:4401
+#: assets/js/admin.js:4423
 msgid "Use image"
 msgstr ""
 
-#: assets/js/admin.js:4364
+#: assets/js/admin.js:4422
 #: assets/js/product-admin.js:166
 msgid "Choose a logo"
 msgstr ""
 
-#: assets/js/admin.js:4473
-#: assets/js/admin.js:4848
+#: assets/js/admin.js:4531
+#: assets/js/admin.js:4906
 msgid "Icon and icon style"
 msgstr ""
 
 #. translators: %s: category number.
-#: assets/js/admin.js:4475
+#: assets/js/admin.js:4533
 #, js-format
 msgid "Category %s title"
 msgstr ""
 
 #. translators: %s: category number.
-#: assets/js/admin.js:4476
+#: assets/js/admin.js:4534
 #, js-format
 msgid "Category %s description"
 msgstr ""
 
-#: assets/js/admin.js:4482
+#: assets/js/admin.js:4540
 msgid "Remove category"
 msgstr ""
 
-#: assets/js/admin.js:4484
+#: assets/js/admin.js:4542
 msgid "Edit links"
 msgstr ""
 
-#: assets/js/admin.js:4568
+#: assets/js/admin.js:4626
 msgid "Group links into columns. Drag a link to move it between columns."
 msgstr ""
 
-#: assets/js/admin.js:4570
+#: assets/js/admin.js:4628
 msgid "Add column"
 msgstr ""
 
 #. translators: %s: column number.
-#: assets/js/admin.js:4605
+#: assets/js/admin.js:4663
 #, js-format
 msgid "Column %s"
 msgstr ""
 
-#: assets/js/admin.js:4615
+#: assets/js/admin.js:4673
 msgid "Keep at least one column."
 msgstr ""
 
-#: assets/js/admin.js:4622
+#: assets/js/admin.js:4680
 msgid "Column removed."
 msgstr ""
 
-#: assets/js/admin.js:4622
+#: assets/js/admin.js:4680
 msgid "Column restored."
 msgstr ""
 
 #. translators: %s: column name.
-#: assets/js/admin.js:4634
-#: assets/js/admin.js:4783
-#: assets/js/admin.js:4785
+#: assets/js/admin.js:4692
+#: assets/js/admin.js:4841
+#: assets/js/admin.js:4843
 #, js-format
 msgid "column %s"
 msgstr ""
 
 #. translators: %s: column name.
-#: assets/js/admin.js:4636
-#: assets/js/admin.js:4786
+#: assets/js/admin.js:4694
+#: assets/js/admin.js:4844
 #, js-format
 msgid "Remove column %s"
 msgstr ""
 
-#: assets/js/admin.js:4697
+#: assets/js/admin.js:4755
 msgid "Link removed."
 msgstr ""
 
-#: assets/js/admin.js:4697
+#: assets/js/admin.js:4755
 msgid "Link restored."
 msgstr ""
 
-#: assets/js/admin.js:4778
+#: assets/js/admin.js:4836
 msgid "Column heading"
 msgstr ""
 
-#: assets/js/admin.js:4780
+#: assets/js/admin.js:4838
 msgid "Column heading (e.g. Services)"
 msgstr ""
 
-#: assets/js/admin.js:4786
+#: assets/js/admin.js:4844
 msgid "Remove column"
 msgstr ""
 
-#: assets/js/admin.js:4789
+#: assets/js/admin.js:4847
 msgid "No links yet. Add one, or drag a link here."
 msgstr ""
 
-#: assets/js/admin.js:4807
-#: assets/js/admin.js:4826
-#: assets/js/admin.js:4834
+#: assets/js/admin.js:4865
+#: assets/js/admin.js:4884
+#: assets/js/admin.js:4892
 msgid "Edit link"
 msgstr ""
 
-#: assets/js/admin.js:4825
-#: assets/js/admin.js:4833
+#: assets/js/admin.js:4883
+#: assets/js/admin.js:4891
 msgid "Add a link"
 msgstr ""
 
-#: assets/js/admin.js:4861
+#: assets/js/admin.js:4919
 msgid "Link description"
 msgstr ""
 
-#: assets/js/admin.js:4861
+#: assets/js/admin.js:4919
 msgid "Short description (optional)"
 msgstr ""
 
 #. translators: %s: link name.
-#: assets/js/admin.js:4866
-#: assets/js/admin.js:4868
-#: assets/js/admin.js:4877
+#: assets/js/admin.js:4924
+#: assets/js/admin.js:4926
+#: assets/js/admin.js:4935
 #, js-format
 msgid "link %s"
 msgstr ""
 
 #. translators: %s: link name.
-#: assets/js/admin.js:4869
-#: assets/js/admin.js:4881
+#: assets/js/admin.js:4927
+#: assets/js/admin.js:4939
 #, js-format
 msgid "Remove link %s"
 msgstr ""
 
-#: assets/js/admin.js:4869
+#: assets/js/admin.js:4927
 #: assets/js/product-admin.js:320
 msgid "Remove link"
 msgstr ""
 
-#: assets/js/admin.js:5211
+#: assets/js/admin.js:5269
 msgid "Phone preview"
 msgstr ""
 
-#: assets/js/admin.js:5211
+#: assets/js/admin.js:5269
 msgid "Tablet preview"
 msgstr ""
 
-#: assets/js/admin.js:5211
+#: assets/js/admin.js:5269
 msgid "Desktop preview"
 msgstr ""
 
-#: assets/js/admin.js:5457
+#: assets/js/admin.js:5515
 msgid "Current section:"
 msgstr ""
 
-#: assets/js/admin.js:5476
+#: assets/js/admin.js:5534
 msgid "Choose a link"
 msgstr ""
 
-#: assets/js/admin.js:5476
+#: assets/js/admin.js:5534
 msgid "Choose a section"
 msgstr ""
 
-#: assets/js/admin.js:5885
+#: assets/js/admin.js:5951
 msgid "Use icon"
 msgstr ""
 
-#: assets/js/admin.js:5920
+#: assets/js/admin.js:5986
 msgid "Icon style reset to the menu style."
 msgstr ""
 
@@ -5270,47 +5345,47 @@ msgid "Change the look for this block only."
 msgstr ""
 
 #: build/blocks/mega-menu/index.js:1
-#: src/blocks/mega-menu/edit.js:112
+#: src/blocks/mega-menu/edit.js:126
 msgid "Loading available menus…"
 msgstr ""
 
 #: build/blocks/mega-menu/index.js:1
-#: src/blocks/mega-menu/edit.js:122
+#: src/blocks/mega-menu/edit.js:136
 msgid "Create a menu first, then return to select it here."
 msgstr ""
 
 #: build/blocks/mega-menu/index.js:1
-#: src/blocks/mega-menu/edit.js:123
+#: src/blocks/mega-menu/edit.js:137
 msgid "No menus are available. Ask a site administrator to create one."
 msgstr ""
 
 #: build/blocks/mega-menu/index.js:1
-#: src/blocks/mega-menu/edit.js:128
+#: src/blocks/mega-menu/edit.js:142
 msgid "Create or manage menus"
 msgstr ""
 
 #: build/blocks/mega-menu/index.js:1
-#: src/blocks/mega-menu/edit.js:138
+#: src/blocks/mega-menu/edit.js:152
 msgid "Select a mega menu to display."
 msgstr ""
 
 #: build/blocks/mega-menu/index.js:1
-#: src/blocks/mega-menu/edit.js:150
+#: src/blocks/mega-menu/edit.js:164
 msgid "The selected menu no longer exists. Choose a replacement."
 msgstr ""
 
 #: build/blocks/mega-menu/index.js:1
-#: src/blocks/mega-menu/edit.js:166
+#: src/blocks/mega-menu/edit.js:180
 msgid "Loading preview…"
 msgstr ""
 
 #: build/blocks/mega-menu/index.js:1
-#: src/blocks/mega-menu/edit.js:172
+#: src/blocks/mega-menu/edit.js:186
 msgid "Preview error: "
 msgstr ""
 
 #: build/blocks/mega-menu/index.js:1
-#: src/blocks/mega-menu/edit.js:173
+#: src/blocks/mega-menu/edit.js:187
 msgid "Unknown error"
 msgstr ""
 
