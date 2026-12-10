@@ -396,7 +396,7 @@ class ABMM_Frontend {
 		// product profile so mobile sizing and context suppression remain
 		// consistent for shortcode/widget placements that do not pass context=page.
 		$has_product_identity = $profile || ( ! empty( $brand['product_text'] ) && ! empty( $brand['show'] ) );
-		$family = ABMM_Data::resolve_look( $settings, array( 'look' => $args['look'] ?? '', 'theme' => $args['theme'] ?? '', 'corners' => $args['corners'] ?? '' ) );
+		$family = ABMM_Data::resolve_look( $settings, array( 'look' => $args['look'] ?? '', 'theme' => $args['theme'] ?? '', 'corners' => $args['corners'] ?? '', 'shadow' => $args['shadow'] ?? '' ) );
 		if ( '' === $family['look'] ) {
 			$brand['use_dark_logo'] = 'dark' === ( $settings['preset'] ?? '' );
 		} else {
@@ -462,6 +462,14 @@ class ABMM_Frontend {
 			if ( '' !== $family['corners'] ) {
 				$family_attrs .= sprintf( ' data-abmmk-corners="%s"', esc_attr( $family['corners'] ) );
 			}
+			if ( '' !== $family['shadow'] ) {
+				$family_attrs .= sprintf( ' data-abmmk-shadow="%s"', esc_attr( $family['shadow'] ) );
+			}
+		}
+		// A font for this placement only, on any style. The menu's own font is in ABMM_Style's CSS.
+		$font = 'theme' === ( $args['font'] ?? '' ) ? 'inherit' : abmmk_kit_sanitize_font( $args['font'] ?? '' );
+		if ( '' !== $font ) {
+			$family_attrs .= sprintf( ' data-abmm-font="%s"', esc_attr( $font ) );
 		}
 
 		ob_start();

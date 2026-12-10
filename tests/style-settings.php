@@ -146,6 +146,17 @@ verify_style( false === strpos( ABMM_Style::css( $sample, 'SCOPE', 'abmm', false
 verify_style( false !== strpos( ABMM_Style::css( array( 'panel_height_mode' => 'auto' ), 'S', 'emm' ), 'S:not(.emm-force-mobile) .emm-mega__panel{max-height:none}' ), 'Classic menus get the same rules with emm- classes.' );
 verify_style( '.abmm-header.abmm-header.abmm-header[data-abmm-id="a\"b"]' === ABMM_Style::scope( 'a"b', 'abmm' ), 'Menu IDs are escaped inside the scope selector.' );
 
+// Font modes: the older three are exact, and the kit's system fonts use the same rule.
+verify_style( array( 'inherit', 'serif', 'grotesk', 'mono', 'custom' ) === ABMM_Style::FONT_MODES, 'The font modes, in order.' );
+verify_style( '' === ABMM_Style::css( array( 'font_family_mode' => '' ), 'S', 'abmm' ), 'No font, no rule.' );
+verify_style( 'S,S *{font-family:inherit}' === ABMM_Style::css( array( 'font_family_mode' => 'inherit' ), 'S', 'abmm' ), 'The site font is exact.' );
+verify_style( 'S,S *{font-family:"Supreme", serif}' === ABMM_Style::css( array( 'font_family_mode' => 'custom', 'font_family' => 'Supreme, serif' ), 'S', 'abmm' ), 'A custom font is exact.' );
+foreach ( array( 'serif', 'grotesk', 'mono' ) as $font ) {
+	verify_style( 'S,S *{font-family:' . abmmk_kit_font_stack( $font ) . '}' === ABMM_Style::css( array( 'font_family_mode' => $font ), 'S', 'emm' ), "The $font font, Classic menus included." );
+	verify_style( array( 'font_family_mode' => $font ) === ABMM_Style::sanitize( array( 'font_family_mode' => $font ) ), "The $font font is saved." );
+}
+verify_style( array() === ABMM_Style::sanitize( array( 'font_family_mode' => 'comic' ) ), 'An unknown font is dropped.' );
+
 // Stored on the menu, printed for it, markup still unchanged.
 // Built from the stored menu so generated IDs match the earlier render.
 $with_style = $plain;
