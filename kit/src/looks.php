@@ -1,6 +1,6 @@
 <?php
 /**
- * Ashbi UI kit: the shared list of looks and corner options (__VERSION__).
+ * Ashbi UI kit: the shared list of looks, corners, shadows and fonts (__VERSION__).
  *
  * Built for one plugin by kit/build.js: "__P__" is the plugin's prefix and
  * "__DOMAIN__" its text domain, so the labels translate with the plugin and
@@ -49,6 +49,55 @@ if ( ! function_exists( '__P___kit_corners' ) ) {
 	}
 }
 
+if ( ! function_exists( '__P___kit_shadows' ) ) {
+	/**
+	 * Shadow options. The empty value keeps the look's own shadow.
+	 *
+	 * @return array<string, string>
+	 */
+	function __P___kit_shadows() {
+		return array(
+			''     => __( 'Look default', '__DOMAIN__' ),
+			'none' => __( 'None', '__DOMAIN__' ),
+			'soft' => __( 'Soft', '__DOMAIN__' ),
+			'hard' => __( 'Hard', '__DOMAIN__' ),
+		);
+	}
+}
+
+if ( ! function_exists( '__P___kit_fonts' ) ) {
+	/**
+	 * Font options. The empty value keeps the theme's font.
+	 *
+	 * @return array<string, string>
+	 */
+	function __P___kit_fonts() {
+		return array(
+			''        => __( 'Match theme', '__DOMAIN__' ),
+			'serif'   => __( 'Serif', '__DOMAIN__' ),
+			'grotesk' => __( 'Grotesk', '__DOMAIN__' ),
+			'mono'    => __( 'Mono', '__DOMAIN__' ),
+		);
+	}
+}
+
+if ( ! function_exists( '__P___kit_font_stack' ) ) {
+	/**
+	 * The system fonts behind a font option (the same lists as front.css), or ''.
+	 *
+	 * @param mixed $font Font option.
+	 * @return string
+	 */
+	function __P___kit_font_stack( $font ) {
+		$stacks = array(
+			'serif'   => 'ui-serif, Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif',
+			'grotesk' => '"Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif',
+			'mono'    => 'ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace',
+		);
+		return is_string( $font ) ? ( $stacks[ $font ] ?? '' ) : '';
+	}
+}
+
 if ( ! function_exists( '__P___kit_sanitize_look' ) ) {
 	/**
 	 * A known look, or the fallback.
@@ -74,17 +123,65 @@ if ( ! function_exists( '__P___kit_sanitize_corners' ) ) {
 	}
 }
 
+if ( ! function_exists( '__P___kit_sanitize_shadow' ) ) {
+	/**
+	 * A known shadow option, or '' (look default).
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string
+	 */
+	function __P___kit_sanitize_shadow( $value ) {
+		return is_string( $value ) && array_key_exists( $value, __P___kit_shadows() ) ? $value : '';
+	}
+}
+
+if ( ! function_exists( '__P___kit_sanitize_font' ) ) {
+	/**
+	 * A known font option, or '' (match theme).
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string
+	 */
+	function __P___kit_sanitize_font( $value ) {
+		return is_string( $value ) && array_key_exists( $value, __P___kit_fonts() ) ? $value : '';
+	}
+}
+
+if ( ! function_exists( '__P___kit_resolve' ) ) {
+	/**
+	 * The shadow or font one placement shows. Its own choice wins; 'look' (shadow)
+	 * and 'theme' (font) mean none at all; anything else inherits the parent's.
+	 *
+	 * @param string $kind      'shadows' or 'fonts'.
+	 * @param mixed  $placement The block's, widget's or shortcode's value.
+	 * @param mixed  $parent    The preset's or saved value behind it.
+	 * @return string
+	 */
+	function __P___kit_resolve( $kind, $placement, $parent = '' ) {
+		$fonts = 'fonts' === $kind;
+		if ( ( $fonts ? 'theme' : 'look' ) === $placement ) {
+			return '';
+		}
+		$own = $fonts ? __P___kit_sanitize_font( $placement ) : __P___kit_sanitize_shadow( $placement );
+		if ( '' !== $own ) {
+			return $own;
+		}
+		return $fonts ? __P___kit_sanitize_font( $parent ) : __P___kit_sanitize_shadow( $parent );
+	}
+}
+
 if ( ! function_exists( '__P___kit_options' ) ) {
 	/**
 	 * The list as [ value, label, hint ] rows, for Studio, blocks and widgets.
 	 *
-	 * @param string $kind 'looks' or 'corners'.
+	 * @param string $kind 'looks', 'corners', 'shadows' or 'fonts'.
 	 * @return array<int, array{0: string, 1: string, 2: string}>
 	 */
 	function __P___kit_options( $kind ) {
 		$rows = array();
-		if ( 'corners' === $kind ) {
-			foreach ( __P___kit_corners() as $value => $label ) {
+		$plain = array( 'corners' => '__P___kit_corners', 'shadows' => '__P___kit_shadows', 'fonts' => '__P___kit_fonts' );
+		if ( isset( $plain[ $kind ] ) ) {
+			foreach ( call_user_func( $plain[ $kind ] ) as $value => $label ) {
 				$rows[] = array( (string) $value, $label, '' );
 			}
 			return $rows;
@@ -92,6 +189,24 @@ if ( ! function_exists( '__P___kit_options' ) ) {
 		foreach ( __P___kit_looks() as $value => $look ) {
 			$rows[] = array( $value, $look['label'], $look['hint'] );
 		}
+		return $rows;
+	}
+}
+
+if ( ! function_exists( '__P___kit_placement_options' ) ) {
+	/**
+	 * Rows for a block, widget or shortcode that has a preset or saved setting
+	 * behind it: inherit that, use none at all, or choose one.
+	 *
+	 * @param string $kind          'shadows' or 'fonts'.
+	 * @param string $inherit_label Translated label for the empty value.
+	 * @return array<int, array{0: string, 1: string, 2: string}>
+	 */
+	function __P___kit_placement_options( $kind, $inherit_label ) {
+		$rows    = __P___kit_options( $kind );
+		$rows[0] = array( '', $inherit_label, '' );
+		$none    = 'fonts' === $kind ? array( 'theme', __( 'Theme font', '__DOMAIN__' ), '' ) : array( 'look', __( "Look's own shadow", '__DOMAIN__' ), '' );
+		array_splice( $rows, 1, 0, array( $none ) );
 		return $rows;
 	}
 }

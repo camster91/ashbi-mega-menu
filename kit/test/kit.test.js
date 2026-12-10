@@ -277,3 +277,41 @@ test('Brutal and Aura pills sit on Canvas, so their text is CanvasText (a dark p
 		assert.match(block[1], /--__P__-pill-ink:\s*CanvasText/, look);
 	}
 });
+
+// ---- 1.2.0: Shadow, Font and Match my site ------------------------------
+const kitPhp = (code) => {
+	const out = fresh();
+	build('abmmk', out, 'ashbi-mega-menu');
+	return JSON.parse(runPhp([path.join(out, 'looks.php')], 'echo json_encode( ' + code + ' );'));
+};
+
+test('looks.php lists shadows and fonts in order', { skip: !hasPhp }, () => {
+	assert.deepStrictEqual(kitPhp('array( array_keys( abmmk_kit_shadows() ), array_keys( abmmk_kit_fonts() ) )'),
+		[['', 'none', 'soft', 'hard'], ['', 'serif', 'grotesk', 'mono']]);
+	assert.deepStrictEqual(kitPhp("array( abmmk_kit_options( 'shadows' )[0], abmmk_kit_options( 'fonts' )[0], count( abmmk_kit_options( 'looks' ) ) )"),
+		[['', 'Look default', ''], ['', 'Match theme', ''], 7]);
+	assert.deepStrictEqual(kitPhp("abmmk_kit_placement_options( 'fonts', 'X' )"),
+		[['', 'X', ''], ['theme', 'Theme font', ''], ['serif', 'Serif', ''], ['grotesk', 'Grotesk', ''], ['mono', 'Mono', '']]);
+	assert.deepStrictEqual(kitPhp("abmmk_kit_placement_options( 'shadows', 'X' )"),
+		[['', 'X', ''], ['look', "Look's own shadow", ''], ['none', 'None', ''], ['soft', 'Soft', ''], ['hard', 'Hard', '']]);
+});
+
+test('sanitizes shadow and font', { skip: !hasPhp }, () => {
+	assert.deepStrictEqual(kitPhp("array_map( 'abmmk_kit_sanitize_shadow', array( 'hard', 'none', 'look', 'huge', array(), null ) )"), ['hard', 'none', '', '', '', '']);
+	assert.deepStrictEqual(kitPhp("array_map( 'abmmk_kit_sanitize_font', array( 'mono', 'serif', 'theme', 'comic', array(), null ) )"), ['mono', 'serif', '', '', '', '']);
+});
+
+test('resolve lets a placement override its parent', { skip: !hasPhp }, () => {
+	for (const [args, want] of [
+		["'fonts', '', 'mono'", 'mono'], ["'fonts', 'theme', 'mono'", ''], ["'fonts', 'serif', 'mono'", 'serif'], ["'fonts', 'comic', 'mono'", 'mono'],
+		["'fonts', 'look', 'mono'", 'mono'], ["'fonts', array(), 'mono'", 'mono'], ["'fonts', 'theme'", ''], ["'fonts', '', 'comic'", ''],
+		["'shadows', 'look', 'hard'", ''], ["'shadows', 'theme', 'hard'", 'hard'], ["'shadows', 'none', 'hard'", 'none'],
+	]) assert.strictEqual(kitPhp('abmmk_kit_resolve( ' + args + ' )'), want, args);
+});
+
+test('font stacks are system fonts, and unknown fonts have none', { skip: !hasPhp }, () => {
+	assert.deepStrictEqual(kitPhp("array_map( 'abmmk_kit_font_stack', array( 'serif', 'grotesk', 'mono', '', 'nope' ) )"), [
+		'ui-serif, Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif',
+		'"Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif',
+		'ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace', '', '']);
+});
