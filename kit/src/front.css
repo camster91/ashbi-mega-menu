@@ -470,6 +470,59 @@
 	margin-block-end: 4px;
 }
 
+/* ---- Shadow: overrides the look's own. After every look rule, before Corners. ----
+   "None" is a clear shadow, not the keyword: plugins may put the token in a list. */
+:where(.__P__-ui[data-__P__-shadow="none"]) {
+	--__P__-card-shadow: 0 0 #0000;
+}
+
+:where(.__P__-ui[data-__P__-shadow="soft"]) {
+	--__P__-card-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.1);
+}
+
+:where(.__P__-ui[data-__P__-theme="dark"][data-__P__-shadow="soft"]) {
+	--__P__-card-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+	:where(.__P__-ui[data-__P__-theme="auto"][data-__P__-shadow="soft"]) {
+		--__P__-card-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+	}
+}
+
+:where(.__P__-ui[data-__P__-shadow="hard"]) {
+	--__P__-card-shadow: 4px 4px 0 currentColor;
+}
+
+/* Bold's text is the accent's ink, often white: a shadow in it would vanish on the page. */
+:where(.__P__-ui[data-__P__-look="bold"][data-__P__-shadow="hard"]) {
+	--__P__-card-shadow: 4px 4px 0 CanvasText;
+}
+
+/* Editorial's card has no sides of its own, so a shadow would touch the text. */
+:where(.__P__-ui[data-__P__-look="editorial"][data-__P__-shadow="soft"], .__P__-ui[data-__P__-look="editorial"][data-__P__-shadow="hard"]) {
+	--__P__-card-pad: var(--__P__-pad);
+}
+
+:where(.__P__-ui[data-__P__-shadow="none"], .__P__-ui[data-__P__-shadow="soft"]) :where(.__P__-pill, .__P__-button) {
+	box-shadow: none;
+}
+
+/* Brutal only lifts its pills off a hard shadow. */
+:where(.__P__-ui[data-__P__-look="brutal"][data-__P__-shadow="none"], .__P__-ui[data-__P__-look="brutal"][data-__P__-shadow="soft"]) :where(.__P__-pill:hover, .__P__-pill:focus-visible) {
+	transform: none;
+}
+
+/* Brutal already has its own hard shadow. */
+:where(.__P__-ui[data-__P__-shadow="hard"]:not([data-__P__-look="brutal"])) :where(.__P__-pill) {
+	box-shadow: 2px 2px 0 currentColor;
+}
+
+/* On an accent fill the text colour is the accent's ink, so use the page's. */
+:where(.__P__-ui[data-__P__-shadow="hard"]:not([data-__P__-look="brutal"])) :where(.__P__-pill[aria-pressed="true"], .__P__-pill.is-active, .__P__-button) {
+	box-shadow: 2px 2px 0 CanvasText;
+}
+
 /* ---- Corners: overrides the look's corners. Must stay after every look rule. */
 :where(.__P__-ui[data-__P__-corners="sharp"]) {
 	--__P__-card-radius: 0;
@@ -490,6 +543,26 @@
 	--__P__-radius: 16px;
 	--__P__-radius-lg: 24px;
 	--__P__-pill: 999px;
+}
+
+/* ---- Font: the person's choice of system font, inside the plugin only. */
+:where(.__P__-ui[data-__P__-font="serif"]) {
+	--__P__-font: ui-serif, Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+}
+
+:where(.__P__-ui[data-__P__-font="grotesk"]) {
+	--__P__-font: "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif;
+}
+
+:where(.__P__-ui[data-__P__-font="mono"]) {
+	--__P__-font: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* The one rule outside :where(): themes give headings, quotes and buttons their own
+   font, and at zero specificity that would always beat the font someone chose. */
+.__P__-ui[data-__P__-font],
+.__P__-ui[data-__P__-font] :is(h1, h2, h3, h4, h5, h6, p, blockquote, q, cite, button, input, select, textarea, a, li, th, td, label, legend) {
+	font-family: var(--__P__-font);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -513,6 +586,10 @@
 
 	:where(.__P__-ui[data-__P__-look="glow"], .__P__-ui[data-__P__-look="brutal"], .__P__-ui[data-__P__-look="aura"]) :where(.__P__-card, .__P__-pill, .__P__-button) {
 		background-image: none;
+		box-shadow: none;
+	}
+
+	:where(.__P__-ui[data-__P__-shadow]) :where(.__P__-card, .__P__-pill, .__P__-button) {
 		box-shadow: none;
 	}
 }

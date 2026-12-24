@@ -163,6 +163,18 @@ foreach ( array( 'glow', 'brutal', 'aura' ) as $look ) {
 		$abmm_e2e_page( "e2e-look-{$look}-yellow-{$theme}", '[ashbi_mega_menu id="' . $yellow_id . '" look="' . $look . '" theme="' . $theme . '"]' );
 	}
 }
+// Kit 1.2.0: every Shadow and Font on every look.
+foreach ( ABMM_Data::looks() as $look ) {
+	foreach ( array( 'light', 'dark' ) as $theme ) {
+		foreach ( array( 'none' => 'serif', 'soft' => 'grotesk', 'hard' => 'mono' ) as $shadow => $font ) {
+			$abmm_e2e_page( "e2e-style-{$look}-{$theme}-{$shadow}", '[ashbi_mega_menu id="' . $family_id . '" look="' . $look . '" theme="' . $theme . '" shadow="' . $shadow . '" font="' . $font . '"]' );
+		}
+	}
+}
+$mono_id = $abmm_family_menu( 'E2E mono menu', array( 'look' => 'minimal', 'theme' => 'light', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'style' => array( 'font_family_mode' => 'mono' ) ) );
+$abmm_e2e_page( 'e2e-font-twice', '[ashbi_mega_menu id="' . $mono_id . '"][ashbi_mega_menu id="' . $mono_id . '" font="theme"]' );
+$hard_id = $abmm_family_menu( 'E2E transparent hard menu', array( 'look' => 'minimal', 'theme' => 'light', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'look_shadow' => 'hard', 'header_transparent' => true ) );
+$abmm_e2e_page( 'e2e-shadow-transparent', '[ashbi_mega_menu id="' . $hard_id . '"]' );
 // Not full width: a full-width panel runs edge to edge and is always square.
 $corners_id = $abmm_family_menu( 'E2E corners menu', array( 'look' => 'brutal', 'theme' => 'light', 'look_accent' => ABMM_Data::FAMILY_ACCENT, 'corners' => 'round', 'full_width' => false ) );
 $abmm_e2e_page( 'e2e-corners-round', '[ashbi_mega_menu id="' . $corners_id . '"]' );

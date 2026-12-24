@@ -133,6 +133,20 @@ class ABMM_Admin {
 	}
 
 	/**
+	 * What "Match my site" fills in: the theme's accent, corners and light or
+	 * dark background (whichever it has), and the message to show.
+	 *
+	 * @return array<string, string>
+	 */
+	private function site_match() {
+		$match = abmmk_kit_site_match();
+		return array_merge(
+			array_intersect_key( $match, array_flip( $match['found'] ) ),
+			array( 'notice' => abmmk_kit_site_match_notice( $match, array( 'accent', 'corners', 'theme' ) ) )
+		);
+	}
+
+	/**
 	 * Enqueue admin assets.
 	 *
 	 * @param string $hook Current admin page hook.
@@ -192,9 +206,17 @@ class ABMM_Admin {
 				'restUrl'   => rest_url( ABMM_Import_Export::REST_NAMESPACE ),
 				'restNonce' => wp_create_nonce( 'wp_rest' ),
 				'userId'    => get_current_user_id(),
-				// The shared kit list of looks and corners, as [ value, label, hint ] rows.
+				// The shared kit lists of looks, corners and shadows, as [ value, label, hint ] rows.
 				'looks'     => abmmk_kit_options( 'looks' ),
 				'corners'   => abmmk_kit_options( 'corners' ),
+				'shadows'   => abmmk_kit_options( 'shadows' ),
+				'fontStacks' => array(
+					'serif'   => abmmk_kit_font_stack( 'serif' ),
+					'grotesk' => abmmk_kit_font_stack( 'grotesk' ),
+					'mono'    => abmmk_kit_font_stack( 'mono' ),
+				),
+				// "Match my site": what the theme says, filled in when the button is clicked.
+				'match'     => $this->site_match(),
 				// The phone and tablet previews load the live stylesheet and script
 				// in a frame at the device width, so its media queries apply.
 				'previewAssets' => array(

@@ -88,6 +88,8 @@ class ABMM_Block {
 				'look'    => is_scalar( $attributes['look'] ?? '' ) ? sanitize_key( (string) ( $attributes['look'] ?? '' ) ) : '',
 				'theme'   => is_scalar( $attributes['theme'] ?? '' ) ? sanitize_key( (string) ( $attributes['theme'] ?? '' ) ) : '',
 				'corners' => is_scalar( $attributes['corners'] ?? '' ) ? sanitize_key( (string) ( $attributes['corners'] ?? '' ) ) : '',
+				'shadow'  => is_scalar( $attributes['shadow'] ?? '' ) ? sanitize_key( (string) ( $attributes['shadow'] ?? '' ) ) : '',
+				'font'    => is_scalar( $attributes['font'] ?? '' ) ? sanitize_key( (string) ( $attributes['font'] ?? '' ) ) : '',
 			)
 		);
 		// Wide or full width and extra CSS classes chosen in the editor live on
@@ -125,6 +127,8 @@ class ABMM_Block {
 				// The shared kit list, as [ value, label, hint ] rows.
 				'looks'     => abmmk_kit_options( 'looks' ),
 				'corners'   => array_values( array_filter( abmmk_kit_options( 'corners' ), static function ( $row ) { return '' !== $row[0]; } ) ),
+				'shadows'   => abmmk_kit_placement_options( 'shadows', __( "Use menu's setting", 'ashbi-mega-menu' ) ),
+				'fonts'     => abmmk_kit_placement_options( 'fonts', __( "Use menu's setting", 'ashbi-mega-menu' ) ),
 			)
 		);
 	}

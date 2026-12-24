@@ -21,7 +21,7 @@ import { megamenuIcon } from './icon';
 import './editor.css';
 
 export default function Edit({ attributes, setAttributes }) {
-	const { menuId, context, look, theme, corners } = attributes;
+	const { menuId, context, look, theme, corners, shadow, font } = attributes;
 	const blockProps = useBlockProps({
 		className: 'wp-block-ashbi-mega-menu-mega-menu',
 	});
@@ -102,6 +102,20 @@ export default function Edit({ attributes, setAttributes }) {
 							...kitOptions(blockData?.corners),
 						]}
 						onChange={(value) => setAttributes({ corners: value })}
+					/>
+					<SelectControl
+						__nextHasNoMarginBottom
+						label={__('Shadow', 'ashbi-mega-menu')}
+						value={shadow}
+						options={kitOptions(blockData?.shadows)}
+						onChange={(value) => setAttributes({ shadow: value })}
+					/>
+					<SelectControl
+						__nextHasNoMarginBottom
+						label={__('Font', 'ashbi-mega-menu')}
+						value={font}
+						options={kitOptions(blockData?.fonts)}
+						onChange={(value) => setAttributes({ font: value })}
 					/>
 				</PanelBody>
 			</InspectorControls>

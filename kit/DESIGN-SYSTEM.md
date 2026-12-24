@@ -68,7 +68,7 @@ Responsive: under 782px the header wraps and buttons go full width. Support `for
 
 These are what make the plugins fit any theme.
 
-1. **Inherit.** `font-family: inherit; color: inherit;`. Headings use the theme's heading styles: output real `h2`/`h3` tags with no font sizes set.
+1. **Inherit.** `font-family: inherit; color: inherit;`. The Font setting is the one place a person can choose a typeface, and it only reaches the plugin's own output. Headings use the theme's heading styles: output real `h2`/`h3` tags with no font sizes set.
 2. **One accent.** `--<prefix>-accent` defaults to `currentColor`-friendly cobalt `#2457FF` and can be changed per shortcode (`accent="#e11d48"`) or in settings. Use it only for active filters, stars, buttons and focus.
 3. **Theme modes.** `theme="auto|light|dark"`. `auto` follows `prefers-color-scheme` only when the user picks it. The default is `light`, which inherits the page colors.
 4. **Shared scale.**

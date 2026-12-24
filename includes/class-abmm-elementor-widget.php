@@ -138,6 +138,24 @@ class ABMM_Elementor_Widget extends Widget_Base {
 				'default' => '',
 			)
 		);
+		// Shadow and font for this widget only, from the kit lists.
+		foreach (
+			array(
+				'shadows' => array( 'abmm_shadow', __( 'Shadow', 'ashbi-mega-menu' ) ),
+				'fonts'   => array( 'abmm_font', __( 'Font', 'ashbi-mega-menu' ) ),
+			) as $kind => $control
+		) {
+			$this->add_control(
+				$control[0],
+				array(
+					'label'   => $control[1],
+					'type'    => Controls_Manager::SELECT,
+					'tab'     => Controls_Manager::TAB_STYLE,
+					'options' => array_column( abmmk_kit_placement_options( $kind, __( "Use menu's setting", 'ashbi-mega-menu' ) ), 1, 0 ),
+					'default' => '',
+				)
+			);
+		}
 		$this->end_controls_section();
 
 		$this->start_controls_section( 'abmm_dropdown', array( 'label' => __( 'Dropdown', 'ashbi-mega-menu' ), 'tab' => Controls_Manager::TAB_STYLE ) );
@@ -248,7 +266,7 @@ class ABMM_Elementor_Widget extends Widget_Base {
 			echo '<style>' . wp_strip_all_tags( $css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS built from sanitized numbers and fixed selectors.
 		}
 		$overrides = array( 'context' => $context );
-		foreach ( array( 'look' => 'abmm_look', 'theme' => 'abmm_theme', 'corners' => 'abmm_corners' ) as $arg => $control ) {
+		foreach ( array( 'look' => 'abmm_look', 'theme' => 'abmm_theme', 'corners' => 'abmm_corners', 'shadow' => 'abmm_shadow', 'font' => 'abmm_font' ) as $arg => $control ) {
 			$overrides[ $arg ] = is_scalar( $settings[ $control ] ?? '' ) ? sanitize_key( (string) ( $settings[ $control ] ?? '' ) ) : '';
 		}
 		echo ABMM_Frontend::instance()->render( $menu_id, $overrides ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the renderer.

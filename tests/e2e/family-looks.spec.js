@@ -105,6 +105,49 @@ for (const [corners, radius] of [['round', '24px'], ['sharp', '0px']]) {
 	});
 }
 
+// Kit 1.2.0: every Shadow and Font on every look. One browser is enough: these only set a shadow and a font.
+for (const look of LOOKS) {
+	for (const theme of ['light', 'dark']) {
+		for (const [shadow, font] of [['none', 'serif'], ['soft', 'grotesk'], ['hard', 'mono']]) {
+			test(`${look} ${theme} with shadow ${shadow} and font ${font} passes colour contrast`, async ({ page }, info) => {
+				test.skip(info.project.name !== 'chromium', 'Chromium only.');
+				await checkMenu(page, `/?pagename=e2e-style-${look}-${theme}-${shadow}`);
+				const header = page.locator('.abmm-header').first();
+				await expect(header).toHaveAttribute('data-abmmk-shadow', shadow);
+				await expect(header).toHaveAttribute('data-abmm-font', font);
+				expect(await header.evaluate((el) => getComputedStyle(el).boxShadow)).toMatch({ none: /^(none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/, soft: /8px 24px/, hard: /4px 4px 0px 0px/ }[shadow]);
+				expect(await header.locator('.abmm-nav__link').first().evaluate((el) => getComputedStyle(el).fontFamily)).toMatch({ serif: /^ui-serif/, grotesk: /^"?Helvetica Neue/, mono: /^ui-monospace/ }[font]);
+			});
+		}
+	}
+}
+
+test('a placement font beats the menu font, and the page keeps its own', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto('/?pagename=e2e-font-twice');
+	await page.addStyleTag({ content: 'h2 { font-family: Papyrus !important; }' });
+	// Only the two menus in the page: a classic theme also has one in its own menu area.
+	const fonts = await page.evaluate(() => {
+		const heading = document.body.appendChild(document.createElement('h2'));
+		const font = (el) => getComputedStyle(el).fontFamily;
+		const menus = [...document.querySelectorAll('.entry-content .abmm-header')];
+		return { menus: menus.map((el) => font(el.querySelector('.abmm-nav__link'))), page: menus.length && font(menus[0].parentElement), heading: font(heading) };
+	});
+	expect(fonts.menus).toHaveLength(2);
+	expect(fonts.menus[0]).toMatch(/^ui-monospace/);
+	expect(fonts.page).not.toMatch(/^ui-monospace/);
+	expect(fonts.menus[1]).toBe(fonts.page);
+	expect(fonts.heading).toBe('Papyrus');
+});
+
+test('a see-through bar gets no shadow', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto('/?pagename=e2e-shadow-transparent');
+	const header = page.locator('.abmm-header').first();
+	await expect(header).toHaveAttribute('data-abmmk-shadow', 'hard');
+	expect(await header.evaluate((el) => getComputedStyle(el).boxShadow)).toBe('none');
+});
+
 test.describe('auto theme', () => {
 	test('follows a dark colour scheme, with only the dark logo', async ({ page }) => {
 		await page.emulateMedia({ colorScheme: 'dark' });

@@ -150,9 +150,9 @@ verify_look( $expect === $compare, 'Switching back restores the older style exac
 
 // resolve_look().
 $menu_bold = array( 'look' => 'bold', 'theme' => 'dark', 'look_accent' => '#123456', 'accent' => '#1a73e8' );
-verify_look( array( 'look' => 'bold', 'theme' => 'dark', 'accent' => '#123456', 'corners' => '' ) === ABMM_Data::resolve_look( $menu_bold ), 'The menu decides when nothing overrides it.' );
-verify_look( array( 'look' => 'glass', 'theme' => 'auto', 'accent' => '#123456', 'corners' => '' ) === ABMM_Data::resolve_look( $menu_bold, array( 'look' => 'glass', 'theme' => 'auto' ) ), 'A placement override wins.' );
-verify_look( array( 'look' => 'bold', 'theme' => 'dark', 'accent' => '#123456', 'corners' => '' ) === ABMM_Data::resolve_look( $menu_bold, array( 'look' => '', 'theme' => 'sepia' ) ), 'Empty or unknown overrides use the menu.' );
+verify_look( array( 'look' => 'bold', 'theme' => 'dark', 'accent' => '#123456', 'corners' => '', 'shadow' => '' ) === ABMM_Data::resolve_look( $menu_bold ), 'The menu decides when nothing overrides it.' );
+verify_look( array( 'look' => 'glass', 'theme' => 'auto', 'accent' => '#123456', 'corners' => '', 'shadow' => '' ) === ABMM_Data::resolve_look( $menu_bold, array( 'look' => 'glass', 'theme' => 'auto' ) ), 'A placement override wins.' );
+verify_look( array( 'look' => 'bold', 'theme' => 'dark', 'accent' => '#123456', 'corners' => '', 'shadow' => '' ) === ABMM_Data::resolve_look( $menu_bold, array( 'look' => '', 'theme' => 'sepia' ) ), 'Empty or unknown overrides use the menu.' );
 verify_look( 'glass' === ABMM_Data::resolve_look( array( 'look' => '', 'accent' => '#c2410c' ), array( 'look' => 'glass' ) )['look'], 'An override can put an older-style menu in a family look.' );
 verify_look( '#c2410c' === ABMM_Data::resolve_look( array( 'look' => '', 'accent' => '#c2410c' ), array( 'look' => 'glass' ) )['accent'], 'Without a look accent, the menu accent is used.' );
 verify_look( '#2457ff' === ABMM_Data::resolve_look( array( 'look' => 'minimal' ) )['accent'], 'Without any accent, cobalt is used.' );
@@ -439,6 +439,63 @@ verify_look( false !== strpos( $widget->test_render(), 'data-abmmk-corners="shar
 
 echo "Family looks: corners passed.\n";
 
+// ---- Shadow and Font (kit 1.2.0) ---------------------------------------------------
+
+$plain_family = $family( 'glow' );
+$same_html    = static function ( $html ) { return preg_replace( '/abmm-col-title-[0-9a-f]+/', 'abmm-col-title-ID', $html ); };
+$plain_html   = $same_html( $render_menu( $plain_family ) );
+$no_key       = $plain_family;
+unset( $no_key['settings']['look_shadow'] );
+verify_look( $plain_html === $same_html( $render_menu( $no_key ) ) && false === strpos( $plain_html, 'data-abmmk-shadow' ) && false === strpos( $plain_html, 'data-abmm-font' ), 'No shadow and no font, no change to the markup.' );
+verify_look( '' === ABMM_Data::default_settings()['look_shadow'], 'Shadow defaults to the look default.' );
+foreach ( array( array( 'huge' ), 'huge', 'look', null ) as $bad ) {
+	verify_look( '' === $data->sanitize_menu( $family( 'glow', 'light', array( 'look_shadow' => $bad ) ) )['settings']['look_shadow'], 'A bad shadow is dropped.' );
+}
+$hard = $family( 'glow', 'light', array( 'look_shadow' => 'hard' ) );
+verify_look( 'hard' === $data->sanitize_menu( $hard )['settings']['look_shadow'] && 'medium' === $data->sanitize_menu( $hard )['settings']['shadow'], 'The shadow is saved beside the older one.' );
+foreach ( array( '' => 'hard', 'look' => '', 'none' => 'none', 'huge' => 'hard', 'soft' => 'soft' ) as $placed => $shown ) {
+	$html = $render_menu( $hard, array( 'shadow' => $placed ) );
+	verify_look( '' === $shown ? false === strpos( $html, 'data-abmmk-shadow' ) : false !== strpos( $html, 'data-abmmk-shadow="' . $shown . '"' ), "Placement shadow '$placed' shows '$shown'." );
+}
+$older_hard = $older_menu( 'dark' );
+$older_hard['settings']['look_shadow'] = 'hard';
+$html = $render_menu( $older_hard, array( 'shadow' => 'soft' ) );
+verify_look( false === strpos( $html, 'abmmk-shadow' ) && false !== strpos( $html, 'abmm-shadow--' . $older_hard['settings']['shadow'] ), 'An older style keeps its own shadow.' );
+verify_look( '' === ABMM_Data::resolve_look( array( 'look' => 'glow', 'look_shadow' => 'hard', 'render_mode' => 'emm-classic' ), array( 'shadow' => 'soft' ) )['shadow'], 'A Classic menu has no shadow option.' );
+
+$mono_menu = $family( 'glow', 'light', array( 'style' => array( 'font_family_mode' => 'mono' ) ) );
+foreach ( array( 'theme' => 'inherit', 'serif' => 'serif', 'grotesk' => 'grotesk', 'mono' => 'mono', '' => '', 'comic' => '' ) as $placed => $shown ) {
+	$html = $render_menu( $mono_menu, array( 'font' => $placed ) );
+	verify_look( '' === $shown ? false === strpos( $html, 'data-abmm-font' ) : false !== strpos( $html, 'data-abmm-font="' . $shown . '"' ), "Placement font '$placed' prints '$shown'." );
+	verify_look( false === strpos( $html, 'data-abmmk-font' ), 'Mega Menu never uses the kit font attribute.' );
+}
+verify_look( false !== strpos( $render_menu( $older_menu( 'dark' ), array( 'font' => 'mono' ) ), 'data-abmm-font="mono"' ), 'A placement font works on older styles.' );
+verify_look( false === strpos( $render_menu( $mono_menu, array( 'font' => array( 'mono' ), 'shadow' => array( 'hard' ) ) ), 'data-abmm-font' ), 'Non-scalar placement values are ignored.' );
+
+$store( $hard );
+verify_look( 1 === preg_match( '/data-abmmk-shadow="none"[^>]*data-abmm-font="inherit"/', ABMM_Shortcode::instance()->shortcode( array( 'id' => 'p', 'shadow' => 'none', 'font' => 'theme' ) ) ), 'The shortcode shadow= and font= reach the menu.' );
+$store( $hard );
+verify_look( 1 === preg_match( '/data-abmmk-shadow="soft"[^>]*data-abmm-font="mono"/', ABMM_Block::instance()->render_block( array( 'menuId' => 'p', 'shadow' => 'soft', 'font' => 'mono' ), '', null ) ), 'The block shadow and font reach the menu.' );
+$store( $hard );
+verify_look( is_string( ABMM_Shortcode::instance()->shortcode( array( 'id' => 'p', 'shadow' => array( 'x' ), 'font' => array( 'x' ) ) ) ), 'Odd shortcode values are harmless.' );
+foreach ( array( 'shadow', 'font' ) as $attr ) {
+	verify_look( array( 'type' => 'string', 'default' => '' ) === ( $block_json['attributes'][ $attr ] ?? null ) && $block_json['attributes'][ $attr ] === ( $built_json['attributes'][ $attr ] ?? null ), "The block has a $attr attribute in source and build." );
+}
+verify_look( array( '', 'look', 'none', 'soft', 'hard' ) === array_keys( $widget->controls['abmm_shadow']['options'] ?? array() ), 'The Elementor shadow list.' );
+verify_look( array( '', 'theme', 'serif', 'grotesk', 'mono' ) === array_keys( $widget->controls['abmm_font']['options'] ?? array() ), 'The Elementor font list.' );
+verify_look( 'Use menu\'s setting' === $widget->controls['abmm_shadow']['options'][''] && '' === $widget->controls['abmm_font']['default'], 'Elementor starts on the menu setting.' );
+$widget->settings = array( 'menu_id' => 'p', 'abmm_shadow' => 'none', 'abmm_font' => 'serif' );
+$store( $hard );
+verify_look( 1 === preg_match( '/data-abmmk-shadow="none"[^>]*data-abmm-font="serif"/', $widget->test_render() ), 'Elementor shadow and font reach the menu.' );
+
+$front_css = file_get_contents( dirname( __DIR__ ) . '/assets/css/frontend.css' );
+foreach ( array( 'inherit' => 'inherit', 'serif' => abmmk_kit_font_stack( 'serif' ), 'grotesk' => abmmk_kit_font_stack( 'grotesk' ), 'mono' => abmmk_kit_font_stack( 'mono' ) ) as $font => $stack ) {
+	$four = '.abmm-header.abmm-header.abmm-header.abmm-header[data-abmm-font="' . $font . '"]';
+	verify_look( false !== strpos( $front_css, $four . ",\n" . $four . " * {\n\tfont-family: " . $stack . ';' ), "frontend.css has the $font placement font." );
+}
+
+echo "Family looks: shadow and font passed.\n";
+
 // ---- looks.css: Glow, Brutal, Aura and Corners on the bar, panels and drawer ----------
 
 $looks_css = preg_replace( '#/\*.*?\*/#s', '', file_get_contents( dirname( __DIR__ ) . '/assets/css/looks.css' ) );
@@ -462,5 +519,15 @@ $after_corners = substr( $looks_css, (int) strpos( $looks_css, 'data-abmmk-corne
 verify_look( false !== strpos( $looks_css, 'data-abmmk-corners' ) && 0 === preg_match( '/\.abmm-family\[data-abmmk-look="[a-z]+"\](\[data-abmmk-theme="[a-z]+"\])?\s*\{[^}]*--abmm-radius/', $after_corners ), 'No look sets the radius after the Corners rules.' );
 // Brutal's hard shadow stays still for reduced motion and drops in forced colours.
 verify_look( 1 === preg_match( '/@media \(forced-colors: active\)[^@]*data-abmmk-look="(glow|brutal|aura)"[\s\S]*?box-shadow:\s*none/', $looks_css ), 'Forced colours drop the new looks\' shadows.' );
+
+// Shadow comes after the Corners rules, and outranks the dark look rules.
+$after_shadow = strpos( $looks_css, 'data-abmmk-shadow' );
+verify_look( $after_shadow > strpos( $looks_css, 'data-abmmk-corners="round"' ), 'Shadow rules come last.' );
+foreach ( array( 'none' => '0 0 #0000', 'soft' => '0 1px 2px', 'hard' => '4px 4px 0 var(--abmm-text)' ) as $shadow => $value ) {
+	verify_look( 1 === preg_match( '/\.abmm-header\.abmm-family\[data-abmmk-shadow="' . $shadow . '"\]\s*\{\s*--abmm-look-shadow:\s*' . preg_quote( $value, '/' ) . '/', $looks_css ), "Shadow $shadow sets the menu shadow." );
+}
+verify_look( false !== strpos( $looks_css, '.abmm-header.abmm-family[data-abmmk-shadow]:not(.abmm-header--transparent)' ), 'A see-through bar gets no shadow.' );
+verify_look( 1 === preg_match( '/\[data-abmmk-shadow\] \.abmm-nav__drawer/', $looks_css ), 'The phone drawer gets the shadow.' );
+verify_look( 1 === preg_match( '/@media \(forced-colors: active\)[^@]*data-abmmk-shadow\][^@]*box-shadow:\s*none/', substr( $looks_css, $after_shadow ) ), 'Forced colours drop a chosen shadow.' );
 
 echo "Family looks: looks.css passed.\n";

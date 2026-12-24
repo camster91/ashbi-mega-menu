@@ -40,6 +40,10 @@ function designPanel(s, classic) {
 		<fieldset class="abmm-field abmm-corners-field" id="abmm-corners"${s.look ? '' : ' hidden'}><legend>Corners</legend>
 			${['', 'sharp', 'soft', 'round'].map((c) => `<label><input type="radio" name="abmm-corners" value="${c}"${(s.corners || '') === c ? ' checked' : ''}>${c || 'Look default'}</label>`).join('')}
 		</fieldset>
+		<fieldset class="abmm-field abmm-corners-field" id="abmm-look-shadow"${s.look ? '' : ' hidden'}><legend>Shadow</legend>
+			${['', 'none', 'soft', 'hard'].map((c) => `<label><input type="radio" name="abmm-look-shadow" value="${c}"${(s.look_shadow || '') === c ? ' checked' : ''}>${c || 'Look default'}</label>`).join('')}
+		</fieldset>
+		<div class="abmm-field abmm-match" id="abmm-match"${s.look ? '' : ' hidden'}><button type="button" id="abmm-match-site">Match my site</button><p id="abmm-match-note" role="status"></p></div>
 		<label class="abmm-field abmm-look-accent-field"${s.look ? '' : ' hidden'}><span>Accent</span><input type="text" id="abmm-look-accent" value="${s.look_accent || ''}"></label>
 	</div>
 	<details class="abmm-design-more abmm-older-styles"${s.look ? '' : ' open'}><summary>Older styles</summary>
@@ -51,6 +55,7 @@ function designPanel(s, classic) {
 		</div>
 		<input type="hidden" id="abmm-preset" value="${s.preset}">
 	</details>
+	<select data-abmm-style-key="font_family_mode">${['', 'inherit', 'serif', 'grotesk', 'mono', 'custom'].map((v) => `<option value="${v}"${((s.style || {}).font_family_mode || '') === v ? ' selected' : ''}>${v}</option>`).join('')}</select>
 	<div id="abmm-contrast-warning" hidden><ul></ul></div>
 	${Object.entries(COLOR_FIELDS).map(([key, id]) => field(key, id)).join('')}
 	<label class="abmm-field abmm-older-accent-field"><span>Accent color</span><input type="text" class="abmm-color" id="abmm-accent" value="${s.accent}"></label>
@@ -59,7 +64,7 @@ function designPanel(s, classic) {
 	${classic || s.classic_origin ? `<select id="abmm-render-mode"><option value="emm-classic"${classic ? ' selected' : ''}>Keep</option><option value=""${classic ? '' : ' selected'}>Ashbi</option></select>` : ''}`;
 }
 
-async function fixture(menuData) {
+async function fixture(menuData, match) {
 	const classic = menuData.settings.render_mode === 'emm-classic';
 	const dom = new JSDOM(`<body><div class="abmm-builder-topbar"><button class="abmm-save-menu">Save</button><span class="abmm-save-status"></span></div>
 	<div id="abmm-builder" data-menu-id="demo" data-menu-revision="revision-1"><aside id="abmm-builder-sidebar">
@@ -80,7 +85,7 @@ async function fixture(menuData) {
 		return this;
 	};
 	$.fn.sortable = function () { return this; };
-	window.abmmAdmin = { ajaxUrl: '/ajax', nonce: 'test', strings: new Proxy({}, { get: (_, key) => String(key) }), icons: [], looks: LOOKS.map((l) => [l, l, '']), corners: [['', 'Look default', ''], ['sharp', 'Sharp', ''], ['soft', 'Soft', ''], ['round', 'Round', '']] };
+	window.abmmAdmin = { ajaxUrl: '/ajax', nonce: 'test', strings: new Proxy({}, { get: (_, key) => String(key) }), icons: [], looks: LOOKS.map((l) => [l, l, '']), corners: [['', 'Look default', ''], ['sharp', 'Sharp', ''], ['soft', 'Soft', ''], ['round', 'Round', '']], shadows: [['', 'Look default', ''], ['none', 'None', ''], ['soft', 'Soft', ''], ['hard', 'Hard', '']], fontStacks: { serif: 'ui-serif, serif', grotesk: 'Arial, sans-serif', mono: 'ui-monospace, "SF Mono", monospace' }, match };
 	const requests = [];
 	$.post = (_, data) => { const d = $.Deferred(); requests.push({ data, d }); return d.promise(); };
 	window.eval(source);
@@ -303,6 +308,68 @@ const hiddenField = ($, id) => $('#' + id).closest('.abmm-field').prop('hidden')
 		assert.equal(savedSettings($3, r3).corners, 'soft', 'Saving without changes keeps the corners.');
 		const { $: $4, requests: r4 } = await fixture(olderMenu());
 		assert.ok(!savedSettings($4, r4).corners, 'An older-style menu saves no corners.');
+	}
+
+	// ---- Kit 1.2.0: Shadow, Font and Match my site ----
+	for (const needle of ['id="abmm-look-shadow"', 'name="abmm-look-shadow"', 'abmmk_kit_shadows()', 'id="abmm-match-site"', 'role="status"', "'Match my site'"]) assert.ok(builder.includes(needle), `builder.php prints ${needle}`);
+	const fontList = builder.slice(builder.indexOf('data-abmm-style-key="font_family_mode"')).split('</select>')[0];
+	const fontOrder = ['value=""', 'value="inherit"', 'abmmk_kit_fonts()', 'value="custom"'].map((needle) => fontList.indexOf(needle));
+	assert.ok(fontOrder[0] > 0 && fontOrder.every((at, i) => !i || at > fontOrder[i - 1]), 'The Font list: menu default, site font, the kit fonts, then custom.');
+	{
+		const { window: w, $: j, requests: rq } = await fixture(olderMenu());
+		assert.equal(j('#abmm-look-shadow').prop('hidden'), true, 'Shadow hides on an older style.');
+		assert.equal(j('#abmm-match').prop('hidden'), true, 'Match my site hides on an older style.');
+		j('.abmm-look-card[data-look="glow"]').trigger('click');
+		await wait(w, 20);
+		assert.equal(j('#abmm-look-shadow').prop('hidden'), false, 'Shadow shows on a look.');
+		assert.equal(j('#abmm-match').prop('hidden'), false, 'Match my site shows on a look.');
+		const css = () => j('#abmm-preview-style').text();
+		const pick = (v) => j(`input[name="abmm-look-shadow"][value="${v}"]`).prop('checked', true).trigger('change');
+		assert.ok(!css().includes('box-shadow'), 'No chosen shadow, no preview rule.');
+		pick('none');
+		assert.ok(css().includes('box-shadow:0 0 #0000'), 'The preview drops the shadow.');
+		pick('hard');
+		await wait(w, 450);
+		assert.ok(css().includes('box-shadow:4px 4px 0 var(--abmm-text)'), 'The preview shows Hard.');
+		assert.match(css(), /\.abmm-header:not\(\.abmm-force-mobile\)[^{]*:not\(\.abmm-header--transparent\)[^{]*\{box-shadow:4px 4px 0 var\(--abmm-text\)\}/, 'The bar shows it too, unless it is see-through.');
+		assert.match(css(), /\.abmm-nav__cta[^{]*\{box-shadow:2px 2px 0 var\(--abmm-text\)\}/, 'So does the button.');
+		let got = savedSettings(j, rq);
+		assert.equal(got.look_shadow, 'hard', 'Hard is saved.');
+		assert.equal(got.shadow, soft.shadow, 'The older shadow is left alone.');
+		j('.abmm-preset-card[data-preset="soft"]').trigger('click');
+		await wait(w, 20);
+		assert.equal(j('#abmm-look-shadow').prop('hidden'), true, 'An older style hides Shadow again.');
+		assert.ok(!css().includes('box-shadow'), 'And drops the preview rule.');
+		j('.abmm-look-card[data-look="aura"]').trigger('click');
+		await wait(w, 20);
+		assert.equal(savedSettings(j, rq).look_shadow, 'hard', 'Back on a look, the shadow is still there.');
+		for (const [mode, stack] of [['mono', 'ui-monospace, "SF Mono", monospace'], ['serif', 'ui-serif, serif'], ['grotesk', 'Arial, sans-serif']]) {
+			j('[data-abmm-style-key="font_family_mode"]').val(mode).trigger('change');
+			assert.ok(css().startsWith(`#abmm-preview .abmm-header.abmm-header,#abmm-preview .abmm-header.abmm-header *{font-family:${stack}}`), `${mode} shows in the preview.`);
+			assert.equal(savedSettings(j, rq).style.font_family_mode, mode, `${mode} is saved.`);
+		}
+		const { $: k, requests: rk } = await fixture(olderMenu({ look: 'glow', look_shadow: 'huge' }));
+		assert.ok(!savedSettings(k, rk).look_shadow, 'An unknown shadow is dropped.');
+	}
+	{
+		const start = olderMenu({ look: 'glow', theme: 'light', look_accent: '#123456', corners: 'round', look_shadow: 'soft', style: { font_family_mode: 'mono' } });
+		const { window: w, $: j, requests: rq } = await fixture(start, { accent: '#c0392b', theme: 'dark', notice: 'Filled in.' });
+		const before = rq.length;
+		j('#abmm-match-site').trigger('click');
+		await wait(w, 60);
+		assert.equal(rq.filter((r) => r.data.action === 'abmm_save_menu').length, 0, 'Match my site saves nothing by itself.');
+		assert.equal(j('#abmm-match-note').text(), 'Filled in.', 'It says what it did.');
+		assert.equal(j('#abmm-look-accent').val(), '#c0392b', 'The accent field shows the new accent.');
+		assert.equal(j('input[name="abmm-theme"]:checked').val(), 'dark', 'The theme is picked.');
+		await wait(w, 450);
+		let got = savedSettings(j, rq);
+		assert.deepEqual([got.look, got.look_accent, got.theme, got.corners, got.look_shadow, got.style.font_family_mode], ['glow', '#c0392b', 'dark', 'round', 'soft', 'inherit'], 'Only what the theme gave changes, plus the site font.');
+		const { window: w2, $: j2, requests: r2 } = await fixture(start, { notice: 'Nothing.' });
+		j2('#abmm-match-site').trigger('click');
+		await wait(w2, 60);
+		got = savedSettings(j2, r2);
+		assert.deepEqual([got.look_accent, got.theme, got.corners, got.style.font_family_mode], ['#123456', 'light', 'round', 'mono'], 'An empty match changes nothing.');
+		assert.equal(j2('#abmm-match-note').text(), 'Nothing.');
 	}
 
 	console.log('Design tab family looks: older styles, look cards, theme, accent, look colours, reset and Classic passed.');

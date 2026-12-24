@@ -1,7 +1,7 @@
 /*
  * Ashbi family looks for Mega Menu: Minimal, Editorial, Bold, Glass, Glow,
- * Brutal and Aura, with optional Corners, in a
- * light, dark or auto theme. Loaded after frontend.css and the shared kit
+ * Brutal and Aura, with optional Corners
+ * and Shadow, in a light, dark or auto theme. Loaded after frontend.css and the shared kit
  * (assets/ashbi-ui/front.css, prefix "abmmk") only when a menu uses a family
  * look. Menus in an older style never get these rules.
  *
@@ -412,5 +412,80 @@
 
 	.abmm-header.abmm-family[data-abmmk-corners="round"] .abmm-nav__drawer {
 		border-radius: 0 0 24px 24px;
+	}
+}
+
+/* ---- Shadow: overrides the look's shadow (kit 1.2.0), on the bar, the panels
+   and the phone drawer. ---------------------------------------------------- */
+.abmm-header.abmm-family[data-abmmk-shadow="none"] {
+	--abmm-look-shadow: 0 0 #0000;
+}
+
+.abmm-header.abmm-family[data-abmmk-shadow="soft"] {
+	--abmm-look-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.1);
+}
+
+.abmm-header.abmm-family[data-abmmk-theme="dark"][data-abmmk-shadow="soft"] {
+	--abmm-look-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+	.abmm-header.abmm-family[data-abmmk-theme="auto"][data-abmmk-shadow="soft"] {
+		--abmm-look-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+	}
+}
+
+.abmm-header.abmm-family[data-abmmk-shadow="hard"] {
+	--abmm-look-shadow: 4px 4px 0 var(--abmm-text);
+}
+
+.abmm-header.abmm-family[data-abmmk-shadow]:not(.abmm-header--transparent) {
+	box-shadow: var(--abmm-look-shadow);
+}
+
+.abmm-header.abmm-family[data-abmmk-shadow] .abmm-nav__cta {
+	box-shadow: none;
+}
+
+.abmm-header.abmm-family[data-abmmk-shadow="hard"] .abmm-nav__cta {
+	box-shadow: 2px 2px 0 var(--abmm-text);
+}
+
+/* Desktop: the chosen category. */
+@media (min-width: 901px) {
+	.abmm-header.abmm-family[data-abmmk-shadow]:not(.abmm-force-mobile) .abmm-mega__cat.is-active,
+	.abmm-header.abmm-family[data-abmmk-shadow]:not(.abmm-force-mobile) .abmm-mega__cat.is-active:is(:hover, :focus) {
+		box-shadow: none;
+	}
+
+	.abmm-header.abmm-family[data-abmmk-shadow="hard"]:not(.abmm-force-mobile) .abmm-mega__cat.is-active,
+	.abmm-header.abmm-family[data-abmmk-shadow="hard"]:not(.abmm-force-mobile) .abmm-mega__cat.is-active:is(:hover, :focus) {
+		box-shadow: 2px 2px 0 var(--abmm-text);
+	}
+}
+
+/* Phone layout: the drawer casts the shadow, and the panels inside it don't. */
+@media (max-width: 900px) {
+	.abmm-header.abmm-family[data-abmmk-shadow] .abmm-nav__drawer {
+		box-shadow: var(--abmm-look-shadow);
+	}
+
+	.abmm-header.abmm-family[data-abmmk-shadow] .abmm-mega__inner {
+		box-shadow: none;
+	}
+}
+
+.abmm-header.abmm-family.abmm-force-mobile[data-abmmk-shadow] .abmm-nav__drawer {
+	box-shadow: var(--abmm-look-shadow);
+}
+
+.abmm-header.abmm-family.abmm-force-mobile[data-abmmk-shadow] .abmm-mega__inner {
+	box-shadow: none;
+}
+
+@media (forced-colors: active) {
+	.abmm-header.abmm-family[data-abmmk-shadow],
+	.abmm-header.abmm-family[data-abmmk-shadow] :is(.abmm-mega__inner, .abmm-nav__drawer, .abmm-nav__cta, .abmm-mega__cat) {
+		box-shadow: none !important;
 	}
 }

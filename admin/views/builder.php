@@ -248,6 +248,7 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 					abmmk_kit_looks()
 				);
 				$abmm_corner_labels = abmmk_kit_corners();
+				$abmm_look_shadow  = abmmk_kit_sanitize_shadow( $abmm_settings['look_shadow'] ?? '' );
 				$abmm_theme_labels = array(
 					'light' => __( 'Light', 'ashbi-mega-menu' ),
 					'dark'  => __( 'Dark', 'ashbi-mega-menu' ),
@@ -270,6 +271,10 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 						</div>
 						<input type="hidden" id="abmm-look" value="<?php echo esc_attr( $abmm_look ); ?>" />
 					</div>
+					<div class="abmm-field abmm-match" id="abmm-match"<?php echo $abmm_look ? '' : ' hidden'; ?>>
+						<button type="button" class="button" id="abmm-match-site"><?php esc_html_e( 'Match my site', 'ashbi-mega-menu' ); ?></button>
+						<p class="description" id="abmm-match-note" role="status"></p>
+					</div>
 					<fieldset class="abmm-field abmm-theme-field" id="abmm-theme"<?php echo $abmm_look ? '' : ' hidden'; ?>>
 						<legend><?php esc_html_e( 'Theme', 'ashbi-mega-menu' ); ?></legend>
 						<div class="abmm-segmented">
@@ -284,6 +289,14 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 						<div class="abmm-segmented">
 							<?php foreach ( $abmm_corner_labels as $abmm_corner_key => $abmm_corner_label ) : ?>
 								<label class="abmm-segmented__option"><input type="radio" name="abmm-corners" value="<?php echo esc_attr( $abmm_corner_key ); ?>"<?php checked( $abmm_corners, (string) $abmm_corner_key ); ?> /><span><?php echo esc_html( $abmm_corner_label ); ?></span></label>
+							<?php endforeach; ?>
+						</div>
+					</fieldset>
+					<fieldset class="abmm-field abmm-corners-field" id="abmm-look-shadow"<?php echo $abmm_look ? '' : ' hidden'; ?>>
+						<legend><?php esc_html_e( 'Shadow', 'ashbi-mega-menu' ); ?></legend>
+						<div class="abmm-segmented">
+							<?php foreach ( abmmk_kit_shadows() as $abmm_shadow_key => $abmm_shadow_label ) : ?>
+								<label class="abmm-segmented__option"><input type="radio" name="abmm-look-shadow" value="<?php echo esc_attr( $abmm_shadow_key ); ?>"<?php checked( $abmm_look_shadow, (string) $abmm_shadow_key ); ?> /><span><?php echo esc_html( $abmm_shadow_label ); ?></span></label>
 							<?php endforeach; ?>
 						</div>
 					</fieldset>
@@ -571,6 +584,9 @@ $abmm_is_placed      = ! empty( $placements[ $edit_id ]['known'] );
 						<select data-abmm-style-key="font_family_mode" aria-describedby="abmm-font-help">
 							<option value="" <?php selected( $abmm_style['font_family_mode'] ?? '', '' ); ?>><?php esc_html_e( 'Menu default', 'ashbi-mega-menu' ); ?></option>
 							<option value="inherit" <?php selected( $abmm_style['font_family_mode'] ?? '', 'inherit' ); ?>><?php esc_html_e( 'Same as my site (theme or Elementor font)', 'ashbi-mega-menu' ); ?></option>
+							<?php foreach ( array_filter( abmmk_kit_fonts(), 'strlen', ARRAY_FILTER_USE_KEY ) as $abmm_font_key => $abmm_font_label ) : ?>
+								<option value="<?php echo esc_attr( $abmm_font_key ); ?>" <?php selected( $abmm_style['font_family_mode'] ?? '', $abmm_font_key ); ?>><?php echo esc_html( $abmm_font_label ); ?></option>
+							<?php endforeach; ?>
 							<option value="custom" <?php selected( $abmm_style['font_family_mode'] ?? '', 'custom' ); ?>><?php esc_html_e( 'Custom font', 'ashbi-mega-menu' ); ?></option>
 						</select>
 						<span class="description" id="abmm-font-help"><?php esc_html_e( 'Choose "Same as my site" to use the font your theme or Elementor already loads on every page.', 'ashbi-mega-menu' ); ?></span>
